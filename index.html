@@ -6315,8 +6315,9 @@ async function e5oLoad(){
       g[k]={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(q.n,q.n+q.nv*6)),3,true),aU:new THREE.BufferAttribute(new Uint16Array(buf.slice(q.u,q.u+q.nv*4)),2,true),
         aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}E5O.car[c.no]=g;}
   const N=1024,D=new Uint8Array(N*N*4*h.layers),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true});
-  const pic=async f=>{const im=new Image();im.src='car5/'+f;await im.decode();x.drawImage(im,0,0);return x.getImageData(0,0,N,N).data;};
-  for(let l=0;l<h.layers;l++){const n=String(l).padStart(2,'0'),o=l*N*N*4;D.set(await pic('e5o_c'+n+'.png'),o);const a=await pic('e5o_a'+n+'.png');for(let i=0;i<a.length;i+=4)D[o+i+3]=a[i];}
+  /* 2026-12-22: Image.decode() answers once per drawn frame (58 pictures = minutes on a slow device); bitmaps do not wait for frames, 3 layers read ahead */
+  const pre={},get=f=>pre[f]||(pre[f]=fetch('car5/'+f).then(r=>r.blob()).then(q=>createImageBitmap(q))),pic=async f=>{const im=await get(f);delete pre[f];x.drawImage(im,0,0);im.close();return x.getImageData(0,0,N,N).data;};
+  for(let l=0;l<h.layers;l++){for(let k=l;k<Math.min(l+3,h.layers);k++)for(const c of 'ca')get('e5o_'+c+String(k).padStart(2,'0')+'.png').catch(()=>{});const n=String(l).padStart(2,'0'),o=l*N*N*4;D.set(await pic('e5o_c'+n+'.png'),o);const a=await pic('e5o_a'+n+'.png');for(let i=0;i<a.length;i+=4)D[o+i+3]=a[i];}
   const t=new THREE.DataArrayTexture(D,N,N,h.layers);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;E5O.u.uT.value=t;
   E5O.u.uNt=N7.u.uNt;const mk=b=>{const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.34,metalness:0,clearcoat:.8,clearcoatRoughness:.16,envMap:ENVT,envMapIntensity:1.25});if(b){m.transparent=true;m.premultipliedAlpha=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-8;}
     m.onBeforeCompile=sh=>e5oPatch(sh,b);m.customProgramCacheKey=()=>'e5o'+(b?'b':'o');TRM.push(m);return m;};
@@ -6342,9 +6343,10 @@ function e5oInit(S){const X=S.n7={k:[],M:[],o:0,sd:0,dn:true,sp:[],c:null,t:0,v:
   let gt=null;for(const n of NOSES)if(!gt&&n.children[0]&&n.children[0].material)gt=n.children[0].material.map;
   for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xfff4d6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,transparent:true}));S.cars.add(sp);X.sp.push(sp);}
   for(const o of [S.cb&&Object.values(S.cb),[S.cmk,S.cd&&S.cd.m]].flat())if(o&&o.isObject3D){S.cars.remove(o);o.visible=false;}S.cmk=null;
-  {const c=document.createElement('canvas');c.width=512;c.height=1024;const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;const g=new THREE.BufferGeometry(),I=[];for(let q=0;q<20;q++)I.push(q*4,q*4+1,q*4+2,q*4,q*4+2,q*4+3);
-    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(240),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(160),2));g.setIndex(I);
-    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}));m.frustumCulled=false;S.cars.add(m);X.d={m,c,tx,key:''};}
+  {const I=[];for(let q=0;q<20;q++)I.push(q*4,q*4+1,q*4+2,q*4,q*4+2,q*4+3);
+    const mk=(w,h,o)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(240),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(160),2));g.setIndex(I);
+      const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1-o,polygonOffsetUnits:-6-6*o}));m.frustumCulled=false;m.renderOrder=o;S.cars.add(m);return[m,c,tx];};
+    const a=mk(SG5.W*SG5.D,SG5.H*SG5.D*SG5.R,0),b=mk(300,54,1);b[2].wrapS=THREE.RepeatWrapping;b[0].visible=false;X.d={m:a[0],c:a[1],tx:a[2],m2:b[0],c2:b[1],t2:b[2],W2:100,key:''};}
   S.cars.geometry=N7.E;S.cars.castShadow=S.cars.receiveShadow=false;return X;}
 /* c = middle of the 16-car slot (own train: of the 10 cars), f = lateral, dn = runs the way s grows */
 function e5oPut(S,c,f,dn){if(!S.n7)e5oInit(S);const X=S.n7,v=E5O.v,q=UPD?-1:1;X.dn=UPD?!dn:dn;X.po=X.o;X.psd=X.sd;X.o=0;X.sd=0;if(S!==OWN)c-=q*E5SH;if(S!==OWN&&S.lab&&S.lab.e7&&typeof e7Put==='function'&&e7Put(S,c,f,q,X))return true;if(X.d)X.d.m.visible=true;   /* E7 trains (mini.js) */
@@ -6360,22 +6362,45 @@ function e5oFill(S){const X=S.n7,cp=camera.getWorldPosition(E5O.v[0]),p=E5O.v[1]
     X.k[no].forEach((m,i)=>{m.visible=(see||!i&&sh&&d<160)&&(!i||d*zm<900);m.castShadow=!i&&sh;if(!m.visible)return;m.setMatrixAt(0,M);m.instanceMatrix.needsUpdate=true;const a=m.geometry.attributes;a.aSt.setXYZW(0,X.o,-X.sd,h,pu);a.aSt.needsUpdate=true;a.aSg.setX(0,sg);a.aSg.needsUpdate=true;});}
   const d=E5O.v[1],nn=E5O.v[2];for(let i=0;i<4;i++){const no=i<2?1:10,sp=X.sp[i],z=no===10?1:-1,hd=(no===10)===X.dn;sp.position.set((i&1?1:-1)*(hd?.1:.15),2.57,z*7.02).applyMatrix4(X.M[no]);nn.set(0,.25,z).transformDirection(X.M[no]);d.subVectors(cp,sp.position).normalize();
     const fa=no===10&&X.mc?0:clamp(d.dot(nn)*3-.3,0,1);sp.position.addScaledVector(d,.2);sp.visible=fa>.01;sp.material.color.setHex(hd?0xfff4d6:0xff1a10);sp.material.blending=hd?THREE.AdditiveBlending:THREE.NormalBlending;sp.material.opacity=fa*(hd?lerp(.45,1,N7.u.uNt.value):.55);sp.scale.setScalar(hd?.5:.3);}e5oCp(S);}
-/* side displays: layout and colours of the model's own pictures (green field with the name, white destination, light green class), dotted; text from the timetable. Japanese / English every 5 s, dark over 60 km/h as in the model */
-function e5oDraw(S,X){const L=S===OWN?SV:S.lab||{},ty=L.type||'N',de=L.dest||(UPD?'東京':'新青森'),nb=((L.name||'').match(/(\d+)号/)||[])[1]||'',key=ty+'|'+de+'|'+nb+'|'+(E5ICO.complete&&E5ICO.naturalWidth>0);   /* 2026-12-22 (user): the train number under the name */if(key===X.d.key)return;X.d.key=key;
-  const g=X.d.c.getContext('2d'),J='"SimLcd","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif',E='"SimLcdL","Arial Narrow",Arial,sans-serif',nm=({N:'はやぶさ',T:'はやて',H:'やまびこ',K:'なすの'})[ty]||'はやぶさ',ne=({N:'HAYABUSA',T:'HAYATE',H:'YAMABIKO',K:'NASUNO'})[ty]||'HAYABUSA';
-  g.fillStyle='#060708';g.fillRect(0,0,512,1024);g.textBaseline='middle';g.textAlign='center';
-  [['指定席','Reserved'],['指定席','Reserved'],['指定席','Reserved'],['自由席','Non-Reserved']].forEach((c,i)=>{for(let en=0;en<2;en++){const y=(i*2+en)*128;g.fillStyle=({N:'#00e070',T:'#a070ff',H:'#18c05a',K:'#ffb020'})[ty]||'#00e070';g.beginPath();g.roundRect(64,y+11,156,106,9);g.fill();
-      g.fillStyle='#fff';if(nb){g.font=en?'600 34px '+E:'700 38px '+J;g.fillText(en?ne:nm,142,y+46,148);g.font=en?'600 34px '+E:'700 36px '+J;g.fillText(en?'No.'+nb:nb+'号',142,y+92,148);}else{g.font=en?'600 38px '+E:'700 40px '+J;g.fillText(en?ne:nm,142,y+66,148);}g.font=en?'600 52px '+E:'700 56px '+J;g.fillText(en?CD_EN[de]||(STK_EN5(de)):de.length===2?de[0]+'　'+de[1]:de,352,y+44,276);
-      g.fillStyle=i===3?'#f2f2ea':'#17e6c4';g.font=en?'600 36px '+E:'700 38px '+J;if(i===0){if(E5ICO.complete&&E5ICO.naturalWidth)g.drawImage(E5ICO,0,0,64,64,372,y+62,62,62);}else if(i===1){g.fillText(en?c[1]:c[0],330,y+97,200);if(E5ICO.complete&&E5ICO.naturalWidth)g.drawImage(E5ICO,64,0,64,64,446,y+73,48,48);}else g.fillText(en?c[1]:c[0],352,y+97,270);}});
-  g.fillStyle='rgba(0,0,0,.42)';for(let i=0;i<512;i+=4)g.fillRect(i,0,1,1024);for(let j=0;j<1024;j+=4)g.fillRect(0,j,512,1);X.d.tx.needsUpdate=true;}
-/* 2026-12-22 (user: Gran Class shows only the logo; use the real G mark): as in the delivered E5 side-display pictures (ginga81 signs/maku *_gc / *_g): Gran Class and Green rows say 指定席 / Reserved with the gold Gran Class emblem or the G mark after it (car5/cls_icons.png, cut from those pictures) */
+/* side displays, 2026-12-22 (user gave ameblo.jp/nakarapi/entry-11077504711 as reference; photos looked at only): full-colour LED of about 168 x 48 dots in a black box. Left 72 dots = green field with the train name and only the number under it (green for every train name), right = destination in white, under it the class: green 'reserved', blue 'non-reserved', the green clover (Green car) or the gold emblem (Gran Class) at the right end. Pictures one after another: Japanese, English, 'next stop' (amber + white), then the stops running through (seconds and running speed estimated). Dark over 60 km/h as before. */
 const E5ICO=new Image();E5ICO.src='car5/cls_icons.png';
-const STK_EN5=n=>{const s=ST.find(q=>q.name===n);return s&&s.en||'';};
-function e5oDest(S){const X=S.n7,m=X.d.m;m.visible=true;m.material.color.setHex(X.v<16.6?0xffffff:0x121314);e5oDraw(S,X);   /* 2026-12-22 (user: the side display was see-through while running): over 60 km/h the display stays, dark (was hidden, and the model has no face for that state) */const L=S===OWN?SV:S.lab||{},P=m.geometry.attributes.position,U=m.geometry.attributes.uv,v=E5O.v[3],en=Math.floor(performance.now()/5000)%2;
-  for(let no=1;no<=10;no++){const r=(no===10?0:no===9?1:posCls(L.type||'N',no,L.cars,L.ser)==='自由席'?3:2)*2+en,z=E5O.led[no];
-    for(let s=0;s<2;s++){const sx=s?1:-1,b=((no-1)*2+s)*4;[[-1,2.929,0,r+1],[1,2.929,1,r+1],[1,3.126,1,r],[-1,3.126,0,r]].forEach((q,i)=>{v.set(sx*1.6045,q[1],z-sx*q[0]*.32).applyMatrix4(X.M[no]);P.setXYZ(b+i,v.x,v.y,v.z);U.setXY(b+i,q[2],1-q[3]/8);});}}
-  P.needsUpdate=U.needsUpdate=true;}
-
+const SG5={W:184,H:58,HX:.332,Y0:2.9205,Y1:3.1345,/* a little over the model's own picture, whose white rim showed */D:3,R:11,en:{'東京':'Tōkyō','大宮':'Ōmiya','郡山':'Kōriyama','くりこま高原':'Kurikoma-Kōgen','一ノ関':'Ichinoseki','水沢江刺':'Mizusawa-Esashi','いわて沼宮内':'Iwate-Numakunai','七戸十和田':'Shichinohe-Towada','白石蔵王':'Shiroishi-Zaō','那須塩原':'Nasushiobara','新白河':'Shin-Shirakawa','新花巻':'Shin-Hanamaki','新青森':'Shin-Aomori','新函館北斗':'Shin-Hakodate-Hokuto'},
+  WH:[232,226,255],GR:[74,232,40],FD:[62,190,30],AM:[246,196,52],BL:[64,112,255]};
+const sg5En=n=>{if(SG5.en[n])return SG5.en[n];const s=ST.find(q=>q.name===n),k=s&&s.key||'';return CD_EN[n]||k&&k[0].toUpperCase()+k.slice(1)||n;};
+/* a one-colour text on the dot grid: font px high, squeezed to at most mw dots; cut = how much of a dot must be covered (0 = soft edges) */
+function sg5T(P,s,x,y,px,mw,col,font,cut,al,gap){const c=SG5.c||(SG5.c=document.createElement('canvas'));c.width=1600;c.height=40;const g=c.getContext('2d',{willReadFrequently:true});g.font=font.replace('#',px);g.textBaseline='middle';g.fillStyle='#fff';if(gap&&'letterSpacing' in g)g.letterSpacing=gap+'px';
+  const w=g.measureText(s).width-(gap||0),k=Math.min(1,mw/w),W=Math.min(1600,Math.ceil(w*k)+2);g.setTransform(k,0,0,1,0,0);const dt=/^400 \d+px "SimDot/.test(g.font)||font.startsWith('400 #px "SimDot');if(dt)g.textBaseline='alphabetic';g.fillText(s,0,dt?26:20);const d=g.getImageData(0,0,W,40).data,x0=Math.round(al===0?x:x-w*k/2),y0=Math.round(y-20);
+  for(let j=0;j<40;j++)for(let i=0;i<W;i++){let a=d[(j*W+i)*4+3]/255;if(cut)a=a>cut?1:0;if(a<.06)continue;P.mix(x0+i,y0+j,col,a);}return W;}
+function sg5P(w,h){const a=new Float32Array(w*h*3);return{w,h,a,mix(x,y,c,k){if(x<0||y<0||x>=w||y>=h)return;const i=(y*w+x)*3;for(let q=0;q<3;q++)a[i+q]+=(c[q]-a[i+q])*k;}};}
+/* dots -> picture: a lit dot is 2 x 2 px of a 3 px pitch with a dim gap; unlit dots just show */
+function sg5Put(g,P,X0,Y0,bx,by){const D=SG5.D,W=P.w+2*bx,H=P.h+2*by,im=g.createImageData(W*D,H*D),o=im.data;for(let i=0;i<o.length;i+=4){o[i]=o[i+1]=6;o[i+2]=7;o[i+3]=255;}
+  for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++){const i=(y*P.w+x)*3;for(let v=0;v<D;v++)for(let u=0;u<D;u++){const k=u<2&&v<2?1:.42,q=(((y+by)*D+v)*W*D+(x+bx)*D+u)*4;for(let n=0;n<3;n++)o[q+n]=Math.max(u<2&&v<2?17:7,P.a[i+n]*k);}}
+  g.putImageData(im,X0,Y0);}
+function e5oDraw(S,X,nx,run){const L=S===OWN?SV:S.lab||{},ty=L.type||'N',de=L.dest||(UPD?'東京':'新青森'),nb=((L.name||'').match(/(\d+)号/)||[])[1]||'',ok=E5ICO.complete&&E5ICO.naturalWidth>0,key=[ty,de,nb,nx,run,ok,SFONT_OK].join('|');if(key===X.d.key)return;X.d.key=key;
+  const g=X.d.c.getContext('2d'),J='700 #px "SimLcd","Hiragino Sans","BIZ UDGothic","Yu Gothic UI",sans-serif',JM='500 #px "Hiragino Sans","BIZ UDGothic","Yu Gothic UI","SimLcd",sans-serif',B='400 #px "SimDot","BIZ UDGothic","Hiragino Sans",sans-serif',E='600 #px "Helvetica Neue",Arial,sans-serif',EM='400 #px "Helvetica Neue",Arial,sans-serif',
+    nm=({N:'はやぶさ',T:'はやて',H:'やまびこ',K:'なすの'})[ty]||'はやぶさ',ne=({N:'HAYABUSA',T:'HAYATE',H:'YAMABIKO',K:'NASUNO'})[ty]||'HAYABUSA',{WH,GR,FD,AM,BL}=SG5;
+  if(ok&&!SG5.ic){const c=document.createElement('canvas');c.width=36;c.height=18;const q=c.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(E5ICO,8,10,50,45,0,0,18,17);q.drawImage(E5ICO,78,10,44,45,18,0,18,17);SG5.ic=q.getImageData(0,0,36,18).data;}
+  const base=en=>{const P=sg5P(168,48);for(let y=0;y<48;y++)for(let x=0;x<72;x++){const u=Math.min(x,71-x),v=Math.min(y,47-y);if(u+v<4||u<1&&v<5||v<1&&u<5)continue;P.mix(x,y,FD,1);}
+      sg5T(P,en?ne:nm,36,nb?16:25,en?19:25,en?71:70,WH,en?E:J,0);if(nb)sg5T(P,nb,36,36,22,60,WH,E,0);
+      const x0=74,w=94;if(!en){const n=[...de];if(n.length<4)n.forEach((s,i)=>sg5T(P,s,x0+w*(n.length===1?.5:n.length===2?.24+i*.51:.17+i*.33),13,24,26,WH,JM,.42));else sg5T(P,de,x0+w/2,13,24,w,WH,JM,.42);}
+      else{const s=sg5En(de),k=s.lastIndexOf('-');if(s.length>16){sg5T(P,s.slice(0,k+1),x0,7,13,w,WH,E,.45,0);sg5T(P,s.slice(k+1),x0+w-26,20,13,50,WH,E,.45);}else sg5T(P,s,x0+w/2,13,21,w,WH,EM,.42);}
+      return P;},
+    icon=(P,k)=>{/* the photos show the clover in the same green as the letters */const gr=c=>k&&c[1]>c[0]+50?[c[0]*.6+30,c[1],c[2]*.38]:c;if(SG5.ic)for(let y=0;y<17;y++)for(let x=0;x<18;x++){const i=(y*36+x+k*18)*4,c=gr([SG5.ic[i],SG5.ic[i+1],SG5.ic[i+2]]),m=Math.max(...c);if(m>70)P.mix(148+x,29+y,c.map(v=>Math.min(255,v*1.35)),1);}},
+    cell=(r,P)=>sg5Put(g,P,0,r*SG5.H*SG5.D,8,5);
+  g.fillStyle='#060607';g.fillRect(0,0,X.d.c.width,X.d.c.height);
+  for(let en=0;en<2;en++)for(let i=0;i<4;i++){const P=base(en),ic=i<2,fr=i===3;sg5T(P,en?(fr?'Non-Reserved':'Reserved'):fr?'自由席':'指定席',ic?113:120,37.5,en?14:16,ic?66:90,fr?BL:GR,en?EM:B,en?.45:.5,1,en?0:1);if(ic)icon(P,i);cell(i*2+en,P);}
+  if(nx){const P=base(0),n=[...nx].length,w=Math.min(92,(n+2)*19),x=121-w/2;sg5T(P,'次は',x,37.5,16,w*2/(n+2)-1,AM,B,.5,0,3);sg5T(P,nx,x+w*2/(n+2)+1,37.5,16,w*n/(n+2),WH,B,.5,0,3);cell(8,P);cell(9,base(0));}
+  X.d.tx.needsUpdate=true;
+  if(run){const c=X.d.c2,W=[...run].length*17+100,D=SG5.D,P=sg5P(W,18);sg5T(P,run,96,9,16,1590,WH,B,.5,0,1);if(c.width!==W*D){X.d.t2.dispose();c.width=W*D;}sg5Put(c.getContext('2d'),P,0,0,0,0);X.d.t2.needsUpdate=true;X.d.W2=W;}}
+/* the stops still ahead of a train that carries its timetable */
+function sg5Nx(S,X){const L=S===OWN?SV:S.lab;if(!L||!L.stops||!X.dn)return null;const s=S===OWN?G.s:(X.c||0)+125,k=S.sg5||(S.sg5={});if(k.L===L&&Math.abs(s-k.s)<4)return k.v;k.L=L;k.s=s;const v=[];for(const q of L.stops){const st=ST[q.i];if(st&&st.stopPos>s+20)v.push(st.name);}k.v=v.length?v:null;return k.v;}
+function e5oDest(S){const X=S.n7,d=X.d,m=d.m;m.visible=true;const lit=X.v<16.6;m.material.color.setHex(lit?0xffffff:0x121314);const nx=sg5Nx(S,X);e5oDraw(S,X,nx?nx[0]:'',nx?nx.join('、'):'');   /* 2026-12-22 (user: the side display was see-through while running): over 60 km/h the display stays, dark */
+  const L=S===OWN?SV:S.lab||{},P=m.geometry.attributes.position,U=m.geometry.attributes.uv,v=E5O.v[3],tr=nx?(d.W2-4)/42:0,T=performance.now()/1000%(nx?15+tr:10),ph=T<5?0:T<10?1:T<15?2:3,R=SG5.R;
+  const P2=d.m2.geometry.attributes.position,U2=d.m2.geometry.attributes.uv,sc=ph===3&&lit;d.m2.visible=sc;const u0=sc?(T-15)*42/d.W2:0,u1=u0+96/(d.W2||1);
+  for(let no=1;no<=10;no++){const r=ph>1?6+ph:(no===10?0:no===9?1:posCls(L.type||'N',no,L.cars,L.ser)==='自由席'?3:2)*2+ph,z=E5O.led[no];
+    for(let s=0;s<2;s++){const sx=s?1:-1,b=((no-1)*2+s)*4;[[-1,SG5.Y0,0,r+1],[1,SG5.Y0,1,r+1],[1,SG5.Y1,1,r],[-1,SG5.Y1,0,r]].forEach((q,i)=>{v.set(sx*1.6045,q[1],z-sx*q[0]*SG5.HX).applyMatrix4(X.M[no]);P.setXYZ(b+i,v.x,v.y,v.z);U.setXY(b+i,q[2],1-q[3]/R);
+      if(sc){const x=(q[0]<0?80:176)/184,y=i<2?52:34;v.set(sx*1.606,SG5.Y1-(SG5.Y1-SG5.Y0)*y/SG5.H,z-sx*(x*2-1)*SG5.HX).applyMatrix4(X.M[no]);P2.setXYZ(b+i,v.x,v.y,v.z);U2.setXY(b+i,q[0]<0?u0:u1,i<2?0:1);}});}}
+  P.needsUpdate=U.needsUpdate=true;if(sc)P2.needsUpdate=U2.needsUpdate=true;}
 /* ---- 2026-12-22 (user: open the covers at the coupled ends and join them with couplers). Photo of E8 + E5 coupled (pass-case.com, looked at only): both nose tips open, the coupler gear shows between them, about 2 m between the cut faces.
    cpCut splits a nose at z = zc: keep = the original triangles fully behind the cut (index), seam = the behind-the-cut pieces of the triangles across it, L / R = the tip beyond the cut, halved at x = 0 (the two cover halves), cap = outline of the cut (convex hull, x y). Attributes are read with getComponent (denormalised) and written as floats; 'copy' attributes keep the first vertex's value. */
 const CPL=.95,CPG=2.15,CPA=1.92;   /* tip length that opens, gap between the cut faces when coupled (tips .25 apart), cover swing (rad) */
@@ -6534,7 +6559,7 @@ function miniAn(a,f){const g=a.g,A=a.an;if(a.f===f)return;a.f=f;const M=MINI.M4|
    Car 1 (Tokyo end) nose where the E5's car 1 nose would be, so it stops at the same mark; cars 2-12 behind it toward Omiya. Head lamps at the leading end. No side steps (full-size cars).
    While the model loads nothing is shown; if it cannot be read the E5 stays. */
 function e7Put(S,c,f,q,X){if(MINI.st.E7===3)return false;
-  for(let no=1;no<=10;no++)for(const m of X.k[no])m.visible=false;for(const sp of X.sp)sp.visible=false;if(X.d)X.d.m.visible=false;if(X.cp){X.cp.gear.visible=false;for(const m of X.cp.m)m.visible=false;}X.mc=false;S.cpv=0;
+  for(let no=1;no<=10;no++)for(const m of X.k[no])m.visible=false;for(const sp of X.sp)sp.visible=false;if(X.d)X.d.m.visible=false;if(X.d.m2)X.d.m2.visible=false;if(X.cp){X.cp.gear.visible=false;for(const m of X.cp.m)m.visible=false;}X.mc=false;S.cpv=0;
   if(!miniLoad('E7')){miniHide(S);return true;}const o=miniSet(S,'E7');for(const k in S.mini)if(k!=='E7')for(const x of S.mini[k].cars)x.gp.visible=false;
   S.mRear=X.dn?0:1;miniPlace(S,o,c-q*(25*4.5+miniZ10()),f,q,X.dn?1:2,0,null);return true;}
 MINI.t=()=>({OWN,camera,G,scene,renderer,P,STK,UPS,UP,PK,wl:s=>waitList(s)});   /* test hook */
@@ -6667,7 +6692,7 @@ function jpLane(st){const c=st.cfg,out=[];for(const q of c.pl)for(const [e,sg] o
 function jpBuild(st,ud){const c=st.cfg,k=st.km*1000,b=SPF(st),pos=[],uv=[],B=[];
   const quad=(a,bb,cc,d,u0,v0,u1,v1)=>{for(const p of [a,bb,cc,a,cc,d])pos.push(p[0],p[1],p[2]);uv.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);};
   const BK=[2040/JP.CW,1-2808/JP.CH];   /* a black texel */
-  const y0=3.85,y1=4.45,W=1.0,T=.06;let n=0,nc=0;
+  const y0=3.85,y1=4.45,W=1.0,T=.15;/* 2026-12-22 (user: far too thin): half depth of the box, was .06 */const SD=[2022/JP.CW,1-2808/JP.CH];let n=0,nc=0;
   const v17=SVCS.find(v=>v.cars===17&&v.type==='N'&&v.stops.some(q=>q.i===st.i))||SVCS.find(v=>v.cars===17&&v.stops.some(q=>q.i===st.i)),SL=[];   /* 2026-12-22: one board over the middle of every car of a coupled train stopping here (17..11 shorter mini cars, then 10..1); else every 25 m of a lone E5 */
   if(v17){let p=null,a=0;for(let s=k-215;s<=k+215;s+=.5){const c=jpCar(st,v17,s);if(c!==p){if(p!=null)SL.push((a+s)/2);p=c;a=s;}}}if(!SL.length)for(let j=-20;j<=20;j++){const s=b-25*(j+.5);if(Math.abs(s-k)<=212)SL.push(s);}
   for(const ln of jpLane(st))for(const s of SL){if(n>=84)break;
@@ -6675,8 +6700,8 @@ function jpBuild(st,ud){const c=st.cfg,k=st.km*1000,b=SPF(st),pos=[],uv=[],B=[];
     /* face toward the platform interior (+sg side): u runs so the text reads left to right for someone on the platform looking at the track */
     const a0=-W*ln.sg,a1=W*ln.sg;quad(P(f,lf,y0,a0),P(f,lf,y0,a1),P(f,lf,y1,a1),P(f,lf,y1,a0),u0,vb,u1,vt);
     quad(P(f,lb,y0,a1),P(f,lb,y0,a0),P(f,lb,y1,a0),P(f,lb,y1,a1),BK[0],BK[1],BK[0],BK[1]);   /* back (track side): black */
-    for(const [p0,p1] of [[P(f,lf,y0,-W),P(f,lb,y0,-W)],[P(f,lf,y0,W),P(f,lb,y0,W)]]){const q0=[p0[0],p0[1]+(y1-y0),p0[2]],q1=[p1[0],p1[1]+(y1-y0),p1[2]];quad(p0,p1,q1,q0,BK[0],BK[1],BK[0],BK[1]);}
-    quad(P(f,lf,y1,-W),P(f,lb,y1,-W),P(f,lb,y1,W),P(f,lf,y1,W),BK[0],BK[1],BK[0],BK[1]);quad(P(f,lf,y0,W),P(f,lb,y0,W),P(f,lb,y0,-W),P(f,lf,y0,-W),BK[0],BK[1],BK[0],BK[1]);
+    for(const [p0,p1] of [[P(f,lf,y0,-W),P(f,lb,y0,-W)],[P(f,lf,y0,W),P(f,lb,y0,W)]]){const q0=[p0[0],p0[1]+(y1-y0),p0[2]],q1=[p1[0],p1[1]+(y1-y0),p1[2]];quad(p0,p1,q1,q0,SD[0],SD[1],SD[0],SD[1]);}
+    quad(P(f,lf,y1,-W),P(f,lb,y1,-W),P(f,lb,y1,W),P(f,lf,y1,W),BK[0],BK[1],BK[0],BK[1]);quad(P(f,lf,y0,W),P(f,lb,y0,W),P(f,lb,y0,-W),P(f,lf,y0,-W),SD[0],SD[1],SD[0],SD[1]);
     const RY=stRoofY(st,l);for(const a of [-.7,.7])for(const dl of [-.012,.012])quad(P(f,l+dl,y1,a-.02),P(f,l+dl,y1,a+.02),P(f,l+dl,RY,a+.02),P(f,l+dl,RY,a-.02),BK[0],BK[1],BK[0],BK[1]);   /* two rods to the roof */
     /* car-number cube beside the board (end toward Aomori), 0.34 m, number on the two faces along the track and on the platform face */
     const ac=W+.32,h0=y0+.13,h1=h0+.34,cu=(nc%21)*96,cv=2368+Math.floor(nc/21)*96,U0=cu/JP.CW,U1=(cu+96)/JP.CW,V1=1-cv/JP.CH,V0=1-(cv+96)/JP.CH,lc0=l-.17,lc1=l+.17;
@@ -6712,7 +6737,7 @@ function jpDraw(st){const c=st.cfg,now=G.time,en=Math.floor(performance.now()/10
     /* cube: car number at this spot of the first train on the board (coupled: 17..11 then 10..1); none listed = a lone E5 */
     const cu=(b.cube%21)*96,cv=2368+Math.floor(b.cube/21)*96,d=SPF(st)-b.s,cn=R.length?jpCar(st,R[0][1],b.s):d>=0&&d<250?10-Math.floor(d/25):null;g.fillStyle='#0b0c0d';g.fillRect(cu,cv,96,96);g.strokeStyle='#5a5e62';g.lineWidth=3;g.strokeRect(cu+3,cv+3,90,90);
     if(cn!=null){g.fillStyle='#f4f4f4';g.textAlign='center';g.font='700 62px "SimLcd","Hiragino Sans",sans-serif';g.fillText(String(cn),cu+48,cv+44);g.font='600 11px sans-serif';g.fillText('Car No.',cu+48,cv+82);}}
-  g.fillStyle='#000';g.fillRect(2032,2800,16,16);JP.tx.needsUpdate=true;}
+  g.fillStyle='#000';g.fillRect(2032,2800,16,16);g.fillStyle='#24272b';g.fillRect(2016,2800,12,16);JP.tx.needsUpdate=true;}
 function jpUpdate(st,ud,cx,cy,cz){if(!st||!st.cfg||!st.cfg.pl||!JP.ST.includes(st.key)||UPD){if(JP.M)JP.M.visible=false;return;}
   if(JP.st!==st)jpBuild(st,ud);JP.M.visible=true;JP.M.position.set(ud.x-cx,ud.y-cy,ud.z-cz);jpDraw(st);}
 /* called from render after updateBoards (posUpdate is not reached on the Tohoku stations) */
@@ -7180,7 +7205,7 @@ function n7Any(){if(E5A){const us=G.s+2300,cs=k=>{const x=ST.find(y=>y.key===k);
   UPS.lab=t==='R'?{type:'S',dest:UPD?'鹿児島中央':'新大阪',cars:8}:{type:'K',dest:UPD?'博多':'新大阪',cars:8};return t;}
 function n7Ty(o){if(o.t277)o=o.t277;/* v277: the same train keeps its type from the open line into the station */if(SANYO||JN){const r=o.svc?o.svc.ser:o.ser;if(r)return r;}if(o.ty214==null||o.tyR!==N7R){o.ty214=n7Pick();o.tyR=N7R;}return o.ty214;}
 function n7TyAt(k){k=N7R+k;if(!N7PL.has(k)){if(N7PL.size>200)N7PL.clear();N7PL.set(k,n7Pick());}return N7PL.get(k);}
-function n7Load(){if(TOHOKU||N7.st)return;N7.st='load';if(E5A){N7.E=new THREE.BufferGeometry();N7.E.setAttribute('position',new THREE.Float32BufferAttribute([],3));e5oLoad().then(()=>{N7.st='ok';N7.ok=true;}).catch(e=>{console.warn('e5o',e);N7.st='none';});return;}
+function n7Load(){if(TOHOKU||N7.st)return;N7.st='load';if(E5A){N7.E=new THREE.BufferGeometry();N7.E.setAttribute('position',new THREE.Float32BufferAttribute([],3));/* 2026-12-22: no Tokaido train in the picture while the E5 body is read */const hid=on=>{for(const S of [OWN,UPS,...PK,...TV])if(S)for(const o of [S.cars,S.nose,S.tail,S.head])if(o)o.traverse(q=>on?q.layers.enable(0):q.layers.disable(0));},hi=setInterval(()=>hid(false),150);hid(false);e5oLoad().finally(()=>{clearInterval(hi);hid(true);}).then(()=>{N7.st='ok';N7.ok=true;}).catch(e=>{console.warn('e5o',e);N7.st='none';});return;}
   n7Read('car/n700s.json','S').then(ok=>{if(!ok){N7.st='none';return;}N7.E=new THREE.BufferGeometry();N7.E.setAttribute('position',new THREE.Float32BufferAttribute([],3));
     N7.shM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});N7.st='ok';N7.ok=true;return n7Read('car/n700a.json','A').catch(e=>console.warn('n700a',e));}).then(async()=>{if(JN)for(const [k,f] of [['R','n700r'],['E','n700e'],['V','n500']])await n7Read('car/'+f+'.json',k).catch(e=>console.warn(f,e));}).catch(e=>{console.warn('n700s',e);N7.st='none';});}
 function n7Read(url,k0){return fetch(url).then(r=>r.ok?r.json():null).then(async h=>{if(!h||!h.b64)return false;const N7P={};
