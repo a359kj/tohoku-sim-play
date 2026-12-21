@@ -6556,7 +6556,9 @@ function carOri(x,f,r){const h=10;pathAt(x+h);const c1=Math.cos(_p.th),s1=Math.s
    else a dark liner. Side LED displays = one dynamic mesh per set (2 per car), canvas per set: row 0 = train name + destination, rows 1-16 = car number +
    seat class, switching every 3 s. Noses (NOSES) get the Blender nose. Without car/cars.json the old cars stay. Tokaido only. */
 /* v162: rows per car (N700S seat counts / 5, Green / 4; research/seat_layout.md). Rows are packed from the Hakata (+z) end: the gap is at the Tokyo end (large-luggage space behind the last row, toilets on odd cars). z0 overrides the first row's backrest foot. */
-const CARLAY={1:{n:13},2:{n:20},3:{n:17},4:{n:20},5:{n:18},6:{n:20},7:{n:15},8:{n:17},9:{n:16},10:{n:17},11:{n:13},12:{n:20},13:{n:18},14:{n:20},15:{n:16},16:{n:15}};
+const CARLAY={1:{n:13},2:{n:20},3:{n:17},4:{n:20},5:{n:18},6:{n:20},7:{n:15},8:{n:17},9:{n:16},10:{n:17},11:{n:13},12:{n:20},13:{n:18},14:{n:20},15:{n:16},16:{n:15}};   /* 2026-12-21 E5 (ja.wikipedia E5 formation table, seats 29/98/83-85/98/53-59/98/83-85/98/55/18): rows per car; car frame +z = Aomori end; toilets at the Aomori end of the odd cars, so their rows start at the Tokyo end; 9 Green 1.16 m, 10 GranClass 6 rows 1.30 m (2+1 seats not modelled, Green rows stand in) */
+if(E5A)Object.assign(CARLAY,{1:{n:6,z0:1.31},2:{n:20},3:{n:17,z0:-10.13},4:{n:20},5:{n:12,z0:-10.13},6:{n:20},7:{n:17,z0:-10.13},8:{n:20},9:{n:14},10:{n:6,z0:-5.5,p:1.3}});
+const grnC=no=>E5A?no===9||no===10:no>=8&&no<=10;
 /* v195 (user: put this 16-car N700S model into the simulator, keep shape / paint / material, head and tail lamps by running direction, follow curves and gradients):
    car/n700s.json (mobile/blender/n700s.py from the user's two GLBs) -> every Tokaido train. Tokaido only.
    - each car stands on its own two bogies: both bogie centres are put on the track (path + lateral of that train), so yaw follows curves and turnouts and pitch follows the gradient.
@@ -6702,7 +6704,7 @@ function carbApply(){const sets=[OWN,...PK,...TV,UPS].filter(Boolean);
   for(const n of NOSES){n.geometry=CARB.P.nose.o;n.material=CARB.mB;}}
 /* v162: seat rows (Blender row_s / row_g = one full row, foot of the backrest at z 0, facing +z) placed per car from carRows(no); detailed rows within CARB.HI m of the camera, simple ones out to NEAR */
 const _dR=new THREE.Matrix4(),CROWS={};
-function carRows(no){if(CROWS[no])return CROWS[no];const L=CARLAY[no]||{n:20},g=no>=8&&no<=10,p=g?1.16:1.04,n=L.n,z0=L.z0!==undefined?L.z0:(g?8.98:9.63)-(n-1)*p,R=[];for(let i=0;i<n;i++)R.push(z0+i*p);return CROWS[no]=R;}
+function carRows(no){if(CROWS[no])return CROWS[no];const L=CARLAY[no]||{n:20},g=grnC(no),p=L.p||(g?1.16:1.04),n=L.n,z0=L.z0!==undefined?L.z0:(g?8.98:9.63)-(n-1)*p,R=[];for(let i=0;i<n;i++)R.push(z0+i*p);return CROWS[no]=R;}
 /* v162: passenger view uses the Blender seat rows of the car you are in (pax frame = car frame turned 180 deg) */
 /* v166 (user's renders: seats and deck): the deck (vestibule) from Blender (cars.py dk_*) replaces the JS deck quads - same sizes, same walk area, only the look. Parts are authored for the +z end and mirrored in z for the other end;
    the door leaves keep their JS objects (paxDoors slides them), only geometry and material are swapped */
@@ -6722,7 +6724,7 @@ function paxWalls(){if(TOHOKU||CARB.st!=='ok'||!PXD.swJS)return;const P=CARB.P;i
     for(const k of ['wp_s','wp_g','wp_n','wp_f','wp_bl'])for(const sx of [-1,1]){const d=P[k];if(!d)continue;const m=new THREE.InstancedMesh(d.o,CARB.mD,26);m.frustumCulled=false;m.scale.x=sx;paxG.add(m);PXD.wp[k+sx]=m;
       if(d.a){const a=new THREE.InstancedMesh(d.a,gM,26);a.frustumCulled=false;a.renderOrder=5;a.scale.x=sx;paxG.add(a);PXD.wp[k+sx+'a']=a;}}
     PXD.swJS.visible=false;if(PXD.glJS)PXD.glJS.visible=false;}
-  const W=PXD.wp,M=new THREE.Matrix4(),g=no>=8&&no<=10,p=g?1.16:1.04,kb=g?'wp_g':'wp_s',ZE=10.7;for(const q in W)W[q].count=0;
+  const W=PXD.wp,M=new THREE.Matrix4(),g=grnC(no),p=(CARLAY[no]&&CARLAY[no].p)||(g?1.16:1.04),kb=g?'wp_g':'wp_s',ZE=10.7;for(const q in W)W[q].count=0;
   const put=(q,z,sz,sy,y,side)=>{for(const s of [-1,1]){if(side&&side!==s)continue;for(const t of ['','a']){const m=W[q+s+t];if(m&&m.count<26){M.makeScale(1,sy||1,sz||1);M.setPosition(0,y||0,z);m.setMatrixAt(m.count++,M);}}}};
   const zc=carRows(no).map(z=>-(z+(g?.3:.25)));let lo=1e9,hi=-1e9;zc.forEach((z,i)=>{put(kb,z);lo=Math.min(lo,z-p/2);hi=Math.max(hi,z+p/2);
     for(const s of [-1,1])if((i*7+(s>0?3:0))%5<2)put('wp_bl',z,1,.1+((i*13)%4)*.07,2.774,s);});
@@ -6740,7 +6742,7 @@ function paxCeil(){if(TOHOKU||CARB.st!=='ok'||!PXD.cjJS)return;const P=CARB.P;if
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);
       const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=3;paxG.add(m);PXD.ceGlow=m;}
     PXD.cjJS.visible=false;if(PXD.lsJS)PXD.lsJS.visible=false;}
-  const no=cNo213();if(PXD.lblNo===no)return;PXD.lblNo=no;const gr=no>=8&&no<=10,R=carRows(no),n=R.length,CW=384,CH=96,NC=4,NR=10,W=.34,H=.085;
+  const no=cNo213();if(PXD.lblNo===no)return;PXD.lblNo=no;const gr=grnC(no),R=carRows(no),n=R.length,CW=384,CH=96,NC=4,NR=10,W=.34,H=.085;
   if(!PXD.lblC){const c=document.createElement('canvas');c.width=CW*NC;c.height=CH*NR;PXD.lblC=c;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();PXD.lblT=t;
     const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=4;paxG.add(m);PXD.lbl=m;}
   const cv=PXD.lblC,x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.fillStyle='#43464b';x.textBaseline='middle';const F='"Helvetica Neue","Segoe UI",Arial,sans-serif',p=[],u=[],ix=[];let k=0;
@@ -6750,14 +6752,14 @@ function paxCeil(){if(TOHOKU||CARB.st!=='ok'||!PXD.cjJS)return;const P=CARB.P;if
       const u0=cx/cv.width,u1=(cx+CW)/cv.width,v1=1-cy/cv.height,v0=1-(cy+CH)/cv.height,C=[sx*.9319,3.0976,zc],bz=sx*W/2,ux=-sx*.678*H/2,uy=.736*H/2,o=p.length/3;
       p.push(C[0]-ux,C[1]-uy,zc-bz, C[0]-ux,C[1]-uy,zc+bz, C[0]+ux,C[1]+uy,zc+bz, C[0]+ux,C[1]+uy,zc-bz);u.push(u0,v0,u1,v0,u1,v1,u0,v1);ix.push(o,o+1,o+2,o,o+2,o+3);k++;}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);PXD.lbl.geometry.dispose();PXD.lbl.geometry=g;PXD.lblT.needsUpdate=true;}
-function paxSeats(){if(TOHOKU||CARB.st!=='ok'||!PXD.seatIM)return;const no=cNo213(),g=no>=8&&no<=10;if(PXD.seatNo===no)return;PXD.seatNo=no;PXD.seatIM.visible=false;
+function paxSeats(){if(TOHOKU||CARB.st!=='ok'||!PXD.seatIM)return;const no=cNo213(),g=grnC(no);if(PXD.seatNo===no)return;PXD.seatNo=no;PXD.seatIM.visible=false;
   for(const k of ['row_s','row_g']){if(!PXD[k]){const d=CARB.P[k];if(!d)return;const m=new THREE.InstancedMesh(d.o,CARB.mS,24);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;if(UPD)m.scale.x=-1;paxG.add(m);PXD[k]=m;}PXD[k].count=0;}
   const m=PXD[g?'row_g':'row_s'],R=new THREE.Matrix4();let bz=0,bd=1e9;for(const z of carRows(no)){R.makeRotationY(Math.PI);R.setPosition(0,0,-z);m.setMatrixAt(m.count++,R);const d=Math.abs(-z-.11-(SEATZ(8)+.06));if(d<bd){bd=d;bz=-z-.11;}}m.instanceMatrix.needsUpdate=true;
   if(TOHOKU){for(const k of [0,1])SEATS.pax[k].p[2]=bz;if(curView()==='pax')seatApply('pax',true);}}   /* window seats sit on the nearest real row */
 function carbSet(S){const cb=S&&S.cb;if(!cb)return;const C=S.cars,cn0=S.cn||(i=>NCAR-i),cn=UPD?i=>NCAR+1-cn0(i):cn0,e=C.instanceMatrix.array,N=CARB.NEAR*CARB.NEAR,cp=camera.getWorldPosition(CARB.cp),HR=curView()==='cab'?0:CARB.HI,HI2=HR*HR;   /* v169: no detailed seat rows in the cab view (the saloon behind the cab wall cannot be seen from there); pax and ext as before */for(const q in cb)if(cb[q]&&cb[q].isInstancedMesh)cb[q].count=0;const put=(q,M)=>{const m=cb[q];if(m&&m.count<m.instanceMatrix.count)m.setMatrixAt(m.count++,M);};
   for(let i=0;i<NCAR;i++){C.getMatrixAt(i,_dM);const no=cn(i),k=carbKind(no),j=i*16,d2=(e[j+12]-cp.x)**2+(e[j+13]-cp.y)**2+(e[j+14]-cp.z)**2,ik=d2<N?'i_'+k.slice(2):'liner';
     put(k,_dM);put(k+'g',_dM);put(ik,_dM);
-    if(ik!=='liner'&&cb.row_s){const g=no>=8&&no<=10,hi=d2<HI2,m=cb[(g?'row_g':'row_s')+(hi?'':'_lo')];if(m)for(const z of carRows(no)){if(m.count>=m.instanceMatrix.count)break;_dR.makeTranslation(0,0,z);_dR.premultiply(_dM);m.setMatrixAt(m.count++,_dR);}}}
+    if(ik!=='liner'&&cb.row_s){const g=grnC(no),hi=d2<HI2,m=cb[(g?'row_g':'row_s')+(hi?'':'_lo')];if(m)for(const z of carRows(no)){if(m.count>=m.instanceMatrix.count)break;_dR.makeTranslation(0,0,z);_dR.premultiply(_dM);m.setMatrixAt(m.count++,_dR);}}}
   for(const q in cb){const m=cb[q];if(m&&m.isInstancedMesh)m.instanceMatrix.needsUpdate=true;}
   carbDest(S);}
 /* side LED destination displays (v162: after N700S photos - above the window line beside the +z door; left cell = train name on its type colour with the number under it, right = destination with the seat class of that car under it; Japanese / English every 3 s) */
