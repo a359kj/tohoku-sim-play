@@ -4438,8 +4438,8 @@ const jCell=i=>JU((i%2)*JPW+1,Math.floor(i/2)*JPH+1,JPW-2,JPH-2),jNum=i=>JU(i*19
 /* where the boards of a platform (middle at lateral m) hang, metres of the line: every 100 m; Tohoku: half way between the green track signs (sta24.js, every 47.5 m), moved off stairs, lifts and rooms */
 function jwAt(st,m){const k=st.km*1000,L=[],q=E5A?s22Of(st):null,cr=q&&s22Cross(st,q),a=cr&&cr.arr.filter(e=>e.info).sort((x,y)=>Math.abs(cr.sg*m-cr.C-x.x)-Math.abs(cr.sg*m-cr.C-y.x))[0];
   if(!a){for(let s=Math.ceil((k-210)/100)*100+12.5-100;s<=k+210;s+=100)L.push(s);return L;}
-  const p=a.info,ok=z=>p.fixtures.every(f=>Math.abs(f.z-z)>7)&&Math.abs(z-p.room)>7;
-  for(let z0=-213.75;z0<=210;z0+=95){const d=[0,4,-4,8,-8].find(d=>ok(z0+d))||0,z=z0+d;if(Math.abs(z)<p.length/2-8)L.push(k-cr.sg*(z+(p.localZ||0)));}
+  const p=a.info,ok=z=>p.fixtures.every(f=>Math.abs(f.z-z)>7)&&Math.abs(z-p.room)>7&&(p.benches||[]).every(b=>Math.abs(b-z)>3);   /* 2026-12-22 (user: at Tokyo the LED board and the name board overlap): name boards hang over the benches (sta22.js), keep 3 m off them */
+  for(let z0=-213.75;z0<=210;z0+=95){const DS=[0,4,-4,8,-8,12,-12],nb=z=>(p.benches||[]).every(b=>Math.abs(b-z)>3)&&p.fixtures.every(f=>Math.abs(f.z-z)>3.5);let d=DS.find(d=>ok(z0+d));if(d==null)d=DS.find(d=>nb(z0+d));if(d==null)continue;const z=z0+d;if(Math.abs(z)<p.length/2-8)L.push(k-cr.sg*(z+(p.localZ||0)));}
   return L;}
 function jwBuild(st,ud){const D=jwPlan(st),k=st.km*1000,pos=[],uv=[],ty=D.ty;
   const quad=(a,b,c,d,U)=>{for(const p of [a,b,c,a,c,d])pos.push(p[0],p[1],p[2]);uv.push(U[0],U[1],U[2],U[1],U[2],U[3],U[0],U[1],U[2],U[3],U[0],U[3]);};
@@ -6650,7 +6650,7 @@ function n7Gates(sp){const L=[];if(E5A){const c=sp-FO220()-OMID(),D=[];for(let i
   return L.sort((a,b)=>a.s-b.s);}
 const N7GW=TOHOKU?2.2:Math.max(...n7Gates(0).map(g=>g.w));
 /* the saloon you sit in has its doors at +-11.3 m; the car outside has them where the model has them: the view shifts a little along the car so that the door you stand at is the real one */
-function n7Pax(z){if(TOHOKU||i7On())return 0;const D=ODR()[PAXCAR],a=D[0]==null?0:D[0]-11.3,b=D[1]==null?0:D[1]+11.3,t=clamp((z+11.3)/22.6,0,1);return (a+(b-a)*t)*clamp((12.45-Math.abs(z))/1.15,0,1);}   /* 0 in the gangway, where the car number changes */
+function n7Pax(z){if(TOHOKU||E5A||i7On())return 0;const D=ODR()[PAXCAR],a=D[0]==null?0:D[0]-11.3,b=D[1]==null?0:D[1]+11.3,t=clamp((z+11.3)/22.6,0,1);return (a+(b-a)*t)*clamp((12.45-Math.abs(z))/1.15,0,1);}   /* 0 in the gangway, where the car number changes */
 /* v214 (user: N700A and small a as passing / oncoming trains, types at random): N7TY[type] = {P parts, X picture parts per car, mat, xmat, bd boards, lamp}. S = N700S (car/n700s.json), A = N700A, a = small a (both in car/n700a.json: the two GLBs have the same body mesh, different pictures).
    A train set shows the type S.ty (own train: always S). n7Ty(o) = the type of one train of the timetable (kept on its object for this run), n7Pick = random, not often twice running. */
 const N7TY={};let N7R=0,N7LT='';const N7PL=new Map();
