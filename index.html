@@ -550,7 +550,7 @@ html.thru #title{display:none!important}html.thru #thruOv{display:grid;opacity:1
     <nav id="t273n" aria-label="手順"><button type="button" data-n="1"><span></span></button><button type="button" data-n="2"><span></span></button><button type="button" data-n="3"><span></span></button></nav>
     <div id="t273r"><button type="button" id="t273hlp">操作</button><button type="button" id="t273set">設定</button></div></header>
   <section id="st1" aria-label="路線を選ぶ">
-    <div class="lc" id="lc273n" data-l="n"><b>東北新幹線</b><div class="db"><button type="button" data-d="d">下り<small>盛岡・新青森</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div>
+    <div class="lc" id="lc273n" data-l="n"><b>東北新幹線</b><div class="db"><button type="button" data-d="d">下り<small>盛岡・新青森</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div>
   </section>
   <button type="button" id="ct273">つづきから<span></span></button>
   <p id="cr273">国土地理院 標高タイルを加工　© OpenStreetMap contributors　国土交通省 Project PLATEAU を加工　E5系外観: 寝台急行銀河81号 / F81_tec200</p>
@@ -2818,8 +2818,17 @@ function buildChunk(ch,ci){
       if(st.stop&&!wl228(st,c.ox)&&a.s<=st.stopPos+STOPM-FOE5&&st.stopPos+STOPM-FOE5<b.s){ // 停止位置目標(停目): 停止位置の少し先のホーム上。運転台の窓枠の線に重なったところが停止位置
         const f=mkFrame(st.stopPos+STOPM-FOE5,ox,oy,oz),OR=C(0xff8a00),WH=C(0xffffff),px=c.ox,E=c.pedge,sg=E<px?-1:1,cx=E+sg*STOPL;   // ホームの柵の位置(車体のすぐ横)
         const dia=(r,col,z)=>quad(P(f,cx-r,STOPH,z),P(f,cx,STOPH-r,z),P(f,cx+r,STOPH,z),P(f,cx,STOPH+r,z),col,1.2);
-        if(TOHOKU)quad(P(f,cx-.05,1.25),P(f,cx+.05,1.25),P(f,cx+.05,STOPH-.44,0),P(f,cx-.05,STOPH-.44,0),C(0x555a60),1);
-        if(TOHOKU){dia(.46,WH,.02);dia(.37,OR,0);dia(.12,WH,-.02);}else{const O2=C(0xee6a1a),BK=C(0x16171a),r=.27,Q=(z,a,b,c,d,col)=>quad(P(f,cx+a[0],a[1],z),P(f,cx+b[0],b[1],z),P(f,cx+c[0],c[1],z),P(f,cx+d[0],d[1],z),col,1.2),xs=[-.03,.03];   /* v116 (user: it cannot face that way): the diamond is across the track again, facing the oncoming train; xs are now offsets along the track */   /* v114 (user's photo): Tokaido stop target = orange diamond with a black X, hung from the roof on an orange / white striped rod, facing the train (v112/v113 had a tall board) */
+        if(TOHOKU||E5A){   /* Tohoku (user 2026-12-21: no Tokaido / Sanyo target, E5 only = 'U'): JR East stop target after a photo (michinoku-lab, looked at only): black square plate turned 45 deg, silver reflective band, orange diamond, black U; hung from the roof on a white pipe. Front faces the arriving train (-along) */
+          const H=STOPH,R=.40,T=.028,BKc=C(0x141516),SVc=C(0xa3a8ab),ORc=C(0xe8501c),WPc=C(0xe6e8e4);
+          const two=(a,b,c2,d,col)=>{quad(a,b,c2,d,col,1.15);quad(d,c2,b,a,col,1.15);};
+          const D=(r,z,col)=>two(P(f,cx-r,H,z),P(f,cx,H-r,z),P(f,cx+r,H,z),P(f,cx,H+r,z),col);
+          D(R,-.001,BKc);D(R,T,BKc);{const V=[[-R,0],[0,-R],[R,0],[0,R]];for(let i=0;i<4;i++){const p=V[i],q=V[(i+1)%4];two(P(f,cx+p[0],H+p[1],-.001),P(f,cx+q[0],H+q[1],-.001),P(f,cx+q[0],H+q[1],T),P(f,cx+p[0],H+p[1],T),BKc);}}
+          D(.335,-.004,SVc);D(.29,-.007,ORc);
+          const L=(x0,y0,x1,y1,x2,y2,x3,y3)=>two(P(f,cx+x0,H+y0,-.010),P(f,cx+x1,H+y1,-.010),P(f,cx+x2,H+y2,-.010),P(f,cx+x3,H+y3,-.010),BKc);
+          const uw=.098,us=.042,uy0=-.035,uy1=.15;L(-uw,uy0,-uw+us,uy0,-uw+us,uy1,-uw,uy1);L(uw-us,uy0,uw,uy0,uw,uy1,uw-us,uy1);
+          for(let k=0;k<10;k++){const a0=Math.PI+Math.PI*k/10,a1=Math.PI+Math.PI*(k+1)/10,ro=uw,ri=uw-us;L(Math.cos(a0)*ri,uy0+Math.sin(a0)*ri,Math.cos(a0)*ro,uy0+Math.sin(a0)*ro,Math.cos(a1)*ro,uy0+Math.sin(a1)*ro,Math.cos(a1)*ri,uy0+Math.sin(a1)*ri);}
+          const RYt=stRoofY(st,cx),e=.016,zc=T/2,SQ=[[-e,-e],[e,-e],[e,e],[-e,e]];for(let i=0;i<4;i++){const p=SQ[i],q=SQ[(i+1)%4];two(P(f,cx+p[0],H+R-.01,zc+p[1]),P(f,cx+q[0],H+R-.01,zc+q[1]),P(f,cx+q[0],RYt,zc+q[1]),P(f,cx+p[0],RYt,zc+p[1]),WPc);}
+        }else{const O2=C(0xee6a1a),BK=C(0x16171a),r=.27,Q=(z,a,b,c,d,col)=>quad(P(f,cx+a[0],a[1],z),P(f,cx+b[0],b[1],z),P(f,cx+c[0],c[1],z),P(f,cx+d[0],d[1],z),col,1.2),xs=[-.03,.03];   /* v116 (user: it cannot face that way): the diamond is across the track again, facing the oncoming train; xs are now offsets along the track */   /* v114 (user's photo): Tokaido stop target = orange diamond with a black X, hung from the roof on an orange / white striped rod, facing the train (v112/v113 had a tall board) */
           {const th=.0015/* v235 (user: still too thick) */,VS=[[-r,STOPH],[0,STOPH-r],[r,STOPH],[0,STOPH+r]],O3=C(0xc45412);for(let i=0;i<4;i++){const p=VS[i],q=VS[(i+1)%4],A=P(f,cx+p[0],p[1],-th),B=P(f,cx+q[0],q[1],-th),Cq=P(f,cx+q[0],q[1],th),D=P(f,cx+p[0],p[1],th);quad(A,B,Cq,D,O3,1.1);quad(D,Cq,B,A,O3,1.1);}}   /* v119 (user: give it real sides, it looked like two sheets): 6 cm thick plate, edge faces both ways */
           Q(.002,[-r,STOPH],[0,STOPH-r],[r,STOPH],[0,STOPH+r],C(0x111214));Q(.002,[0,STOPH+r],[r,STOPH],[0,STOPH-r],[-r,STOPH],C(0x111214));   /* v222 (user: far too thick): the plate is 6 mm now (was 6 cm) */   /* v120 (user: the back is black with the rivets of the hanging rod): back face (a=+.03, away from the arriving train) black, no X */
           {const bx=(l0,l1,y0,y1,a0,a1,col)=>{const V=[[l0,y0],[l1,y0],[l1,y1],[l0,y1]];quad(P(f,cx+l0,y0,a1),P(f,cx+l1,y0,a1),P(f,cx+l1,y1,a1),P(f,cx+l0,y1,a1),col,1.1);quad(P(f,cx+l0,y1,a1),P(f,cx+l1,y1,a1),P(f,cx+l1,y0,a1),P(f,cx+l0,y0,a1),col,1.1);for(let i=0;i<4;i++){const p=V[i],q=V[(i+1)%4];quad(P(f,cx+p[0],p[1],a0),P(f,cx+q[0],q[1],a0),P(f,cx+q[0],q[1],a1),P(f,cx+p[0],p[1],a1),col,1.1);quad(P(f,cx+p[0],p[1],a1),P(f,cx+q[0],q[1],a1),P(f,cx+q[0],q[1],a0),P(f,cx+p[0],p[1],a0),col,1.1);}};
