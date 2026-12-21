@@ -1,0 +1,20 @@
+{
+  "page": [
+    ["<title>新幹線 運転シミュレーター</title>", "<title>東北新幹線 運転シミュレーター</title>"],
+    ["best:{}};", "best:{},realmap:1};"],
+    ["\"three\":\"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js\"", "\"three\":\"./vendor/three/build/three.module.min.js\""],
+    ["容量は2GB前後です。東海道と山陽は別々に押してください。", "容量は数GBあります。"],
+    ["FC:'sim-files-1',GC:'sim-gsi-1'", "FC:'tohoku-files-1',GC:'sim-gsi-1'"]
+  ],
+  "head": [
+    ["東海道・山陽新幹線の運転シミュレーター（個人制作・非公式）", "東北新幹線の運転シミュレーター（個人制作・非公式）"],
+    ["content=\"新幹線シム\"", "content=\"東北シム\""]
+  ],
+  "manifest": [
+    ["\"新幹線 運転シミュレーター\"", "\"東北新幹線 運転シミュレーター\""],
+    ["\"新幹線シム\"", "\"東北シム\""]
+  ],
+  "sw": [
+    ["FC = 'sim-files-1'", "FC = 'tohoku-files-1'"]
+  ]
+}
