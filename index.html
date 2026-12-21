@@ -1544,22 +1544,23 @@ async function t7Auto(){if(T7.au||!T7.chk||T7.st==='ok'||!OWNE())return;T7.au=1;
 function t7Apply(){if(OWNE()&&G.mode==='title')applyService(SV.id);t5Row();}
 const t7Txt=()=>T7.msg||(T7.st==='ok'?'読み込み済み（700系7000番台の音）':!T7.au?'700系の音を読み込み中…':'700系の音が読めませんでした。共通の音で走ります。');
 if(!TOHOKU)setTimeout(()=>{annDB('readonly',s=>s.get('t7zip2')).then(async b=>{if(!b)return;try{await t7Set(b);}catch(x){console.warn('t7zip',x);}t7Apply();}).catch(()=>{}).then(()=>{T7.chk=1;t5Row();});},0);
-/* Tohoku app only: the E5 sounds of the BVE data handed over on 2026-12-20 (snd/e5.zip, made by tools/e5snd.ps1: motor-noise tables and sounds, files unchanged). Nothing of its cab is used (no panel, no pictures, no view point, no plug-in, no handle or bell sounds).
-   Running: run0 slab / run1 tunnel / run2 ballast. Motors: motor0-2 by the tables; they end at 160 km/h and nothing is made up above. Flange, shoe, compressor, release, doors, horn. The data has no chime of its own, none is added here.
+/* Tohoku app only: the E5 sounds of the BVE data handed over on 2026-12-20 (snd/e5.zip, made by tools/e5snd.ps1: motor-noise tables and sounds, files unchanged). Nothing of its cab is used (no panel, no pictures, no view point, no plug-in). 2026-12-21 (user: use all the handed-over sounds): its ATC bell Ding.wav, the turnout Point.wav and the handle sounds are played too (key 'e5zip2').
+   Running: run0 slab / run1 tunnel / run2 ballast. Motors: motor0-2 by the tables; they end at 160 km/h and nothing is made up above. Flange, shoe, compressor, release, doors, horn. The bell is the data's Ding.wav (sound.cfg [Ats] 2), for every change of the ATC indication.
    Performance stays the published one of the real train: the force tables of the data also end at 160 km/h and its other table keeps the full starting acceleration up to 350 km/h.
-   Only sounds change, so they may come in during a run. Kept on the device in IndexedDB 'f'/'e5zip1'. */
+   Only sounds change, so they may come in during a run. Kept on the device in IndexedDB 'f'/'e5zip2'. */
 const T8={st:'none',ch:null,get:null,dec:0};
 const T8S=['run0','run1','run2','motor0','motor1','motor2','flange0','rub','loop','cpend','airzero','doorcls','dooropn','klaxon0'];
+const T8X=[['Ding','ding'],['Point','point'],['Notch_up','mc_up'],['Notch_down','mc_down'],['Notch_full','mc_full'],['Notch_off','mc_off'],['Notch_up','rev_on'],['Notch_down','rev_off'],['Brake_up','brake_up'],['Brake_down','brake_down'],['Brake_full','brake_full'],['Brake_off','brake_off']];   /* as sound.cfg assigns them (the reverser uses the notch sounds) */
 async function t8Set(buf){const g=await t5Open(buf),ch={};for(const k of ['PowerVol','PowerFreq','BrakeVol','BrakeFreq']){const q=await g('MotorNoise/'+k+'.csv');if(!q)throw new Error(k);const C=t5Csv(q);ch[k]=[...Array(8)].map((_,i)=>C.filter(r=>r[i+1]!==undefined&&r[i+1].trim()!==''&&+r[0]>=0).map(r=>[+r[0],+r[i+1]]));}
   T8.ch=ch;T8.get=g;T8.st='ok';T8.dec=0;}
 const t8On=()=>E5A&&T8.st==='ok'&&T8.dec!==3;
-async function t8Audio(E,ctx){if(T8.dec||T8.st!=='ok'||!E.v5make)return;T8.dec=1;try{const B={};for(const f of T8S){const a=await T8.get('Sound/'+f+'.wav');if(!a)continue;const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let q=0,pk=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){const v=c[i];q+=v*v;const z=v<0?-v:v;if(z>pk)pk=z;}b.rms=Math.sqrt(q/c.length)||1e-6;b.pk=pk;B[f]=b;}
+async function t8Audio(E,ctx){if(T8.dec||T8.st!=='ok'||!E.v5make)return;T8.dec=1;try{const B={};for(const [f,key] of [...T8S.map(f=>[f,f]),...T8X]){const a=await T8.get('Sound/'+f+'.wav');if(!a)continue;const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let q=0,pk=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){const v=c[i];q+=v*v;const z=v<0?-v:v;if(z>pk)pk=z;}b.rms=Math.sqrt(q/c.length)||1e-6;b.pk=pk;B[key]=b;}
     /* the horn is one blast of 3.8 s, steady from .1 to 2.3 s: that part is looped while the button is held, the rest is the tail on release */
     const h=B.klaxon0;if(h){const sr=h.sampleRate,ls=Math.round(.4*sr),le=Math.round(2.2*sr),F=Math.round(.09*sr),nc=h.numberOfChannels,a=ctx.createBuffer(nc,le,sr),z=ctx.createBuffer(nc,h.length-le,sr);for(let c=0;c<nc;c++){const s=h.getChannelData(c),o=a.getChannelData(c);o.set(s.subarray(0,le));for(let i=0;i<F;i++){const w=i/F*Math.PI/2;o[le-F+i]=s[le-F+i]*Math.cos(w)+s[ls-F+i]*Math.sin(w);}z.getChannelData(c).set(s.subarray(le));}
       a.pk=z.pk=h.pk;a.rms=z.rms=h.rms;a.ls=ls/sr;a.le=le/sr;B.klaxon1=a;B.klaxon2=z;}
     E.v5make(B,T8.ch,'e');T8.dec=2;}catch(x){console.warn('e5 sounds',x);T8.dec=3;}}
-if(E5A)setTimeout(async()=>{let b=null;try{b=await annDB('readonly',s=>s.get('e5zip1'));}catch(x){}
-  try{if(!b){const r=await fetch('snd/e5.zip');if(!r.ok)throw new Error(r.status);b=await r.arrayBuffer();try{await annDB('readwrite',s=>s.put(b,'e5zip1'));}catch(x){}}await t8Set(b);}catch(x){console.warn('e5.zip',x);}},0);
+if(E5A)setTimeout(async()=>{let b=null;try{b=await annDB('readonly',s=>s.get('e5zip2'));}catch(x){}
+  try{if(!b){const r=await fetch('snd/e5.zip');if(!r.ok)throw new Error(r.status);b=await r.arrayBuffer();try{await annDB('readwrite',s=>s.put(b,'e5zip2'));}catch(x){}}await t8Set(b);}catch(x){console.warn('e5.zip',x);}},0);
 
 /* ================= 車両性能 ================= */
 /* v74 (user: N700A measured data, Tokaido only): traction and brake tables in km/h/s, interpolated linearly over speed and notch */
@@ -1852,7 +1853,7 @@ function atcUpdate(){
   const st=atcSt203();let eb=false,sig30=false,stopPat=false,stopHit=false;
   // 停止限界へのパターンに当たったら ATC の常用最大ブレーキで止める(正常な動作なので赤い表示にはしない)。非常ブレーキは限界を実際に越えたときだけ
   const lim0=dE=>{eb=dE<=0&&vk>0.5;const dd=Math.max(0,dE),gm=Math.min(0,gradeAt(s),gradeAt(s+dd*.5),gradeAt(s+dd)),kg=clamp(1+GRADK*gm/2.6,.5,1);   // 下り勾配ではブレーキが効きにくいぶん、手前からかける
-    stopHit=dE>0&&vk>(TOHOKU?patV:(_,d)=>patS(d))(0,Math.max(0,(dE+(TOHOKU?0:25)-.25*vk-3.5)*kg))+1;if(G.rev==='R'){eb=false;stopHit=false;}};   /* v80: Tokaido stop-limit pattern 25 m looser (30 km/h with 50 m left used to trip it); EB still at +8 m past the mark */
+    stopHit=dE>0&&vk>(TOHOKU?patV:(_,d)=>patS(d))(0,Math.max(0,(dE+(TOHOKU||E5A?0:25)-.25*vk-3.5)*kg))+1;if(G.rev==='R'){eb=false;stopHit=false;}};   /* v80: Tokaido stop-limit pattern 25 m looser (30 km/h with 50 m left used to trip it); EB still at +8 m past the mark */
   if(st&&(TOHOKU||E5A)){ // DS-ATC: 停車駅の手前で70km/hまで下げる。確認扱いは無く、70km/hからは手動ブレーキで止める
     const dT=st.stopPos-900-s,vp=dT>0?patV(ENTRY,dT):ENTRY;      // 現示は70まで。そこから先は下がらず、運転士が手動で止める(行き過ぎたときだけ非常ブレーキ)
     if(vp<raw){raw=vp;stopPat=true;tgt=ENTRY;}
@@ -1869,11 +1870,11 @@ function atcUpdate(){
   if(TOHOKU||E5A){ // DS-ATC: 現示は、パターンが自分の速度まで下りてきたときに目標の速度へ一気に変わる(320→70)。変わったらすぐブレーキが続く
     const has=pat<lim-0.01,near=vk>pat-1.5||pat<=tgt+.5;if(G.sigShown==null||A.latT==null)A.latT=-1;
     if(!has)A.latT=-1;else if(near)A.latT=tgt;else if(A.latT>=0&&tgt>A.latT)A.latT=-1;
-    A.sig=A.sigB=has&&A.latT>=0?Math.min(lim,Math.max(A.latT,tgt)):lim;if(E5A&&st&&!G.atStation&&A.stopDist<900)A.sig=Math.max(0,Math.min(A.sig,Math.ceil(patS(A.stopDist+75))));}
+    A.sig=A.sigB=has&&A.latT>=0?Math.min(lim,Math.max(A.latT,tgt)):lim;/* 2026-12-21 user: station entry shows 70 and stays there (it went on down 69, 68 ... to 0 inside the station) */}
   else A.sig=pat<lim?Math.max(sig30?30:0,Math.floor(pat)):lim;   // 東北(DS-ATC)の表示は目標の速度へ一気に変わる(320→70)。東海道は   // 現示は1km/h単位(パターンに沿って連続して下がる)
   // パターン接近(ブザー3回)
   // パターン接近灯
-  A.tgS=A.target&&(TOHOKU||A.sig>A.target)?A.target:0;{const yk=TOHOKU?pat<lim-0.5&&vk>tgt+1&&vk>pat-12&&!(sig30&&G.confirmed)&&G.v>0:pat<lim-.01&&A.sig>tgt&&G.v>0;if(TOHOKU&&yk&&!A.yokoku&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}A.yokoku=yk;}   // 東北: パターンに近づいたときに接近音
+  A.tgS=A.target&&(TOHOKU||A.sig>A.target)?A.target:0;{const yk=TOHOKU||E5A?pat<lim-0.5&&vk>tgt+1&&vk>pat-12&&!(sig30&&G.confirmed)&&G.v>0:pat<lim-.01&&A.sig>tgt&&G.v>0;if((TOHOKU||E5A)&&yk&&!A.yokoku&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}A.yokoku=yk;}   // 東北: パターンに近づいたときに接近音
   // 現示の変化: 下がり始め(新しい低い目標のパターンが出た/制限が急に下がった)はベルとブザー。パターンで下がり切って制限に入るときと、上がるときはベルだけ
   {const tg=pat<lim-0.01?tgt:-1;
     if(G.sigShown==null){G.sigShown=lim;G.sigTg=tg;G.sigDisp=null;}
@@ -4250,7 +4251,8 @@ const _v224q=new THREE.Quaternion();
 const I7={c:new Map(),cur:null,u:{uL:{value:.74},uS:{value:new THREE.Color()},uM:{value:null},uA:{value:null},uP:{value:null},uN:{value:null},uY:{value:null},uG:{value:new THREE.Vector2(1,0)}},m:null,ma:null,ms:null,sg:null,old:false,ty:'',tx:{},led:{}};
 /* Tohoku app: no E5 saloon yet, the N700S ones stand in: cab ends at the right end, 9 = Green */
 const E5I7={10:1,9:9,8:2,7:3,6:2,5:5,4:2,3:3,2:2,1:16},I7AL={4:2,6:2,12:2,14:2,13:5},i7Pre=t=>/[WRSVE]/.test(t)?t.toLowerCase():'a',i7File=no=>'car/i7'+i7Pre(I7.ty)+'_'+String(E5A?E5I7[no]:(/[WRVES]/.test(I7.ty)?0:I7AL[no])||no).padStart(2,'0')+'.json';
-const i7Want=()=>!TOHOKU&&!!SV&&SAVE.int222!==false&&(E5A||ONC()===16?/^[SWAa]$/.test(ownTy220()):/^[RVE]$/.test(ownTy220()));
+/* 2026-12-21 (user: the inside of the E5 is completely different): the Tohoku app no longer shows the N700S saloon model; it shows the saloon of car/cars.json, rebuilt with E5 colours (CARS_E5) */
+const i7Want=()=>!TOHOKU&&!E5A&&!!SV&&SAVE.int222!==false&&(E5A||ONC()===16?/^[SWAa]$/.test(ownTy220()):/^[RVE]$/.test(ownTy220()));
 function i7On(){const c=I7.cur;return !!c&&c.no===cNo213()&&i7Want();}
 const i7Sg=()=>UPD?1:-1;   /* pax frame (x, z) = car frame (x, z) * i7Sg() */
 function i7Mats(){if(I7.m)return;const mk=tr=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,envMap:ENVT,envMapIntensity:.5,side:THREE.DoubleSide,transparent:tr,depthWrite:!tr});
@@ -6458,7 +6460,7 @@ function cabAuxDraw(){
 function buildPax(){
   paxG=new THREE.Group();paxG.visible=false;rig.add(paxG);
   const b=GB(),dk=TOHOKU?b:GB(),sw=TOHOKU?b:GB(),cj=TOHOKU?b:GB(),gl=GB(),lt=GB(),ls=TOHOKU?lt:GB(),ET=TOHOKU?3.42:3.5,FL=PFL,HW=1.55,ZE=10.7,WA=0xd3d4cf,WB=0xbcbeba,CE=0xe2e3df,EW=TOHOKU?0xd8d2c4:0xcfc9bb;
-  b.quad([-HW,FL,-ZE],[HW,FL,-ZE],[HW,FL,ZE],[-HW,FL,ZE],TOHOKU?0x565a63:0x3f465c);b.quad([-.05,FL+.004,-ZE],[.52,FL+.004,-ZE],[.52,FL+.004,ZE],[-.05,FL+.004,ZE],TOHOKU?0x494d56:0x343a4e);
+  b.quad([-HW,FL,-ZE],[HW,FL,-ZE],[HW,FL,ZE],[-HW,FL,ZE],E5A?0x4a3d31:TOHOKU?0x565a63:0x3f465c);b.quad([-.05,FL+.004,-ZE],[.52,FL+.004,-ZE],[.52,FL+.004,ZE],[-.05,FL+.004,ZE],E5A?0x5c4934:TOHOKU?0x494d56:0x343a4e);   /* 2026-12-21: E5 brown floor, gold-brown aisle (photo) */
   for(const sx of [-1,1]){const x=sx*HW;
     sw.quad([x,FL,-ZE],[x,FL,ZE],[x,2.2,ZE],[x,2.2,-ZE],WB);sw.quad([x,2.78,-ZE],[x,2.78,ZE],[x,3.1,ZE],[x,3.1,-ZE],WA);
     let z=-ZE;for(let i=0;i<=20;i++){const z1=i<20?-9.88+i*1.04-.31:ZE;sw.quad([x,2.2,z],[x,2.2,z1],[x,2.78,z1],[x,2.78,z],WA);z=z1+.62;}                 // 窓と窓の間
@@ -10073,7 +10075,8 @@ function buildAudio(ctx){
   const LG=(k,rms,rate,tc)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(rms/l.b.rms,ctx.currentTime,tc||.15);l.s.playbackRate.setTargetAtTime(rate||1,ctx.currentTime,.15);};
   const LGA=(k,g,rate)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(g,ctx.currentTime,.12);l.s.playbackRate.setTargetAtTime(rate,ctx.currentTime,.15);};
   const start=(b,lev,dest)=>{const s=ctx.createBufferSource(),g=gain(lev);s.buffer=b;s.connect(g);g.connect(dest||sfx0);s.start(ctx.currentTime+.01);return {s,g};};
-  let v5=null;const V5={};const SB=k=>(v5&&v5.on&&v5.B[k])||(smp&&smp[k]);E.v5make=(B,ch,k)=>{V5[k]=t5Engine(ctx,B,LP.eqIn||bus,bus,(k,r)=>play(k,r,bus),ch);V5[k].k=k;};   /* v222: the 500 series' own recordings take the place of the common ones */
+  let v5=null;const V5={};const SB=k=>(v5&&v5.on&&v5.B[k])||(smp&&smp[k]);E.v5make=(B,ch,k)=>{V5[k]=t5Engine(ctx,B,LP.eqIn||bus,bus,(k,r)=>play(k,r,bus),ch);V5[k].k=k;};
+  E.ding=()=>{if(!(v5&&v5.on&&v5.B.ding))return false;playPk('ding',.3);return true;};   /* 2026-12-21: E5 ATC bell = Ding.wav of the handed-over E5 data */   /* v222: the 500 series' own recordings take the place of the common ones */
   const play=(k,rms,dest)=>{const b=SB(k);return b?start(b,Math.min(rms/b.rms,.9/b.pk),dest):null;};
   const playPk=(k,pk)=>{const b=SB(k);return b?start(b,pk/b.pk):null;};
   E.setVol=v=>P(out.gain,clamp(v,0,1)*0.9,.06);
@@ -10116,9 +10119,9 @@ function buildAudio(ctx){
     P(m1.frequency,6*fe,.07);P(m2.frequency,12*fe,.07);P(m3.frequency,6*fe*1.006,.07);   // m3: 車輪径の差によるモーターどうしのうなり
     P(motG.gain,syk*eff*near*lo*.06*(TOHOKU?.25+.75*syn:.12+.88*clamp((vk-80)/14,0,1))*(1-.8*clamp((vk-105)/180,0,1)),.12);
     const fg=kG*vk;P(g1.frequency,fg,.07);P(g2.frequency,fg*1.004,.07);P(g3.frequency,fg*2,.07);
-    P(gearG.gain,(isR?0:1)*syk*run*near*clamp((vk-8)/20,0,1)*(.007+.018*ld)*(1-.3*clamp(vk/300,0,1))*(TOHOKU?1:.7),.15);   // N700S はやまば歯車で静か(はすば歯車の E5 より小さくする)
+    P(gearG.gain,(isR||isV&&E5A?0:1)*syk*run*near*clamp((vk-8)/20,0,1)*(.007+.018*ld)*(1-.3*clamp(vk/300,0,1))*(TOHOKU?1:.7),.15);   // N700S はやまば歯車で静か(はすば歯車の E5 より小さくする)
     P(trfG.gain,run*near*(.003+(isR?0:.006*ld)),.25);P(airG.gain,run*(TOHOKU?.014:.011),.4);   // E5 の主変換装置は送風機で冷やす。N700S は走行風冷却
-    P(h1.frequency,Math.max(20,fe),.1);P(h2.frequency,Math.max(40,fe*2),.1);P(humG.gain,(isR?0:1)*syk*run*nb*.06*clamp(vk/110,0,1),.2);
+    P(h1.frequency,Math.max(20,fe),.1);P(h2.frequency,Math.max(40,fe*2),.1);P(humG.gain,(isR||isV&&E5A?0:1)*syk*run*nb*.06*clamp(vk/110,0,1),.2);
     P(sqG.gain,(smp?0:1)*run*.010*clamp(st.regen,0,1)*clamp((22-vk)/14,0,1)*clamp(vk/1.5,0,1),.1);
   };
   // 単発音: 0 から立ち上げ、指数的に減衰させてから止める
@@ -10251,7 +10254,8 @@ function buildAudio(ctx){
       for(let b=0;b<(nb||2);b++)for(const ax of [0,2.5]){const tt=t0+(b*17.5+ax)/v,q=L*(b?.7:1);tone(92,tt,.11*q,.003,.035);tone(184,tt,.04*q,.002,.02);const sj=burst(pink,tt,.06),fj=filt('bandpass',1250,1.2);sj.connect(fj);shot(fj,tt,.16*q,.001,.004,.012).connect(bus);}};
   // レバーの操作音(ユーザー:「レバーの操作オンかな」)。段ごとのつめに落ちる「カチ」。録音は使わず合成: 短い雑音(つめの当たり)+低い胴鳴り。
   // k=0 ブレーキ設定器(重め)、1 マスコン(軽め)、2 レバーサ。音色・大きさは推定(実車の測定値は見つからなかった)。運転台視点だけ鳴らす
-  E.notch=function(k,lev){const t=ctx.currentTime+.012,L=(lev||1)*(k===0?.05:k===1?.036:.045),s=burst(pink,t,.05),f=filt('bandpass',k===0?2300:k===1?3100:2600,1.4);s.connect(f);shot(f,t,L*2.2,.001,.002,.007).connect(sfx);
+  E.notch=function(k,lev,d){if(v5&&v5.on){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on');if(v5.B[nm]){playPk(nm,(k===0&&d==='max')?.34:.2);return;}}   /* 2026-12-21: the E5 data's own handle sounds */
+    const t=ctx.currentTime+.012,L=(lev||1)*(k===0?.05:k===1?.036:.045),s=burst(pink,t,.05),f=filt('bandpass',k===0?2300:k===1?3100:2600,1.4);s.connect(f);shot(f,t,L*2.2,.001,.002,.007).connect(sfx);
     tone(k===0?310:k===1?430:360,t,L*.55,.001,.012,sfx);if(k===0)tone(150,t+.004,L*.4,.002,.02,sfx);};
   /* v16 gate close (estimated, synthesized): warning beeps + rolling noise + end thump, played together with the door-close chime */
   /* v38 (user spec D): on Tokaido the gate closes to the same melody as it opens with (first phrase, about 3.7 s). The real order is train doors first, then the gate, so it starts 1.6 s after the door-close chime
@@ -10262,14 +10266,14 @@ function buildAudio(ctx){
   /* v215 (user: wants the single "pon" of the platform announcements): measured on the user's screen recording: 554.35 Hz, 1940.5 Hz (x3.5) at -36 dB, 1108.8 Hz at -48 dB, up within 5 ms, -32 dB per second. Synthesized, the recording is not in the page */
   E.pon=function(lev){const t=ctx.currentTime+.03,L=.085*(lev||1);tone(554.35,t,L,.005,.27,sfx);tone(1940.5,t,L*.0165,.003,.25,sfx);tone(1108.8,t,L*.004,.005,.27,sfx);};
   E.pshh=function(){const t=ctx.currentTime+.05,s=burst(pink,t,2.4),f=filt('highpass',2600,.5);s.connect(f);shot(f,t,.07,.04,.12,.28).connect(bus);};
-  E.thump=function(){const t=ctx.currentTime+.02;tone(64,t,.16,.012,.05);tone(58,t+.11,.12,.012,.05);};
+  E.thump=function(){if(v5&&v5.on&&v5.B.point){play('point',.07,bus);return;}const t=ctx.currentTime+.02;tone(64,t,.16,.012,.05);tone(58,t+.11,.12,.012,.05);};
   if(smp){
     // v205: the chime after the doors have closed is the measured one above, no longer 'leave'
     E.pshh=function(){play('airzero',.04,bus);};
     E.thump=function(){play('point',.07,bus);};
     E.door=function(closing,view){const V=view==='pax'||view==='ext'?view:'cab',f=filt('lowpass',V==='cab'?2600:12000,.5);f.connect(sfx);play(closing?'doorcls':'dooropn',(V==='pax'?.075:V==='ext'?.065:.045)*(closing&&v5&&v5.on&&v5.k==='5'&&v5.B.doorcls?.42:1)/* v235 (user: the closing door of the 500 series is too loud; volume only) */,f);
       if(v5&&v5.on&&v5.k==='5'&&v5.B[closing?'doorcls':'dooropn']){const t=ctx.currentTime+.03,g=gain(V==='pax'?1:V==='ext'?.9:.65);g.connect(f);ctone(t,558,.13,.34,.34,1.16,g);ctone(t+.33,442,.10,.45,.22,.9,g);ctone(t+1.17,558,.13,.40,.36,1.5,g);ctone(t+1.6,442,.10,.55,.26,1.3,g);}};   /* v224 (user: his 500 series door recordings have no chime, play it together with them): times and pitches measured on a real V set, synthesized */
-    E.notch=function(k,lev,d){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on'),b=smp[nm];if(b)playPk(nm,(k===0&&d==='max')?.34:.2);};
+    E.notch=function(k,lev,d){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on'),b=SB(nm);if(b)playPk(nm,(k===0&&d==='max')?.34:.2);};
     E.sw=function(on){playPk(on?'sw0':'sw1',.22);};
     /* v73 (user's assignment): klaxon1 loops while the horn button is held, klaxon2 is the tail on release; ding = the bell when the ATC indication changes (replaces the synthesized bell); halt = alarm when the ATC limit drops or the ATC brake comes on; pip = operation click */
     E.hornOn=function(){const b=SB('klaxon1');if(!b||hornN)return;hornN=start(b,.6/b.pk);hornN.s.loop=true;if(b.le){hornN.s.loopStart=b.ls;hornN.s.loopEnd=b.le;}};
@@ -10325,7 +10329,7 @@ function mediaBless(){for(const a of [ANN.el,DOORSND.open,DOORSND.close,SP280]){
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(G.mode!=='title'||AC)initAudio();try{mediaBless();}catch(e){}},true));
 /* v231: standing on a platform (view 'on the platform') the sounds of the own cab are not heard */
 const pf231=()=>!TOHOKU&&curView()==='ext'&&!!LOOK.T&&!!LOOK.T.stn&&!!STW.st;
-const sfxBell=()=>{if(AE&&!pf231())AE.bell();},sfxBellUp=()=>{if(AE&&!pf231())AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&G.v>2)AE.whoosh(.65,r,T);};
+const sfxBell=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bell();},sfxBellUp=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&G.v>2)AE.whoosh(.65,r,T);};
 /* v212 (user: the other trains should use the same brake sounds and so on, but not simply as loud): up to two other trains near the listener get the own train's recordings (motor, regeneration, rub before the stop, brake release, doors), by their own speed and acceleration.
    Level and treble fall with the distance to the nearest point of the train, again inside the cab / saloon, and at speed our own running noise covers them */
 const OTHS=[null,null],OTHM=new Map();
