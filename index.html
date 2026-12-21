@@ -553,7 +553,7 @@ html.thru #title{display:none!important}html.thru #thruOv{display:grid;opacity:1
     <div class="lc" id="lc273n" data-l="n"><b>東北新幹線</b><div class="db"><button type="button" data-d="d">下り<small>盛岡・新青森</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div>
   </section>
   <button type="button" id="ct273">つづきから<span></span></button>
-  <p id="cr273">国土地理院 標高タイルを加工　© OpenStreetMap contributors　国土交通省 Project PLATEAU を加工　E5系外観: 寝台急行銀河81号 / F81_tec200</p>
+  <p id="cr273">国土地理院 標高タイルを加工　© OpenStreetMap contributors　国土交通省 Project PLATEAU を加工</p>
   <section id="st2" aria-label="車両を選ぶ"><div id="cs273"></div></section>
   <section id="st3" aria-label="列車を選ぶ"><div id="bd273"><div id="bh273"></div><div id="bc273"><span>列車名 Train</span><span>列車番号 No.</span><span>時刻 Time</span><span>行先 Destination</span><span>到着 Arrival</span></div><div id="bl273"></div><div id="bf273"></div></div>
     <div id="dt273"><div id="dh273"></div><h2>出発駅<span id="sl273"></span></h2><div id="sp273"></div><div id="dt273e"></div></div></section>
@@ -1165,7 +1165,7 @@ if(UPD&&GEO)(()=>{const n=GEO.length/3,o=new Float64Array(GEO.length),D=Math.PI/
   {const k=GEO.length,f=400/(GEO[k-3]-GEO[k-6]);GEO.push(GEO[k-3]+400,GEO[k-2]+(GEO[k-2]-GEO[k-5])*f,GEO[k-1]+(GEO[k-1]-GEO[k-4])*f);}})();
 /* 柵は実際についている駅だけ(ユーザーの指示「今ホームドアないところにはつけなくて良い」。2026-12 に調べた設置状況): 2=可動柵、1=開口のある固定柵だけ、無し=柵なし(東北はホームの端の固定柵だけ)。
    東海道は のぞみ停車駅と熱海が可動柵(静岡・豊橋は 2029年ごろまでに設置予定)。東北は通過列車がホームの線路を通る駅だけ */
-const PFD=SANYO?SYD.pfd:TOHOKU?{'くりこま高原':2,'水沢江刺':2,'新花巻':2,'いわて沼宮内':2,'二戸':2,'八戸':2,'七戸十和田':2,'新青森':2}
+const PFD=SANYO?SYD.pfd:TOHOKU||E5A/* 2026-12-22: the E5 app used the Tokaido list (no doors at Kurikoma-Kogen etc., doors at Tokyo) */?{'くりこま高原':2,'水沢江刺':2,'新花巻':2,'いわて沼宮内':2,'二戸':2,'八戸':2,'七戸十和田':2,'新青森':2}
   :{'東京':2,'品川':2,'新横浜':2,'熱海':2,'名古屋':2,'京都':2,'新大阪':2,'小田原':1,'三島':1,'静岡':1,'浜松':1};
 if(JN)for(const k in SYD.pfd)if(!(k in PFD))PFD[k]=SYD.pfd[k];
 for(const k in STN){const c=STN[k],xs=[0,c.up].concat(c.tr.map(t=>t[0]));
@@ -2822,6 +2822,11 @@ function buildChunk(ch,ci){
         if(c.shed){const SH=C(0xaab2b8),sk=(Math.round(a.s/step)&1)?1.25:.7;H(c.left,c.right,10.2,SH,.5);H((c.left+c.right)/2-3,(c.left+c.right)/2+3,10.15,C(0xe9f1f6),sk);
           V(c.left,6.3,10.2,SH,.85);V(c.right,6.3,10.2,SH,.75);
           if(!c.pl.some(q=>Math.abs(q[0]-c.left)<.01))V(c.left,-.25,6.3,SH,.85);if(!c.pl.some(q=>Math.abs(q[1]-c.right)<.01))V(c.right,-.25,6.3,SH,.75);}}
+      if(E5A&&!SYS(st)){const mP=x=>c.pl.some(q=>q.some(e=>Math.abs(Math.abs(e-x)-1.75)<.3)),RG=C(0x8c9792),CB=C(0xb9bbb5),L=b.s-a.s;   /* 2026-12-22 (user: Nasushiobara has no fences): low steel railing on a curb between a platform track and the through main beside it (Nasushiobara track 5 photo, Wikimedia Commons 2022-12, looked at only; the platform edges themselves have no fence) */
+        for(const [m,sd] of [[0,-1],[c.up,1]]){if(mP(m))continue;const ts=c.tr.map(t=>t[0]).filter(x=>sd<0?x<m-3:x>m+3);if(!ts.length)continue;const tk=sd<0?Math.max(...ts):Math.min(...ts);if(!mP(tk)||Math.abs(tk-m)>8)continue;const x=(tk+m)/2;
+          quad(P(a,x-.15,.12),P(b,x-.15,.12),P(b,x+.15,.12),P(a,x+.15,.12),CB,sh);V(x-.15,-.25,.12,CB,sh*.85);V(x+.15,-.25,.12,CB,sh*.9);
+          for(const y of [.62,1.08]){V(x-.025,y,y+.05,RG,sh*.85);V(x+.025,y,y+.05,RG,sh);H(x-.025,x+.025,y+.05,RG,sh);}
+          for(let zz=Math.ceil(a.s/2-1e-6)*2-a.s;zz<L;zz+=2){quad(P(a,x-.03,.12,zz),P(a,x+.03,.12,zz),P(a,x+.03,1.14,zz),P(a,x-.03,1.14,zz),RG,sh*.95);quad(P(a,x,.12,zz-.03),P(a,x,.12,zz+.03),P(a,x,1.14,zz+.03),P(a,x,1.14,zz-.03),RG,sh*.8);}}}
       if(SYS(st)&&!N22)sta219(st,c,SY,a,b,P,V,H,quad,strip,C,UPD?-1:1);
       const OWN2=x=>N22||SYS(st)&&SY.ow!==0;
       // 構内の外壁(いちばん外が線路の側)
@@ -2830,11 +2835,11 @@ function buildChunk(ch,ci){
       if(SYS(st)){for(const [x,d] of [[0,'d'],[c.up,'u'],...c.tr])if(!wl228(st,x))stg218(st,a.s,b.s,ox,oy,oz,C,x,[d==='d'?1:-1]);tgt228(st,a.s,b.s,ox,oy,oz,C);}   /* v219: 8-car trains stop at every Sanyo station; targets of the 500 series and the 8-car 700 / N700 at the front end */
       else if(!TOHOKU&&st.name==='新大阪')stg218(st,a.s,b.s,ox,oy,oz,C);
       if(OWNW()&&st.stop)stg218(st,a.s,b.s,ox,oy,oz,C,c.ox,[1],[['W',195.1]]);
-      if(TOHOKU||E5A)for(const [dl,gl] of jeExtra(st)){if(wl228(st,c.ox))break;const sp=st.stopPos+STOPM-FOE5+dl;if(sp<a.s||sp>=b.s)continue;const f=mkFrame(sp,ox,oy,oz),E=c.pedge,sg=E<c.ox?-1:1;jeTgt(st,f,E+sg*STOPL,gl,C);}   /* 2026-12-22: the other JR East targets (17, 山) beside the U */   /* v225: abeam of its driver at the stop position; only while the W set is driven (the real ones were taken away after 2010) */
+      if(TOHOKU)for(const [dl,gl] of jeExtra(st)){if(wl228(st,c.ox))break;const sp=st.stopPos+STOPM-FOE5+dl;if(sp<a.s||sp>=b.s)continue;const f=mkFrame(sp,ox,oy,oz),E=c.pedge,sg=E<c.ox?-1:1;jeTgt(st,f,E+sg*STOPL,gl,C);}   /* 2026-12-22: the other JR East targets (17, 山) beside the U */   /* v225: abeam of its driver at the stop position; only while the W set is driven (the real ones were taken away after 2010) */
       if(st.stop&&!wl228(st,c.ox)&&a.s<=st.stopPos+STOPM-FOE5&&st.stopPos+STOPM-FOE5<b.s){ // 停止位置目標(停目): 停止位置の少し先のホーム上。運転台の窓枠の線に重なったところが停止位置
         const f=mkFrame(st.stopPos+STOPM-FOE5,ox,oy,oz),OR=C(0xff8a00),WH=C(0xffffff),px=c.ox,E=c.pedge,sg=E<px?-1:1,cx=E+sg*STOPL;   // ホームの柵の位置(車体のすぐ横)
         const dia=(r,col,z)=>quad(P(f,cx-r,STOPH,z),P(f,cx,STOPH-r,z),P(f,cx+r,STOPH,z),P(f,cx,STOPH+r,z),col,1.2);
-        if(TOHOKU||E5A){jeTgt(st,f,cx,'U',C);   /* Tohoku: JR East 'U' (E5 / H5 10 cars). Drawing in jeTgt */
+        if(TOHOKU||E5A){if(!E5A)jeTgt(st,f,cx,'U',C);   /* E5 app: tg5Build */   /* Tohoku: JR East 'U' (E5 / H5 10 cars). Drawing in jeTgt */
         }else{const O2=C(0xee6a1a),BK=C(0x16171a),r=.27,Q=(z,a,b,c,d,col)=>quad(P(f,cx+a[0],a[1],z),P(f,cx+b[0],b[1],z),P(f,cx+c[0],c[1],z),P(f,cx+d[0],d[1],z),col,1.2),xs=[-.03,.03];   /* v116 (user: it cannot face that way): the diamond is across the track again, facing the oncoming train; xs are now offsets along the track */   /* v114 (user's photo): Tokaido stop target = orange diamond with a black X, hung from the roof on an orange / white striped rod, facing the train (v112/v113 had a tall board) */
           {const th=.0015/* v235 (user: still too thick) */,VS=[[-r,STOPH],[0,STOPH-r],[r,STOPH],[0,STOPH+r]],O3=C(0xc45412);for(let i=0;i<4;i++){const p=VS[i],q=VS[(i+1)%4],A=P(f,cx+p[0],p[1],-th),B=P(f,cx+q[0],q[1],-th),Cq=P(f,cx+q[0],q[1],th),D=P(f,cx+p[0],p[1],th);quad(A,B,Cq,D,O3,1.1);quad(D,Cq,B,A,O3,1.1);}}   /* v119 (user: give it real sides, it looked like two sheets): 6 cm thick plate, edge faces both ways */
           Q(.002,[-r,STOPH],[0,STOPH-r],[r,STOPH],[0,STOPH+r],C(0x111214));Q(.002,[0,STOPH+r],[r,STOPH],[0,STOPH-r],[-r,STOPH],C(0x111214));   /* v222 (user: far too thick): the plate is 6 mm now (was 6 cm) */   /* v120 (user: the back is black with the rivets of the hanging rod): back face (a=+.03, away from the arriving train) black, no X */
@@ -7432,7 +7437,7 @@ function drawBoard(st){const g=boardCtx,W=1024,H=296,JP='"SimSumi","Hiragino San
 function updateBoards(cx,cy,cz,s){ubd22(cx,cy,cz,s);if(boards.visible&&s22Of(boards.userData.st))boards.visible=false;}
 function ubd22(cx,cy,cz,s){
   let st=null;for(const t of ST){const k=t.km*1000;if(k+230>s&&k-2600<s){st=t;break;}}
-  if(!st){boards.visible=false;if(depM)depM.visible=false;if(typeof dpHide==="function")dpHide();if(posM)posM.visible=false;if(lnM)lnM.visible=false;if(tnM)tnM.visible=false;if(SANYO||JN)jwHide();return;}   /* v169: the track-number signs (tnM) and Tokyo's train-number boxes (lnM) stayed visible after the station, glued to the moving origin, so they followed the train (user's iPad shot past Atami) */
+  if(!st){boards.visible=false;if(depM)depM.visible=false;if(typeof dpHide==="function")dpHide();if(posM)posM.visible=false;if(lnM)lnM.visible=false;if(tnM)tnM.visible=false;if(tg5M){tg5M.visible=false;tg5G.visible=false;}if(SANYO||JN)jwHide();return;}   /* v169: the track-number signs (tnM) and Tokyo's train-number boxes (lnM) stayed visible after the station, glued to the moving origin, so they followed the train (user's iPad shot past Atami) */
   const ud=boards.userData;
   if(ud.st!==st){ud.st=st;drawBoard(st);const k=st.km*1000;pathAt(k);ud.x=_p.x;ud.y=_p.y;ud.z=_p.z;
     const pa=boards.geometry.attributes.position,c=st.cfg;let lc=c.board,i=0;
@@ -7458,7 +7463,7 @@ function ubd22(cx,cy,cz,s){
         for(const Q of S)for(const n of [0,1,2,0,2,3])pa.setXYZ(e2++,Q[n][0],Q[n][1],Q[n][2]);}}   // 屋根からのつり金具
     pa.needsUpdate=true;cA.needsUpdate=true;}
   boards.visible=true;boards.position.set(ud.x-cx,ud.y-cy,ud.z-cz);
-  depUpdate(st,ud,cx,cy,cz);posUpdate(st,ud,cx,cy,cz);lnUpdate(st,ud,cx,cy,cz);tnUpdate(st,ud,cx,cy,cz);
+  depUpdate(st,ud,cx,cy,cz);posUpdate(st,ud,cx,cy,cz);lnUpdate(st,ud,cx,cy,cz);tnUpdate(st,ud,cx,cy,cz);tg5Update(st,ud,cx,cy,cz);
 }
 /* 発車標(ホームの LED 表示)。ユーザー:「実機の時刻表に合わせて後続とか別番線の電光掲示板を」(見本の LED 表示の画像つき)。
    ホームごとに、そのホームに接する下りの線から出る列車を時刻表(SVCS)から 先発・次発 の2段で出す: 列車名と号数(種別の色)・発車時刻・行き先。
@@ -7654,6 +7659,31 @@ function tnBuild(st,ud){const c=st.cfg,k=st.km*1000,pos=[],uv=[],rows=[];
     if(dL&&dR&&dL!==dR){txt(dL,124,TNW/2);txt(dR,TNW/2,TNW-124);g.fillStyle='#9a9a96';g.fillRect(TNW/2-2,y+18,4,TNH-36);}else txt(dL||dR,124,TNW-124);});
   tnTex.needsUpdate=true;
   const gm=tnM.geometry;gm.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gm.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gm.computeBoundingSphere();tnM.userData={st,rows,f:SFONT_OK};}
+/* 2026-12-22 (user: use the OpenBVE Tohoku data, its stop targets are very good; permission from the author): E5 app stop targets = the LED targets of that data (OpenOBJs stop_sign/Shinkansen Type-A..E: shapes, sizes, spacing and textures as there, atlas stop5/stop.jpg). Offsets from the stopping-station include files: B (E5 'U', the driver's target) here, A (17 / 16 / 12 / 10) 4 m ahead, C (10 / 8) 121 m back, D (Yamagata / Akita alone) 136 m back, E (E6) 140 m back. Lit: only the formation that is driven (lone E5) */
+const TG5={on:{e5:1}};let tg5M=null,tg5G=null,tg5Tx=null;
+function tg5Build(st,ud){const c=st.cfg,pos=[],uv=[],gp=[],gu=[],E=c.pedge,sg=E<c.ox?-1:1,cx=E+sg*STOPL,mx=-sg,s0=st.stopPos+STOPM-FOE5,H=STOPH;
+  const cu=(i,s,t)=>{const col=i%8,row=Math.floor(i/8),u0=col/8+.0012,u1=(col+1)/8-.0012,vT=1-row/4-.0024,vB=1-(row+1)/4+.0024;return [u0+s*(u1-u0),vT-t*(vT-vB)];};
+  const put=(P4,i,PO,UV)=>{const T=[[0,1],[0,0],[1,0],[1,1]].map(q=>cu(i,q[0],q[1]));for(const n of [0,1,2,0,2,3]){PO.push(...P4[n]);UV.push(...T[n]);}};
+  const L=on=>({e5:[0,1],'17':[2,3],'16':[4,5],'12':[6,7],'10':[8,9],'8':[10,11],yama:[12,13],aki:[14,15],e6:[16,17]}[on]);
+  for(const [dl,ty] of [[0,'B'],[4,'A'],[-121,'C'],[-136,'D'],[-140,'E']]){const s=s0+dl,f=mkFrame(s,ud.x,ud.y,ud.z),Q=(x,y,z)=>P(f,x,y,z),X=x=>cx+mx*x;
+    const dia=(x,y,h,i,z)=>put([Q(X(x)-h,H+y,z),Q(X(x),H+y+h,z),Q(X(x)+h,H+y,z),Q(X(x),H+y-h,z)],i,pos,uv);
+    const rect=(x0,x1,y0,y1,i,z)=>{const a=Math.min(X(x0),X(x1)),b=Math.max(X(x0),X(x1));put([Q(a,H+y0,z),Q(a,H+y1,z),Q(b,H+y1,z),Q(b,H+y0,z)],i,pos,uv);};
+    const plate=(x,y,h,k)=>{const lit=!!TG5.on[k],i=L(k)[lit?0:1];dia(x,y,h,i,-.012);dia(x,y,h,25,.02);if(lit){const g=h*1.25,P4=[Q(X(x)-g,H+y,-.02),Q(X(x),H+y+g,-.02),Q(X(x)+g,H+y,-.02),Q(X(x),H+y-g,-.02)];put(P4,23,gp,gu);}};
+    const small=(x,y,i)=>{dia(x,y,.13,i,-.012);dia(x,y,.13,25,.02);};
+    const roof=stRoofAt(st,s),yt=roof?stRoofY(st,cx):1.25,y0=roof?0:-.2;   /* no roof: the post stands on the platform */
+    for(const zz of [-.004,.024])rect(-.025,.025,roof?y0:yt-H,roof?yt-H:0,24,zz);
+    if(ty==='B'){small(0,.5,18);plate(0,0,.2,'e5');rect(-.08,.08,.26,.34,20,-.012);}
+    else if(ty==='A'){for(const y of [.4,0])rect(-.35,.35,y-.03,y+.03,24,.008);small(0,.8,19);plate(-.2,.4,.2,'17');plate(.2,.4,.2,'12');plate(-.2,0,.2,'16');plate(.2,0,.2,'10');}
+    else if(ty==='C'){rect(0,.4,.17,.23,24,.008);rect(.285,.315,.05,.45,24,.008);plate(0,.4,.2,'10');small(.3,.3,18);rect(.22,.38,.07,.15,21,-.012);plate(0,0,.2,'8');}
+    else if(ty==='D'){plate(0,.6,.2,'yama');plate(0,0,.2,'aki');}
+    else {small(0,.5,18);plate(0,0,.2,'e6');rect(-.08,.08,.26,.34,22,-.012);}}
+  if(!tg5M){tg5Tx=new THREE.TextureLoader().load('stop5/stop.jpg');tg5Tx.colorSpace=THREE.SRGBColorSpace;tg5Tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    tg5M=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:tg5Tx,side:THREE.DoubleSide,toneMapped:false,color:0xdedede}));tg5M.frustumCulled=false;scene.add(tg5M);
+    tg5G=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:tg5Tx,side:THREE.DoubleSide,toneMapped:false,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));tg5G.frustumCulled=false;scene.add(tg5G);}
+  for(const [m,a,b] of [[tg5M,pos,uv],[tg5G,gp,gu]]){m.geometry.setAttribute('position',new THREE.Float32BufferAttribute(a,3));m.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(b,2));m.geometry.computeBoundingSphere();}
+  tg5M.userData={st,k:st.stop};}
+function tg5Update(st,ud,cx,cy,cz){if(!E5A||!st||!st.cfg||!st.cfg.pl||!st.stop){if(tg5M){tg5M.visible=false;tg5G.visible=false;}return;}
+  if(!tg5M||tg5M.userData.st!==st||tg5M.userData.k!==st.stop)tg5Build(st,ud);for(const m of [tg5M,tg5G]){m.visible=true;m.position.set(ud.x-cx,ud.y-cy,ud.z-cz);}}
 function tnUpdate(st,ud,cx,cy,cz){if(TOHOKU||(st&&SYS(st)&&st.name!=='新大阪')||!st||!st.cfg||!st.cfg.pl||!TRKNO[st.name]){if(tnM)tnM.visible=false;return;}
   if(!tnM||tnM.userData.st!==st||tnM.userData.f!==SFONT_OK)tnBuild(st,ud);tnM.visible=true;tnM.position.set(ud.x-cx,ud.y-cy,ud.z-cz);}function posUpdate(st,ud,cx,cy,cz){if(TOHOKU||!st||!st.cfg||!st.cfg.pl||!POSST.includes(st.name)){if(posM)posM.visible=false;return;}
   if(!posM||posM.userData.st!==st)posBuild(st,ud);posM.visible=true;posM.position.set(ud.x-cx,ud.y-cy,ud.z-cz);posDraw(st,posM.userData.pan);}function depUpdate(st,ud,cx,cy,cz){if((SYS(st)||JN&&void jwHide())&&jwUpdate(st,ud,cx,cy,cz)){if(JN)dpHide();if(depM)depM.visible=false;return;}if(typeof dp263Update==="function"&&dp263Update(st,ud,cx,cy,cz)){if(depM)depM.visible=false;return;}   /* v263: real-looking Tokaido boards (dep263.js) */if(!st||!st.cfg||!st.cfg.pl){if(depM)depM.visible=false;return;}
@@ -10345,7 +10375,7 @@ function buildAudio(ctx){
     // v205: the chime after the doors have closed is the measured one above, no longer 'leave'
     E.pshh=function(){play('airzero',.04,bus);};
     E.thump=function(){play('point',.07,bus);};
-    E.door=function(closing,view){const V=view==='pax'||view==='ext'?view:'cab',f=filt('lowpass',V==='cab'?2600:12000,.5);f.connect(sfx);play(closing?'doorcls':'dooropn',(V==='pax'?.075:V==='ext'?.065:.045)*(closing&&v5&&v5.on&&v5.k==='5'&&v5.B.doorcls?.42:1)/* v235 (user: the closing door of the 500 series is too loud; volume only) */,f);
+    E.door=function(closing,view){const V=view==='pax'||view==='ext'?view:'cab',f=filt('lowpass',V==='cab'?(E5A?7000:2600):12000,.5);f.connect(sfx);play(closing?'doorcls':'dooropn',(V==='pax'?.075:V==='ext'?.065:E5A?.1:.045)/* 2026-12-22 E5 (user: the door sound after closing is not heard in the cab): louder and less muffled in the cab */*(closing&&v5&&v5.on&&v5.k==='5'&&v5.B.doorcls?.42:1)/* v235 (user: the closing door of the 500 series is too loud; volume only) */,f);
       if(v5&&v5.on&&v5.k==='5'&&v5.B[closing?'doorcls':'dooropn']){const t=ctx.currentTime+.03,g=gain(V==='pax'?1:V==='ext'?.9:.65);g.connect(f);ctone(t,558,.13,.34,.34,1.16,g);ctone(t+.33,442,.10,.45,.22,.9,g);ctone(t+1.17,558,.13,.40,.36,1.5,g);ctone(t+1.6,442,.10,.55,.26,1.3,g);}};   /* v224 (user: his 500 series door recordings have no chime, play it together with them): times and pitches measured on a real V set, synthesized */
     E.notch=function(k,lev,d){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on'),b=SB(nm);if(b)playPk(nm,(k===0&&d==='max')?.34:.2);};
     E.sw=function(on){playPk(on?'sw0':'sw1',.22);};
