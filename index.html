@@ -6383,7 +6383,7 @@ function e5oCp(S){const X=S.n7;if(!E5O.car[10])return;const want=X.mc?1:0;if(S.c
    Coupled (MINIK in index.src.html): a 17-car down やまびこ carries the つばさ (E8, all of them since E3 left regular service in 2025-12) IN FRONT, on the Sendai side of E5 car 10 (JR East Fukushima transfer leaflet 2025-07: <- Tokyo  cars 1..10 | 11..17  Sendai / Yamagata ->; car 17 leads down trains), as far as Fukushima. There the つばさ leaves first (timetable MINIT, e.g. 123: arr 8:44, つばさ 8:48, やまびこ 8:52) and runs ahead onto the Yamagata approach line; we hide it 700 m on.
    Steps: a mini-shinkansen car is narrower (half width 1.50 against the platform edge at about 1.80), so a step slides out under every door on the platform side while it stands with the doors open (user 2026-12-22).
    E3 and E4 are read only when asked (stored, not in the timetable). */
-const MINI=window.MINI={F:{E8:'car8/E8.glb',E3:'car3/E3.glb',E7:'car7/E7.glb',E4:'car4/E4.glb'},M:{},st:{},Z1:null,v:[0,1,2,3,4,5].map(()=>new THREE.Vector3())};
+const MINI=window.MINI={F:{E6:'car6/E6.glb',E8:'car8/E8.glb',E3:'car3/E3.glb',E7:'car7/E7.glb',E4:'car4/E4.glb'},M:{},st:{},Z1:null,v:[0,1,2,3,4,5].map(()=>new THREE.Vector3())};
 function miniLoad(k){if(MINI.st[k])return MINI.st[k]===2;MINI.st[k]=1;
   fetch(MINI.F[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject('no file')).then(ab=>miniParse(k,ab)).then(()=>{MINI.st[k]=2;}).catch(e=>{console.warn('mini',k,e);MINI.st[k]=3;});return false;}
 async function miniParse(k,ab){const u=new Uint8Array(ab),dv=new DataView(ab);if(dv.getUint32(0,true)!==0x46546C67)throw 'not glb';
@@ -6394,14 +6394,14 @@ async function miniParse(k,ab){const u=new Uint8Array(ab),dv=new DataView(ab);if
   const MT={};const mats=(g.materials||[]).map(m=>{const p=m.pbrMetallicRoughness||{},bc=p.baseColorFactor||[1,1,1,1],e=m.extensions||{},cc=e.KHR_materials_clearcoat,es=e.KHR_materials_emissive_strength,ef=m.emissiveFactor;
     const q=new THREE.MeshPhysicalMaterial({color:new THREE.Color(bc[0],bc[1],bc[2]),metalness:p.metallicFactor!=null?p.metallicFactor:1,roughness:p.roughnessFactor!=null?p.roughnessFactor:1,envMap:typeof ENVT!=='undefined'?ENVT:null,envMapIntensity:1.1});
     if(p.baseColorTexture)q.map=tex[p.baseColorTexture.index];if(cc){q.clearcoat=cc.clearcoatFactor||0;q.clearcoatRoughness=cc.clearcoatRoughnessFactor||0;}
-    if(ef&&(ef[0]||ef[1]||ef[2])){q.emissive=new THREE.Color(ef[0],ef[1],ef[2]);q.emissiveIntensity=es&&es.emissiveStrength||1;}
+    if(ef&&(ef[0]||ef[1]||ef[2])){q.emissive=new THREE.Color(ef[0],ef[1],ef[2]);q.emissiveIntensity=es&&es.emissiveStrength||1;if(m.emissiveTexture)q.emissiveMap=tex[m.emissiveTexture.index];}if(m.extras&&m.extras.additive){q.blending=THREE.AdditiveBlending;q.transparent=true;q.depthWrite=false;}
     if(m.alphaMode==='BLEND'){q.transparent=true;q.depthWrite=false;q.polygonOffset=true;q.polygonOffsetFactor=-1;q.polygonOffsetUnits=-4;}else if(m.alphaMode==='MASK'){q.alphaTest=m.alphaCutoff!=null?m.alphaCutoff:.5;}
     if(m.doubleSided)q.side=THREE.DoubleSide;if(typeof stPatch==='function'){q.onBeforeCompile=sh=>stPatch(sh);q.customProgramCacheKey=()=>'mini';}if(typeof TRM!=='undefined')TRM.push(q);q.name=m.name||'';MT[m.name]=q;return q;});
-  const cars=[];for(const nd of g.nodes){if(!nd.children||!/_Car_\d+$/.test(nd.name||''))continue;const no=+nd.name.match(/(\d+)$/)[1],parts=[];let z0=1e9,z1=-1e9;
+  const cars=[];for(const nd of g.nodes){if(!nd.children||!/_Car_\d+$/.test(nd.name||''))continue;const no=+nd.name.match(/(\d+)$/)[1],parts=[],ZR=nd.extras&&nd.extras.z;let z0=1e9,z1=-1e9;
     for(const ci of nd.children){const c=g.nodes[ci];if(c.mesh==null)continue;const tag=(c.name||'').replace(/^E\d+_Car_\d+_/,''),nm=new THREE.Matrix4();if(c.matrix)nm.fromArray(c.matrix);else nm.compose(new THREE.Vector3().fromArray(c.translation||[0,0,0]),new THREE.Quaternion().fromArray(c.rotation||[0,0,0,1]),new THREE.Vector3().fromArray(c.scale||[1,1,1]));   /* the node's own transform (the last car is turned here) */
       for(const pr of g.meshes[c.mesh].primitives){const a=pr.attributes,ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(acc(a.POSITION),3));if(a.NORMAL!=null)ge.setAttribute('normal',new THREE.BufferAttribute(acc(a.NORMAL),3));if(a.TEXCOORD_0!=null)ge.setAttribute('uv',new THREE.BufferAttribute(acc(a.TEXCOORD_0),2));if(pr.indices!=null)ge.setIndex(new THREE.BufferAttribute(acc(pr.indices),1));ge.applyMatrix4(nm);
-        const P=ge.attributes.position.array;for(let i=2;i<P.length;i+=3){if(P[i]<z0)z0=P[i];if(P[i]>z1)z1=P[i];}parts.push({ge,mat:mats[pr.material]||mats[0],tag});}}
-    const L=z1-z0,h=(z0+z1)/2;for(const q of parts){q.ge.translate(0,0,-h);q.ge.computeBoundingSphere();}cars.push({no,L,parts});}
+        const P=ge.attributes.position.array;for(let i=2;i<P.length;i+=3){if(P[i]<z0)z0=P[i];if(P[i]>z1)z1=P[i];}parts.push({ge,mat:mats[pr.material]||mats[0],tag,an:c.extras&&c.extras.anim||null});}}
+    if(ZR){z0=ZR[0];z1=ZR[1];}   /* E6: the car's pitch from the data (noses reach beyond it) */const L=z1-z0,h=(z0+z1)/2;for(const q of parts){q.ge.translate(0,0,-h);q.ge.computeBoundingSphere();if(q.an&&!q.an.h){q.an={...q.an,p:[q.an.p[0],q.an.p[1],q.an.p[2]-h],h:1};}}cars.push({no,L,parts});}
   cars.sort((a,b)=>a.no-b.no);if(MT.clover&&MT.clover.map){const put=im=>{const x=im.tagName==='CANVAS'?new THREE.CanvasTexture(im):new THREE.Texture(im);x.flipY=false;x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;x.needsUpdate=true;MT.clover.map=x;MT.clover.needsUpdate=true;};const gi=new Image();gi.onload=()=>put(gi);gi.onerror=()=>put(miniGreen());gi.src='car8/gmark.png';}   /* 2026-12-22 (user: use the E5's G mark): the green-car mark of the delivered E5 data (ginga81 Series-E5 signs/other/green_car.png, clover only, cropped); the drawn one only if it is missing */MINI.M[k]={cars,MT};}
 /* 2026-12-22 (user: use the real G mark): the model's clover was four plain circles. The real Green Car mark (JNR 1969, colour 黄緑7号 = 87,181,68; photo on Wikimedia Commons, looked at only): four heart-shaped leaves (two lobes at the outer edge, a notch between) meeting at the centre, split by a white X, a thin green line round the whole at a small white gap. Drawn here, transparent around it */
 function miniGreen(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),G='rgb(87,181,68)',U=228;g.translate(256,256);g.scale(U,U);
@@ -6412,15 +6412,16 @@ function miniGreen(){const c=document.createElement('canvas');c.width=c.height=5
   g.strokeStyle='#fff';g.lineWidth=.075;g.lineCap='round';g.beginPath();g.moveTo(-.47,-.47);g.lineTo(.47,.47);g.moveTo(-.47,.47);g.lineTo(.47,-.47);g.stroke();  return c;}
 /* つばさ departure at Fukushima (s of the day) by the やまびこ number, down coupled trains (research/tsubasa_tt.json: JR East timetable, 2026-03 edition) */
 const MINIT={123:'08:48',127:'09:49',131:'10:45',133:'11:35',135:'12:35',137:'13:35',141:'15:35',143:'16:35',145:'17:35',149:'18:36',153:'19:36',157:'20:56',177:'11:22'};
-function miniTdep(L,cut){const n=((L&&L.name||'').match(/(\d+)号/)||[])[1],t=n&&MINIT[n];if(t){const a=t.split(':');return a[0]*3600+a[1]*60;}const q=L&&L.stops&&L.stops.find(x=>x.i===cut.i);return q&&q.dep!=null?q.dep-240:1e9;}
+function miniTdep(L,cut){if(L&&L.type==='N'){const q=L.stops&&L.stops.find(x=>x.i===cut.i);if(q&&q.dep!=null)return q.dep-120;}   /* komachi: Morioka, 2 min before the hayabusa (JR East timetable, e.g. komachi 7 10:57 / hayabusa 7 10:59) */const n=((L&&L.name||'').match(/(\d+)号/)||[])[1],t=n&&MINIT[n];if(t){const a=t.split(':');return a[0]*3600+a[1]*60;}const q=L&&L.stops&&L.stops.find(x=>x.i===cut.i);return q&&q.dep!=null?q.dep-240:1e9;}
 /* doors (car-local z of the door centre, both sides) of each E8 car, from the door windows of the model */
-const MINIDZ={E8:{11:[1.89,-10.04],17:[-1.76,10.17],d:[9.01,-8.76]}};
+const MINIDZ={E8:{11:[1.89,-10.04],17:[-1.76,10.17],d:[9.01,-8.76]},E6:{11:[.4,-9.24],12:[1.8],17:[-.4,9.32],d:[8.3],o:1.85}};
 /* one set of cars (own Object3D per set, geometry and materials shared) */
 function miniSet(S,k){S.mini=S.mini||{};if(S.mini[k])return S.mini[k];const M=MINI.M[k],o={k,cars:[],t:null};
   MINI.stG=MINI.stG||new THREE.BoxGeometry(.34,.035,.95);const sm=M.MT.steel||M.MT.lower||M.cars[0].parts[0].mat,DZ=MINIDZ[k]||{d:[]};
-  for(const c of M.cars){const gp=new THREE.Group();gp.matrixAutoUpdate=false;gp.visible=false;const lamps=[],steps=[];for(const p of c.parts){const m=new THREE.Mesh(p.ge,p.mat);m.name=p.tag;m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;gp.add(m);if(/^lens_(day|tail)$/.test(p.tag))lamps.push(m);}
-    for(const z of (DZ[c.no]||DZ.d))for(const sx of [-1,1]){const m=new THREE.Mesh(MINI.stG,sm);m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;m.userData={z,sx};gp.add(m);steps.push(m);}
-    const cc={gp,L:c.L,no:c.no,lamps,steps};if(c===M.cars[0]&&typeof cpCut==='function')miniCp(M,cc);S.cars.add(gp);o.cars.push(cc);}S.mini[k]=o;return o;}
+  for(const c of M.cars){const gp=new THREE.Group();gp.matrixAutoUpdate=false;gp.visible=false;const lamps=[],steps=[],lp={},an={};for(const p of c.parts){const m=new THREE.Mesh(p.ge,p.mat);m.name=p.tag;m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;
+      if(p.an){let a=an[p.tag];if(!a){const g=new THREE.Group();g.matrixAutoUpdate=false;gp.add(g);a=an[p.tag]={g,an:p.an,k:p.tag.replace(/\d+$/,'')};}a.g.add(m);}else gp.add(m);if(/^lens_(day|tail)$/.test(p.tag))lamps.push(m);if(/^(head|tail)_o(n|ff)$/.test(p.tag))(lp[p.tag]=lp[p.tag]||[]).push(m);}
+    for(const z of (Object.keys(an).some(t=>/^step\d*$/.test(t))?[]:(DZ[c.no]||DZ.d)))for(const sx of [-1,1]){   /* box steps only for models without their own */const m=new THREE.Mesh(MINI.stG,sm);m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;m.userData={z,sx};gp.add(m);steps.push(m);}
+    const A=Object.values(an),cc={gp,L:c.L,no:c.no,lamps,steps,lp,stA:A.filter(a=>a.k==='step'),cpA:A.filter(a=>a.k==='cp'||a.k==='bar')};if(c===M.cars[0]&&!cc.cpA.length&&typeof cpCut==='function')miniCp(M,cc);S.cars.add(gp);o.cars.push(cc);}S.mini[k]=o;return o;}
 /* 2026-12-22 (user: open the covers and couple): the coupling nose (car 11, +z) gets the same treatment as the E5's car 10 (cpCut in e5out.js): the tip beyond zc splits into two cover halves that swing out, gear in the opening */
 function miniCp(M,cc){if(!M.cut){let zt=-1e9;for(const c of M.cars[0].parts){c.ge.computeBoundingBox();zt=Math.max(zt,c.ge.boundingBox.max.z);}const zc=zt-CPL,P=[],cap=[];
     for(const c of M.cars[0].parts){if(c.ge.boundingBox.max.z<=zc)continue;const a=c.ge.attributes,l=[{n:'position',a:a.position},{n:'normal',a:a.normal}];if(a.uv)l.push({n:'uv',a:a.uv});const r=cpCut(l,c.ge.index,zc);cap.push(...r.cap);P.push({c,r});}
@@ -6440,9 +6441,12 @@ function miniPlace(S,o,s0,f,q,lamp11,st,sd){const v=MINI.v,cp=camera.getWorldPos
     n7At(sc+q*hb,f,v[0]);n7At(sc-q*hb,f,v[1]);v[2].subVectors(v[1],v[0]).normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
     v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);const mid=v[0].add(v[1]).multiplyScalar(.5);c.gp.matrix.makeBasis(v[3],v[4],v[2]).setPosition(mid);c.gp.matrixWorldNeedsUpdate=true;
     const d=mid.distanceTo(cp);c.gp.visible=d*zm<1100;for(const m of c.gp.children){m.castShadow=d<300;}
-    for(const m of c.lamps){const e=c.no===o.cars[0].no?lamp11:c.no===o.cars[o.cars.length-1].no?2:0;m.visible=e>0;if(e)m.material=e===2?MT.day||m.material:MT.tail||m.material;}
+    const le=c.no===o.cars[0].no?lamp11:c.no===o.cars[o.cars.length-1].no?2:0;for(const m of c.lamps){m.visible=le>0;if(le)m.material=le===2?MT.day||m.material:MT.tail||m.material;}
+    for(const k in c.lp){const on=k==='head_on'?le===2:k==='tail_on'?le===1:k==='head_off'?le!==2:le!==1;for(const m of c.lp[k])m.visible=on;}   /* E6: own on / off lamp parts */
+    if(c.cpA.length){const cv=c===o.cars[0]?S.cpv||0:0;for(const a of c.cpA)miniAn(a,cv);}   /* E6: its own coupler covers swing open and the coupler comes out (car 11 only) */
     if(c.cp){const cv=S.cpv||0,on=cv>.001;for(const m of c.cp.org)m.visible=!on;c.cp.hv.visible=on;c.cp.Lg.visible=c.cp.Rg.visible=on&&cv<.97;if(on){c.cp.hv.matrix.identity();cpHinge(c.cp.Lg.matrix,MINI.I4||(MINI.I4=new THREE.Matrix4()),1,c.cp.hx,c.cp.zc,cv);cpHinge(c.cp.Rg.matrix,MINI.I4,-1,c.cp.hx,c.cp.zc,cv);for(const g of [c.cp.hv,c.cp.Lg,c.cp.Rg])g.matrixWorldNeedsUpdate=true;}}
     const sx=sd?Math.sign(v[3].dot(sd))||1:0,e=st>0?st*st*(3-2*st):0;   /* x of the car frame toward the platform */
+    {const es=e;for(const a of c.stA){const on=es>0&&Math.sign(a.an.p[0])===sx&&d<400;miniAn(a,on?es:0);}}   /* E6: the model's folding steps */
     for(const m of c.steps){const on=e>0&&m.userData.sx===sx&&d<400;m.visible=on;if(on){m.matrix.makeTranslation(sx*(1.30+.30*e),1.152,m.userData.z);m.matrixWorldNeedsUpdate=true;}}}}
 /* called from e5oPut: c = E5 middle on the line, X = S.n7 (X.po / X.psd = the doors of the frame before). Returns true while coupled */
 function miniPut(S,c,f,q,X){const L=S===OWN?SV:S.lab,m=MINIK(L);if(!m){miniHide(S);S.mpk=null;return false;}
@@ -6462,10 +6466,10 @@ function miniPut(S,c,f,q,X){const L=S===OWN?SV:S.lab,m=MINIK(L);if(!m){miniHide(
   miniPlace(S,o,s0,f,q,lamp,stp,dl?sdv:null);return on;}
 
 /* 2026-12-22 (user: at Fukushima the platform where the mini-shinkansen stops has a fence): photos of the Fukushima down platform (soul-train.co.jp 2023-10, YouTube still of the coupling; looked at only): stainless baluster fence about 1.1 m high with a wide orange top rail marked 'tsubasa coupling zone' at the coupling point, near the platform edge. Built along the stretch where the coupled E8 stands (car 11 tip .. 17-car plate), open 1.9 m in front of each E8 door, orange top rail 9 m either side of the coupling point (no opening there). Called from stKitBuild (fr = frame at s, Y = platform floor). Distance in from the edge .75 m: estimated. */
-const MINIFEN={fukushima:'E8'};
+const MINIFEN={fukushima:'E8',morioka:'E6'};   /* Morioka 14: fence over the komachi cars (blog photos 2019, 4travel 2021) */
 function miniFence(st,fr,Y,ud){const k=MINIFEN[st.key];if(ud.mf)ud.mf.visible=false;if(!k||!E5A||UPD||!MINI.M[k]||!MINI.M[k].cars)return;
-  const c=st.cfg,OE=c.pedge,ins=OE<c.ox?-1:1,lat=OE+ins*.75,sp=SP17(st,{cars:17,type:'H'}),M=MINI.M[k],LE=M.cars.reduce((a,x)=>a+x.L,0),cz=sp-LE-.25,DZ=MINIDZ[k]||{d:[]};
-  const doors=[];let u=0;for(const x of M.cars){const sc=cz+u+x.L/2;u+=x.L;for(const z of (DZ[x.no]||DZ.d))doors.push(sc-z);}
+  const c=st.cfg,OE=c.pedge,ins=OE<c.ox?-1:1,lat=OE+ins*.75,sp=SP17(st,{cars:17,type:k==='E6'?'N':'H'}),M=MINI.M[k],LE=M.cars.reduce((a,x)=>a+x.L,0),cz=sp-LE-.25,DZ=MINIDZ[k]||{d:[]};
+  const doors=[];let u=0;for(const x of M.cars){const sc=cz+u+x.L/2;u+=x.L;for(const z of (DZ[x.no]||DZ.d))doors.push(sc-z+(DZ.o||0));}   /* o: the model's step frame vs. the car pitch (E6, measured at Morioka) */
   const open=s=>s>cz+9&&doors.some(d=>Math.abs(d-s)<.95),orng=s=>Math.abs(s-cz)<9;
   const pos=[],col=[],ST=[.79,.81,.82],SD=[.55,.57,.58],OR=[.91,.38,.11],OD=[.70,.27,.08],
     q=(a,b,cc,d,C)=>{pos.push(...a,...b,...cc,...a,...cc,...d);for(let i=0;i<6;i++)col.push(...C);},
@@ -6477,7 +6481,11 @@ function miniFence(st,fr,Y,ud){const k=MINIFEN[st.key];if(ud.mf)ud.mf.visible=fa
     for(let s=a;s<=b+.01;s+=Math.max(.5,(b-a)/Math.max(1,Math.round((b-a)/2))))box(s-.03,s+.03,lat-.035,lat+.035,y0,y0+H-.13,ST,SD);   /* posts about every 2 m and at both ends */
     for(let s=a+.11;s<b-.05;s+=.11){const f=fr(s),C=orng(s)?[.74,.76,.77]:ST;q(P(f,lat-.01,y0+.12),P(f,lat+.01,y0+.12),P(f,lat+.01,y0+H-.13),P(f,lat-.01,y0+H-.13),C);q(P(f,lat,y0+.12,-.008),P(f,lat,y0+.12,.008),P(f,lat,y0+H-.13,.008),P(f,lat,y0+H-.13,-.008),C);}}   /* flat balusters */
   if(!ud.mf){ud.mf=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({vertexColors:true,metalness:.45,roughness:.42,side:THREE.DoubleSide}));ud.mf.frustumCulled=false;ud.mf.castShadow=true;ud.mf.receiveShadow=true;STK.add(ud.mf);}
-  const g=ud.mf.geometry=(ud.mf.geometry.dispose(),new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();ud.mf.visible=pos.length>0;ud.mfS=[cz,sp,lat];}
+  const g=ud.mf.geometry=(ud.mf.geometry.dispose(),new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();ud.mf.visible=pos.length>0;ud.mfS=[cz,sp,lat];ud.mfD=doors;ud.mfF=fr;}
+/* E6 moving part: f 0..1 of its opening (pivot p, axis a, angle ang, slide t; all in the car frame) */
+function miniAn(a,f){const g=a.g,A=a.an;if(a.f===f)return;a.f=f;const M=MINI.M4||(MINI.M4=[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Vector3()]);g.matrix.makeTranslation(-A.p[0],-A.p[1],-A.p[2]);M[0].makeRotationAxis(M[2].set(A.a[0],A.a[1],A.a[2]).normalize(),A.ang*f);g.matrix.premultiply(M[0]);M[1].makeTranslation(A.p[0]+A.t[0]*f,A.p[1]+A.t[1]*f,A.p[2]+A.t[2]*f);g.matrix.premultiply(M[1]);g.matrixWorldNeedsUpdate=true;}
+MINI.t=()=>({OWN,camera,G,scene,renderer,P,STK});   /* test hook */
+
 /* ---- E5 saloon interiors (Tohoku app, E5A only; 2026-12-22). Parts from tools/e5int.py -> car5/int.json + int_ao.jpg + int_seats.jpg (same binary layout as car/cars.json).
    Everything is placed in the E5 car frame (+z = Aomori end, +x = west, y from the rail) inside E5I.G, which sits in paxG turned so that pax = car x i7Sg() (down: turned 180 deg).
    Windows, doors and saloon ends follow the outside model (car5/e5o.json): window centres measured on its side textures, doors = E5DZ. Rows: one per window, row 1 at the Tokyo end,
@@ -6625,12 +6633,14 @@ function jpBuild(st,ud){const c=st.cfg,k=st.km*1000,b=SPF(st),pos=[],uv=[],B=[];
     JP.M=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:JP.tx,side:THREE.FrontSide,toneMapped:false}));JP.M.frustumCulled=false;scene.add(JP.M);}
   const g=JP.M.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeBoundingSphere();JP.st=st;JP.B=B;JP.key='';}
 /* car number of board position s for train v (null = no car of it stops there) */
-function jpCar(st,v,s){const hs=SP17(st,v),d=hs-s;if(d>=0&&d<250)return 10-Math.floor(d/25);const m=MINIK(v),cut=m&&ST.find(x=>x.key===m.at);if(m&&cut&&st.i<=cut.i&&d<0){const L=m.k==='E6'?20.6:21.2,i=Math.floor(-d/L);if(i<7)return 11+i;}return null;}
+function jpCar(st,v,s){const hs=SP17(st,v),m=MINIK(v),cut=m&&ST.find(x=>x.key===m.at),C=m&&cut&&st.i<=cut.i&&MINI.M[m.k]&&MINI.M[m.k].cars;let d=hs-s;   /* coupled down: the mini leads, its nose at hs (as miniFence); the E5 behind it */
+  if(C){const DZ=MINIDZ[m.k]||{},LE=C.reduce((a,x)=>a+x.L,0),o=DZ.o||0;if(d<-o)return null;let w=-o;for(let k=C.length-1;k>=0;k--){w+=C[k].L;if(d<w)return C[k].no;}d-=LE+.25-o;}
+  if(d>=0&&d<250)return 10-Math.floor(d/25);return null;}   /* 2026-12-22: real car lengths from the loaded model; before, the E5 numbers were put over the E6 */
 const JPTC={'はやぶさ':'#35e08a','やまびこ':'#ffb020','なすの':'#ff7a4a','こまち':'#ff5a8a','つばさ':'#ffd040','はやて':'#4ad0ff'},JPTE={N:'Hayabusa',H:'Yamabiko',K:'Nasuno'},JPTN={'はやぶさ':'Hayabusa','やまびこ':'Yamabiko','なすの':'Nasuno','こまち':'Komachi','つばさ':'Tsubasa','はやて':'Hayate'};
 function jpDraw(st){const c=st.cfg,now=G.time,en=Math.floor(performance.now()/1000)%10>=6,FJ='"SimDot","DotGothic16","Hiragino Sans","Noto Sans JP",sans-serif',ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||t.roma||'';
   const rowsAt=x=>{const R=[];for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,lx=own?(c.ox||0):defLat(st);if(Math.abs(lx-x)>1.6)continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;R.push([qd,v]);}R.sort((a,b)=>a[0]-b[0]);return R.slice(0,2);};
   const LR=new Map();for(const b of JP.B)if(!LR.has(b.x))LR.set(b.x,rowsAt(b.x));
-  const key=en+'|'+[...LR.values()].map(r=>r.map(z=>z[1].id||z[1].name).join(',')).join('|');if(key===JP.key)return;JP.key=key;
+  const key=en+'|'+Object.keys(MINI.M).filter(k=>MINI.M[k].cars).join()+'|'+[...LR.values()].map(r=>r.map(z=>z[1].id||z[1].name).join(',')).join('|');if(key===JP.key)return;JP.key=key;
   const g=JP.g;g.fillStyle='#060707';g.fillRect(0,0,JP.CW,JP.CH);g.textBaseline='middle';
   for(const b of JP.B){const x0=(b.cell%4)*JP.W,y0=Math.floor(b.cell/4)*JP.H,R=LR.get(b.x)||[];
     g.fillStyle='#16181a';g.fillRect(x0,y0,JP.W,JP.H);g.fillStyle='#030303';g.fillRect(x0+6,y0+22,404,84);g.fillRect(x0+414,y0+6,92,100);   /* LED windows */
@@ -6665,6 +6675,7 @@ function dkaTick(dt){const nx=G.stopSt;if(G.mode!=='run'){DKA.done={};}if(G.mode
   else{const d=nx.stopPos-G.s,id=nx.key;if(d<700&&d>40&&!DKA.done[id]){DKA.done[id]=1;const sd=platSide(nx,nx.cfg&&nx.cfg.ox||0),a=sd?dkaEl(sd>0?'R':'L'):null;if(a){try{a.currentTime=0;DKA.v=0;a.volume=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});DKA.cur=a;}catch(e){}}}}
   const a=DKA.cur;if(!a)return;if(a.ended||a.paused&&!G.paused){DKA.cur=null;return;}if(G.paused&&!a.paused)a.pause();else if(!G.paused&&a.paused)a.play().catch(()=>{});
   const want=dkaInDeck()&&!SAVE.mute?clamp(SAVE.vol*.9,0,1):0;DKA.v+=(want-DKA.v)*Math.min(1,(dt||.016)/.3);a.volume=clamp(DKA.v,0,1);}
+JP.car=jpCar;   /* test hook */
 DKA.t={inDeck:()=>dkaInDeck(),sal:()=>E5I&&E5I.L&&E5I.L.sal,side:st=>platSide(st,st.cfg&&st.cfg.ox||0)};   /* test hooks */
 
 function cabBlend(){if(CABM.st)return;CABM.st='load';
