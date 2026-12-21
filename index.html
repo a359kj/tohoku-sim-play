@@ -6441,7 +6441,7 @@ function miniPlace(S,o,s0,f,q,lamp11,st,sd){const v=MINI.v,cp=camera.getWorldPos
     n7At(sc+q*hb,f,v[0]);n7At(sc-q*hb,f,v[1]);v[2].subVectors(v[1],v[0]).normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
     v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);const mid=v[0].add(v[1]).multiplyScalar(.5);c.gp.matrix.makeBasis(v[3],v[4],v[2]).setPosition(mid);c.gp.matrixWorldNeedsUpdate=true;
     const d=mid.distanceTo(cp);c.gp.visible=d*zm<1100;for(const m of c.gp.children){m.castShadow=d<300;}
-    const le=c.no===o.cars[0].no?lamp11:c.no===o.cars[o.cars.length-1].no?2:0;for(const m of c.lamps){m.visible=le>0;if(le)m.material=le===2?MT.day||m.material:MT.tail||m.material;}
+    const le=c.no===o.cars[0].no?lamp11:c.no===o.cars[o.cars.length-1].no?(S.mRear?1:2):0;for(const m of c.lamps){m.visible=le>0;if(le)m.material=le===2?MT.day||m.material:MT.tail||m.material;}
     for(const k in c.lp){const on=k==='head_on'?le===2:k==='tail_on'?le===1:k==='head_off'?le!==2:le!==1;for(const m of c.lp[k])m.visible=on;}   /* E6: own on / off lamp parts */
     if(c.cpA.length){const cv=c===o.cars[0]?S.cpv||0:0;for(const a of c.cpA)miniAn(a,cv);}   /* E6: its own coupler covers swing open and the coupler comes out (car 11 only) */
     if(c.cp){const cv=S.cpv||0,on=cv>.001;for(const m of c.cp.org)m.visible=!on;c.cp.hv.visible=on;c.cp.Lg.visible=c.cp.Rg.visible=on&&cv<.97;if(on){c.cp.hv.matrix.identity();cpHinge(c.cp.Lg.matrix,MINI.I4||(MINI.I4=new THREE.Matrix4()),1,c.cp.hx,c.cp.zc,cv);cpHinge(c.cp.Rg.matrix,MINI.I4,-1,c.cp.hx,c.cp.zc,cv);for(const g of [c.cp.hv,c.cp.Lg,c.cp.Rg])g.matrixWorldNeedsUpdate=true;}}
@@ -6451,7 +6451,8 @@ function miniPlace(S,o,s0,f,q,lamp11,st,sd){const v=MINI.v,cp=camera.getWorldPos
 /* called from e5oPut: c = E5 middle on the line, X = S.n7 (X.po / X.psd = the doors of the frame before). Returns true while coupled */
 function miniPut(S,c,f,q,X){const L=S===OWN?SV:S.lab,m=MINIK(L);if(!m){miniHide(S);S.mpk=null;return false;}
   if(!miniLoad(m.k)||typeof E5O==='undefined'){miniHide(S);return false;}
-  const o=miniSet(S,m.k),cut=ST.find(x=>x.key===m.at),tip=c+q*(25*4.5+miniZ10()+.25),v=S===OWN?G.v:X.v||0,td=miniTdep(L,cut),stop=SP17(cut,L);   /* where the E5 driver's seat stops while coupled */
+  const o=miniSet(S,m.k),cut=ST.find(x=>x.key===m.at),tip=c+q*(25*4.5+miniZ10()+.25),v=S===OWN?G.v:X.v||0,td=miniTdep(L,cut),stop=SP17(cut,L);S.mRear=L.up?1:0;
+  if(L.up){if(!cut||c>cut.stopPos){miniHide(S);return false;}for(const k in S.mini)if(k!==m.k)for(const x of S.mini[k].cars)x.gp.visible=false;miniPlace(S,o,tip,f,q,0,0,null);return true;}   /* 2026-12-22 oncoming up train: the mini runs coupled behind car 10 south of where it joined (Morioka / Fukushima), car 17 shows its tail lamps */   /* where the E5 driver's seat stops while coupled */
   const cS=S===OWN?stop-FO220()-OMID():stop-N7MID-q*E5SH,near=Math.abs(c-cS)<60;   /* c of the E5 when it stands at the stop (own: ownPlace gets G.s - FO220, e5oPut c = that - OMID; traffic: stopPos - N7MID, then - E5SH) */
   if(S===OWN)MINI.dbg={c,cS,stop,near,v,tip,td};if(S.mpk&&S.mpk.L!==L)S.mpk=null;
   if(near&&v<.3&&!S.mpk)S.mpk={L,t:G.time,a:G.time,s0:tip};   /* arrived at the split station: note where the E8 stands */
@@ -6484,7 +6485,7 @@ function miniFence(st,fr,Y,ud){const k=MINIFEN[st.key];if(ud.mf)ud.mf.visible=fa
   const g=ud.mf.geometry=(ud.mf.geometry.dispose(),new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();ud.mf.visible=pos.length>0;ud.mfS=[cz,sp,lat];ud.mfD=doors;ud.mfF=fr;}
 /* E6 moving part: f 0..1 of its opening (pivot p, axis a, angle ang, slide t; all in the car frame) */
 function miniAn(a,f){const g=a.g,A=a.an;if(a.f===f)return;a.f=f;const M=MINI.M4||(MINI.M4=[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Vector3()]);g.matrix.makeTranslation(-A.p[0],-A.p[1],-A.p[2]);M[0].makeRotationAxis(M[2].set(A.a[0],A.a[1],A.a[2]).normalize(),A.ang*f);g.matrix.premultiply(M[0]);M[1].makeTranslation(A.p[0]+A.t[0]*f,A.p[1]+A.t[1]*f,A.p[2]+A.t[2]*f);g.matrix.premultiply(M[1]);g.matrixWorldNeedsUpdate=true;}
-MINI.t=()=>({OWN,camera,G,scene,renderer,P,STK});   /* test hook */
+MINI.t=()=>({OWN,camera,G,scene,renderer,P,STK,UPS,UP});   /* test hook */
 
 /* ---- E5 saloon interiors (Tohoku app, E5A only; 2026-12-22). Parts from tools/e5int.py -> car5/int.json + int_ao.jpg + int_seats.jpg (same binary layout as car/cars.json).
    Everything is placed in the E5 car frame (+z = Aomori end, +x = west, y from the rail) inside E5I.G, which sits in paxG turned so that pax = car x i7Sg() (down: turned 180 deg).
@@ -7015,7 +7016,7 @@ const N7TY={};let N7R=0,N7LT='';const N7PL=new Map();
 function n7Pick(){const f=()=>{const r=Math.random();return r<.36?'S':r<.7?'A':'a';};let t=f();if(t===N7LT)t=f();return N7LT=t;}
 /* v219 (Sanyo page): the timetable says which train runs with 8 cars: V = 500 series, E = 700 Rail Star, R = N700 of 8 cars (JR West 7000 / JR Kyushu 8000: the model is the Kyushu one). Others are 16-car N700S / N700A at random. n7Any: passing trains of the other direction, shares estimated from the timetable */
 const n7Is8=t=>t==='V'||t==='E'||t==='R',n7H8=(t,hi)=>E5A?(hi?!UPD:UPD)?150:0:(SANYO||JN)&&n7Is8(t)?101:0;/* E5A: the 10 cars fill one end of the slot; hi = its far end (larger s) */   /* n7H8: an 8-car train sits in the middle of the 16-car slot: its ends are 101 m further in (passing sounds) */
-function n7Any(){if(E5A)UPS.lab={type:'N',dest:UPD?'新青森':'東京'};return n7Pick();const r=Math.random(),t=r<.24?'R':r<.36?'E':r<.4?'V':'';if(!t||!N7TY[t]){UPS.lab={type:'N',dest:UPD?'博多':'東京'};return n7Pick();}
+function n7Any(){if(E5A){const us=G.s+2300,cs=k=>{const x=ST.find(y=>y.key===k);return x?x.stopPos:-1e9;},r=Math.random();UPS.lab=UPD?{type:'N',dest:'新青森'}:us<cs('fukushima')&&r<.3?{type:'H',dest:'東京',cars:17,up:1}:us<cs('morioka')&&r>.55?{type:'N',dest:'東京',cars:17,up:1}:{type:'N',dest:'東京'};}return n7Pick();   /* 2026-12-22: up trains south of Morioka are often hayabusa + komachi, south of Fukushima yamabiko + tsubasa (shares estimated) */const r=Math.random(),t=r<.24?'R':r<.36?'E':r<.4?'V':'';if(!t||!N7TY[t]){UPS.lab={type:'N',dest:UPD?'博多':'東京'};return n7Pick();}
   UPS.lab=t==='R'?{type:'S',dest:UPD?'鹿児島中央':'新大阪',cars:8}:{type:'K',dest:UPD?'博多':'新大阪',cars:8};return t;}
 function n7Ty(o){if(o.t277)o=o.t277;/* v277: the same train keeps its type from the open line into the station */if(SANYO||JN){const r=o.svc?o.svc.ser:o.ser;if(r)return r;}if(o.ty214==null||o.tyR!==N7R){o.ty214=n7Pick();o.tyR=N7R;}return o.ty214;}
 function n7TyAt(k){k=N7R+k;if(!N7PL.has(k)){if(N7PL.size>200)N7PL.clear();N7PL.set(k,n7Pick());}return N7PL.get(k);}
@@ -10306,7 +10307,8 @@ function render(dt){
   updateBoards(cam.x,cam.y,cam.z,eye223(s));if(E5A&&window.jpTick)window.jpTick(cam.x,cam.y,cam.z,eye223(s));/* v228: on the platform the boards stay when the own train has left */s22Update(s,cam.x,cam.y,cam.z,dt);stKitUpdate(s,cam.x,cam.y,cam.z,dt);
   // 上り列車
   if(G.mode==='run'&&!G.paused){const gdt=dt*SAVE.accel;
-    if(!UP.on&&!TOHOKU&&SV)opp271(s);else if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;UP.q=null;if(!TOHOKU)UPS.ty=n7Any();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):SYA(G.s)?LINEMAX:270)/3.6*.97;if(!TOHOKU)UP.v=opp268(UPS.ty,UP.s);UP.next=35+Math.random()*80;UP.whoosh=false;}}
+    if(!UP.on&&!TOHOKU&&SV&&!E5A)opp271(s);else if(!UP.on){   /* 2026-12-22: the E5 app has no up timetable yet (opl271 was empty = no oncoming train ever) -> random up trains as before the timetable */
+    UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;UP.q=null;if(!TOHOKU)UPS.ty=n7Any();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):SYA(G.s)?LINEMAX:270)/3.6*.97;if(!TOHOKU)UP.v=opp268(UPS.ty,UP.s);if(E5A)UP.v=Math.min(limitAt(UP.s),UPS.lab.type==='H'&&UPS.lab.cars===17?300:UPS.lab.type==='H'?275:320)/3.6*.97;UP.next=35+Math.random()*80;UP.whoosh=false;}}
     else{if(TOHOKU)UP.s-=UP.v*gdt;else if(gdt>0){if(UP.q)run271(gdt);else oppT268(gdt);}{const pv=pf231(),vs=TOHOKU?s:pv?STW.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+90){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty,1)-vs)/rv/SAVE.accel);}}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}   /* v176 (user: at Shizuoka the oncoming train had no rear cars): it was removed once its tail passed our head, while the passenger / platform / rear views still saw it */
   updateParked(s);
   if(!TOHOKU)sanUpd(s);
@@ -11640,7 +11642,7 @@ function annTwo281(F){const get=(f,Z,n)=>fetch(n&&Z?f+'?z='+Z:f,n?{cache:'reload
 /* menu: chime */
 function chOpts247(){for(const [id,key,def,l] of [['optChT','chT','ai',[['ai','会いにいこう'],['aj','AMBITIOUS JAPAN!'],['ii','いい日旅立ち']]],['optChK','chK','k',[['k','JR九州'],['w','JR西日本']]]]){const o=$(id);if(!o)continue;o.innerHTML='';
   for(const [v,a] of l){const b=document.createElement('button');b.className='opt'+((SAVE[key]||def)===v?' sel':'');b.innerHTML='<span>'+a+'</span>';b.addEventListener('click',()=>{SAVE[key]=v;persist();if(G.mode==='run'&&ANN.cur<0)annUse194();chOpts247();});o.appendChild(b);}}
-  const s=$('chKSec');if(s)s.style.display=SANYO?'':'none';}
+  const s=$('chKSec');if(s)s.style.display=SANYO?'':'none';if(E5A)for(const e of [$('optChT'),s])if(e)e.closest('.sec').style.setProperty('display','none','important');}   /* 2026-12-22: the Tokaido / Kyushu chime choices do not apply to the E5 app */
 /* v265 (user 2026-12-19: the announcement before the arrival starts after the arrival or even after leaving, the one at the platform after the departure). An announcement was started as soon as its recording was loaded and decoded, without a look at where the train was by then: a slow load (11 / 20 MB beside the models) or the clock at x4 / x8 (they always play at normal speed) made it late. Now, every time one is about to sound, annFit265 gives how much of it still fits: all of it, the Japanese only, the station's name only (arrival), or 0 = it is left out. Nothing goes on once its place is left behind (annLate265) */
 const EN265=/^(?:S\|)?(E[A-Za-z]|e[tLRD]|e:|x:|xt:|ty$)/;
 function cut265(sg){if(sg.cj!=null)return sg;const q=sg.q||[],end=i=>{while(i>0&&typeof q[i-1]==='number')i--;return i>0&&i<q.length?len247(q.slice(0,i))+.25:sg.b-sg.a;},e=q.findIndex(p=>typeof p==='string'&&EN265.test(p)),n=q.findIndex(p=>typeof p==='string'&&/^(?:S\|)?(a:|at:|g:)/.test(p));sg.cj=end(e<0?q.length:e);sg.cn=n<0?sg.cj:end(n+1);return sg;}
