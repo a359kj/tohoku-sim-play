@@ -7268,6 +7268,71 @@ function stb290NoWood(o){return o.d<180&&ST.some(t=>t.cfg&&t.cfg.pl&&Math.abs(o.
 /* bus shelters, canopies and porches of the station squares come as plain boxes and stood in front of the station */
 function stb290Square(s){return ST.some(t=>{const D=t.cfg&&t.cfg.pl&&STB290[t.key],q=D&&(D.W||D.E);if(!q)return false;const d=(s-t.km*1000)*(UPD?-1:1);return d>q.d[0]-15&&d<q.d[1]+15;});}
 
+/* v291 (Tohoku app): road bridges that cross a railway. They were laid on the ground like any other road, so the neighbouring rails cut ragged holes into them (Fukushima, Sendai ...).
+   All bridge ways that touch each other form one group; its deck goes from the ground at its ends over the rails (6.4 m), over our own line (9.2 m) or, where we are on a viaduct, under it (7.6 m). */
+/* places (m from Tokyo) where the road is ABOVE our line, read off the GSI aerial photo at all 80 road bridges that cross it; at the others the viaduct is on top */
+const OV291=[770,5960,48000,98210,132340,159670,160220,160870,161080,193260,195870,204360,218180,219680,220210,220680,223340,230020,232240,264750,295490,335870,375770,377190,383670,405230,480680,503540,505150,528050,559830,561470,561760,587810,593850];
+function* hdOverG(){
+  const nR=HD.R.length,nW=HD.W.length;if(HD.over291&&HD.over291.nR===nR&&HD.over291.nW===nW)return;
+  let tk=0;const rest=()=>!(++tk&63)&&performance.now()>RM.due,C=400,G=new Map(),K=(a,b)=>a+","+b;
+  for(const w of HD.W){if(!w||!(w.f===0||w.f===2||(w.f&16)&&!(w.f&4)))continue;if(rest())yield;const p=w.p,h=(w.f&16)?1:0;
+    for(let i=2;i<p.length;i+=2){const s=[p[i-2],p[i-1],p[i],p[i+1],h];for(let a=Math.floor(Math.min(s[0],s[2])/C);a<=Math.floor(Math.max(s[0],s[2])/C);a++)for(let b=Math.floor(Math.min(s[1],s[3])/C);b<=Math.floor(Math.max(s[1],s[3])/C);b++){const k=K(a,b);let q=G.get(k);if(!q)G.set(k,q=[]);q.push(s);}}}
+  const isB=r=>r&&(r.f&2)&&!(r.f&36)&&r.c<=7,at=new Map(),gnd=new Set();
+  for(const r of HD.R)if(isB(r)){if(rest())yield;const p=r.p;for(let i=0;i<p.length;i+=2){const k=K(p[i],p[i+1]);let q=at.get(k);if(!q)at.set(k,q=[]);q.push(r);}}
+  for(const r of HD.R)if(r&&!(r.f&34)&&r.c<=9){if(rest())yield;const p=r.p;for(let i=0;i<p.length;i+=2){const k=K(p[i],p[i+1]);if(at.has(k))gnd.add(k);}}
+  const M=new Map(),E=new Map(),X=new Map(),ep=new Map();
+  for(const r of HD.R)if(r&&!(r.f&38)&&r.c<=8){if(rest())yield;const p=r.p,n=p.length;for(const s of [0,1]){const k=s?K(p[n-2],p[n-1]):K(p[0],p[1]);let q=ep.get(k);if(!q)ep.set(k,q=[]);q.push([r,s]);}}
+  const go=(k,tx,tz)=>{let b=null,bd=.75;for(const [r,s] of ep.get(k)||[]){const p=r.p,n=p.length,i=s?n-2:0,j=s?n-4:2,x=p[j]-p[i],z=p[j+1]-p[i+1],d=(x*tx+z*tz)/(Math.hypot(x,z)*Math.hypot(tx,tz)||1);if(d>bd){bd=d;b=[r,s];}}return b;};
+  for(const r0 of HD.R){if(!isB(r0)||M.has(r0))continue;if(rest())yield;const g={x:[],L:0,ly:0,ws:[r0],on:false};M.set(r0,g);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,hi=false;const adj=new Map(),lk=(a,b,l)=>{let q=adj.get(a);if(!q)adj.set(a,q=[]);q.push([b,l]);};
+    for(let w=0;w<g.ws.length;w++){const r=g.ws[w],p=r.p;g.ly=Math.max(g.ly,r.ly||0);if(r.c<=1&&r.ly>=2)hi=true;
+      for(let i=0;i<p.length;i+=2){const k=K(p[i],p[i+1]);x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);z0=Math.min(z0,p[i+1]);z1=Math.max(z1,p[i+1]);for(const o of at.get(k))if(!M.has(o)){M.set(o,g);g.ws.push(o);}
+        if(i){const l=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1])/10,j=K(p[i-2],p[i-1]);lk(j,k,l);lk(k,j,l);}}}
+    g.L=Math.hypot(x1-x0,z1-z0)/10;g.hi=hi||g.L>2500;   /* long or high expressway: stays 7 m x layer over the ground, only its crossing with our line is fitted */
+    /* distance along the bridge to the place where it comes down to an ordinary road (or just ends) */
+    let q=[];for(const [k,l] of adj)if(gnd.has(k)||l.length===1){E.set(k,0);q.push(k);}while(q.length){const k=q.shift(),d=E.get(k);for(const [b,l] of adj.get(k)){const v=d+l;if(v<(E.has(b)?E.get(b):1e9)){E.set(b,v);q.push(b);}}}
+    for(const r of g.ws){const p=r.p;for(let i=2;i<p.length;i+=2){const ax=p[i-2],az=p[i-1],rx=p[i]-ax,rz=p[i+1]-az,l=Math.hypot(rx,rz)/10,ds=new Set();
+      for(let a=Math.floor(Math.min(ax,p[i])/C);a<=Math.floor(Math.max(ax,p[i])/C);a++)for(let b=Math.floor(Math.min(az,p[i+1])/C);b<=Math.floor(Math.max(az,p[i+1])/C);b++)for(const s of G.get(K(a,b))||[]){if(ds.has(s))continue;ds.add(s);const sx=s[2]-s[0],sz=s[3]-s[1],D=rx*sz-rz*sx;if(!D)continue;
+        const t=((s[0]-ax)*sz-(s[1]-az)*sx)/D,u=((s[0]-ax)*rz-(s[1]-az)*rx)/D;if(t<0||t>1||u<0||u>1)continue;const e0=E.get(K(ax,az)),e1=E.get(K(p[i],p[i+1]));g.x.push({x:ax+rx*t,z:az+rz*t,h:s[4],e:Math.min((e0===undefined?1e9:e0)+l*t,(e1===undefined?1e9:e1)+l*(1-t))});}}}
+    g.on=g.x.length>0||!g.hi&&g.L>=15&&g.L<=800&&g.ws.some(r=>r.c<=5);if(!g.on)continue;   /* bridges over rivers too: they hung down into the river bed */
+    /* v291b: the road goes on straight beyond an end of the bridge: it climbs there (160 m), the bridge itself needs no ramp at that end */
+    const op=[];q=[];for(const [k,l] of adj){if(E.get(k)!==0)continue;let ok=false;if(gnd.has(k)&&l.length===1){const [vx,vz]=k.split(",").map(Number),[ux,uz]=l[0][0].split(",").map(Number);let kk=k,tx=vx-ux,tz=vz-uz,d=0;for(let h=0;h<8&&d<160;h++){const w=go(kk,tx,tz);if(!w)break;const [r,s]=w,p=r.p,n=p.length/2;let xs=X.get(r);if(!xs)X.set(r,xs=[]);if(xs.some(e=>e.g===g))break;const D=new Float32Array(n).fill(1e9);let i=s?n-1:0;D[i]=d;ok=true;while(d<160&&(s?i>0:i<n-1)){const j=s?i-1:i+1;tx=p[j*2]-p[i*2];tz=p[j*2+1]-p[i*2+1];d+=Math.hypot(tx,tz)/10;D[j]=d;i=j;}xs.push({g,D,n:op.length});kk=K(p[i*2],p[i*2+1]);if(i>0&&i<n-1)break;}}
+      if(!ok)q.push(k);op.push(k);}
+    /* v291c: the deck is a straight grade between the ends of the bridge (N: end point, direction outward, distances along the bridge), not a copy of the ground below */
+    if(!g.hi&&op.length>1&&op.length<=16)g.N=op.map(k=>{const [x,z]=k.split(",").map(Number),[ux,uz]=adj.get(k)[0][0].split(",").map(Number),l=Math.hypot(x-ux,z-uz)||1,m=new Map([[k,0]]),Q=[k];while(Q.length){const c=Q.shift(),d=m.get(c);for(const [b,w] of adj.get(c)){const v=d+w;if(v<(m.has(b)?m.get(b):1e9)){m.set(b,v);Q.push(b);}}}return {x,z,dx:(x-ux)/l,dz:(z-uz)/l,m};});
+    /* v291c: where the layer changes along an expressway its height changes over 200 m, not in one step (B: distance to the change, layer there) */
+    if(g.hi){const lm=new Map(),Q=[];for(const r of g.ws)for(let i=0;i<r.p.length;i+=2){const k=K(r.p[i],r.p[i+1]);let s=lm.get(k);if(!s)lm.set(k,s=new Set());s.add(Math.max(1,r.ly||0));}
+      g.B=new Map();for(const [k,s] of lm)if(s.size>1){const l=[...s];g.B.set(k,[0,(Math.min(...l)+Math.max(...l))/2]);Q.push(k);}while(Q.length){const k=Q.shift(),[d,v]=g.B.get(k);if(d>100)continue;for(const [b,w] of adj.get(k)){const e=g.B.get(b);if(!e||d+w<e[0]){g.B.set(b,[d+w,v]);Q.push(b);}}}}
+    g.R=new Map();for(const k of q)g.R.set(k,0);while(q.length){const k=q.shift(),d=g.R.get(k);for(const [b,l] of adj.get(k)){const v=d+l;if(v<(g.R.has(b)?g.R.get(b):1e9)){g.R.set(b,v);q.push(b);}}}}
+  HD.over291={nR,nW,M,E,X,near:(x,z,r)=>{r*=10;for(let a=Math.floor((x-r)/C);a<=Math.floor((x+r)/C);a++)for(let b=Math.floor((z-r)/C);b<=Math.floor((z+r)/C);b++)for(const s of G.get(K(a,b))||[]){const dx=s[2]-s[0],dz=s[3]-s[1],t=clamp(((x-s[0])*dx+(z-s[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(s[0]+dx*t-x,s[1]+dz*t-z)<r)return true;}return false;}};
+}
+function hdOver(r){if(!HD.over291||!(r.f&2))return null;const g=HD.over291.M.get(r);return g&&g.on?g:null;}
+function hdOverInfo(g,pt,ln,mem){let I=mem.get(g);if(I)return I;I={x:[],own:0,e:1e9};if(g.N){I.h=[];for(const n of g.N){let h=-1e9;for(const d of [0,10,20]){const q=pt(n.x+n.dx*d*10,n.z+n.dz*d*10);if(!q)return null;h=Math.max(h,q.y-.05*d);}I.h.push(h);}}for(const c of g.x){const q=pt(c.x,c.z);if(!q)return null;const w=ln(q.x,q.y,q.z,60);if(c.h||w&&w[1]<4.5){if(!w||inR(TUN,q.si))continue;const s=UPD?LKM-q.si:q.si,un=!OV291.some(v=>Math.abs(v-s)<130);I.own=un?-1:I.own||1;if(!un)I.e=Math.min(I.e,c.e);}else{I.x.push([c.x,c.z,q.y]);I.e=Math.min(I.e,c.e);}}mem.set(g,I);g.own=I.own;return I;}
+/* height that the crossings of the group ask for at a point */
+function hdOverNeed(I,o,x,z,hw,lift,ln){let y=o.y;for(const c of I.x)y=Math.max(y,c[2]+5.4-.055*Math.max(0,Math.hypot(c[0]-x,c[1]-z)/10-6));if(I.own>0){const w=ln(o.x,y+lift,o.z,230);if(w)y+=Math.max(0,9.2-.055*Math.max(0,w[1]-hw-2)-w[0]);}return y;}
+/* points of one way (Vt, vertices a.. of p) -> close points with the height of the deck; null = an elevation tile is missing. ex = the ordinary road before / behind the bridge */
+function hdOverRun(g,ex,Vt,p,a,hw,lift,pt,hy,ln,mem,ly){
+  const Is=[];for(const q of ex||[{g}]){const I=hdOverInfo(q.g,pt,ln,mem);if(!I)return null;Is.push([I,q.D,q.g,q.n]);}
+  if(!Is.length)return Vt;
+  const E=HD.over291.E,ek=(m,i)=>{const v=m.get(p[i*2]+","+p[i*2+1]);return v===undefined?1e9:v;},dv=(i,q)=>ex?Is[q][1][i]:0,D=[];
+  const put=(o,x,z,dx,dz,e,r,d)=>{o.px=x;o.pz=z;o.dx=dx;o.dz=dz;o.e=e;o.r=r;o.dd=d;D.push(o);};
+  for(let j=0;j<Vt.length;j++){const v=Vt[j],k=a+j,i0=j?k-1:k,x0=p[i0*2],z0=p[i0*2+1],x1=p[i0*2+2],z1=p[i0*2+3],l=Math.hypot(x1-x0,z1-z0)||1,dx=(x1-x0)/l,dz=(z1-z0)/l;if(!v)return null;const R=g&&g.R;
+    if(j&&(!ex||Is.some((_,q)=>dv(k-1,q)<1e8&&dv(k,q)<1e8))){const u=Vt[j-1],m=Math.min(250,Math.ceil((v.v-u.v)/8));for(let q=1;q<m;q++){const f=q/m,x=lerp(x0,x1,f),z=lerp(z0,z1,f),o=pt(x,z);if(!o)return null;o.nx=lerp(u.nx,v.nx,f);o.nz=lerp(u.nz,v.nz,f);o.tx=u.tx;o.tz=u.tz;o.v=lerp(u.v,v.v,f);o.bad=u.bad||v.bad;
+        const mn=M=>Math.min(ek(M,k-1)+l*f/10,ek(M,k)+l*(1-f)/10);put(o,x,z,dx,dz,ex?0:mn(E),ex?0:mn(R),ex?Is.map((_,t)=>{const A=dv(k-1,t),B=dv(k,t);return A<1e8&&B<1e8?lerp(A,B,f):1e9;}):null);}}
+    put(v,p[k*2],p[k*2+1],dx,dz,ex?0:ek(E,k),ex?0:ek(R,k),ex?Is.map((_,t)=>dv(k,t)):null);}
+  const sm=k=>k*k*(3-2*k),lev=(o,far)=>{const m=[-1e9,-1e9];for(const s of [0,1])for(const d of [10,20,35,50,70,95,130,180,240]){if(d>far)break;const t=(s?-10:10)*d,y=hy(o.px+o.dx*t,o.pz+o.dz*t);if(y!==null)m[s]=Math.max(m[s],y-.05*d);}return Math.max(o.y,Math.min(m[0],m[1]));};
+  const N=g&&g.N,H=N&&Is[0][0].h;if(N){const nd=N.map(n=>Vt.map((_,j)=>ek(n.m,a+j)));let k=0;for(const o of D){while(k<Vt.length-2&&o.v>Vt[k+1].v)k++;const u=Vt[k],v=Vt[Math.min(k+1,Vt.length-1)];let s=0,w=0;for(let i=0;i<N.length;i++){const d=Math.max(.05,Math.min(nd[i][k]+Math.max(0,o.v-u.v),nd[i][Math.min(k+1,Vt.length-1)]+Math.max(0,v.v-o.v)));s+=H[i]/d;w+=1/d;}o.lv=s/w;}}
+  if(g&&g.hi){let k=0;const L=Math.max(1,ly),b=Vt.map((_,j)=>g.B.get(p[(a+j)*2]+","+p[(a+j)*2+1])||[1e9,L]);for(const o of D){while(k<Vt.length-2&&o.v>Vt[k+1].v)k++;const j=Math.min(k+1,Vt.length-1),d0=b[k][0]+Math.max(0,o.v-Vt[k].v),d1=b[j][0]+Math.max(0,Vt[j].v-o.v),q=d0<d1?b[k]:b[j];o.lv=o.y+7*(q[1]+(L-q[1])*sm(clamp(Math.min(d0,d1)/100,0,1)));}}
+  if(ex){for(const o of D){const y0=o.y;let y=y0;Is.forEach((q,t)=>{if(o.dd[t]<1e8){y=Math.max(y,y0+(hdOverNeed(q[0],o,o.px,o.pz,hw,lift,ln)-y0)*(1-sm(clamp((o.dd[t]-100)/60,0,1))));if(q[0].h&&o.dd[t]<60)y=Math.max(y,y0+(Math.max(y0,q[0].h[q[3]])-y0)*(1-sm(o.dd[t]/60)));else if(!q[2].hi&&o.dd[t]<60)y=Math.max(y,y0+(lev(o,Math.min(240,q[2].L+40))-y0)*(1-sm(clamp((o.dd[t]-30)/30,0,1))));}});if(y>y0&&Is.some(q=>q[0].own<0)){const w=ln(o.x,y+lift,o.z,230);if(w)y=Math.max(y0,y+Math.min(0,-6.4+.05*Math.max(0,w[1]-hw-2)-w[0]));}o.gy=y0;o.y=y;if(y>y0+.3)o.bad=false;}return D;}
+  const I=Is[0][0],far=Math.min(240,g.L+20);
+  for(const o of D){const y0=o.y;
+    const lv=g.hi?o.lv:N?Math.max(y0,o.lv):lev(o,far),need=hdOverNeed(I,o,o.px,o.pz,hw,lift,ln);
+    let y=Math.max(need,y0+(lv-y0)*sm(clamp((g.hi?o.e/200:o.r/Math.max(4,Math.min(25,I.e*.8))),0,1)));
+    const rp=Math.max(4,Math.min(70,(y-y0)/.08,I.e*.8));y=y0+(y-y0)*sm(clamp(o.r/rp,0,1));
+    const w=I.own?ln(o.x,y+lift,o.z,g.hi?500:230):null;if(w&&I.own<0)y=Math.max(y0,y+Math.min(0,-6.4+.05*Math.max(0,w[1]-hw-2)-w[0]));
+    o.gy=y0;o.y=y;o.bad=false;o.np=!!(w&&w[1]<hw+1)||HD.over291.near(o.px,o.pz,3.2);}
+  return D;
+}
+
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
     if(!buf||!im||!cabG){CABM.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
@@ -10520,7 +10585,7 @@ function* hdBuildG(c){hdMats();const tA=performance.now();
   if(bids.length&&!c.bc){const ways=bids.map(i=>{const b=HD.B[i],p=b.p,g=[];for(let k=0;k<p.length;k+=2)g.push({lat:hdLa(p[k],p[k+1]),lon:hdLo(p[k])});g.push(g[0]);
       const tags={building:b.t};if(b.ft)tags.ft=b.ft;if(b.h>0)tags.height=b.h/10;if(b.lv>0&&b.lv<=100)tags['building:levels']=b.lv;if(b.rc>=0)tags.rc=b.rc;return {id:Math.imul(p[0]|0,73856093)^Math.imul(p[1]|0,19349663)^p.length,tags,geometry:g};});
     const bc={k:'hd'+c.k,lat0,lon0,ways,sReq:sR,hd:true,sy:sy281(c.i*3000),st:'raw'};if(!(yield* rmBuildCellG(bc)))return false;c.bc=bc;if(performance.now()>RM.due)yield;}
-  if(!TOHOKU&&!HD.street&&HD.W)for(let k=0;k<3&&!(HD.fade182&&HD.fade182.n===HD.W.length);k++)yield* rmFadeG205();
+  if(!TOHOKU&&!HD.street&&HD.W)for(let k=0;k<3&&!(HD.fade182&&HD.fade182.n===HD.W.length);k++)yield* rmFadeG205();if(E5A&&!HD.street&&HD.W)for(let k=0;k<3&&!(HD.over291&&HD.over291.nR===HD.R.length&&HD.over291.nW===HD.W.length);k++)yield* hdOverG();
   const tB=performance.now();rmWarp(lat0,lon0,WQ,sR);const ox=WQ.x,oz=WQ.z;c.ox=ox;c.oz=oz;
   const TS=[],q={};for(let s=Math.max(0,sR-2500);s<=sR+5500;s+=10){geoLL(s,q);const x=(q.lon-lon0)*KX,z=-(q.lat-lat0)*KZ;if(Math.abs(x)>430||Math.abs(z)>430)continue;
     const tn=inR(TUN,s)||inR(BRG,s);let ty=NaN,w=12;if(!tn){pathAt(s);ty=_p.y+groundOff(s);w=rmW0(s);}TS.push(x,z,ty,w,tn||inR(VIA,s)?1:0);}
@@ -10533,18 +10598,20 @@ function* hdBuildG(c){hdMats();const tA=performance.now();
   const hyC=new Map(),rail180=[],MS=[],inst={car:[],trk:[],bus:[],ped:[],gs:[],bst:[],cp:[],pb:[],pbs:[],bol:[],pk:0,pole:[],poleT:[],tree:[],sig:[],gr:[],vm:[],pst:[],bk:[],mir:[]},WR=[];const capG=RM.lite?260:700;let fail=false;
   const capP=RM.lite?150:320,capC=RM.lite?120:300,capT=RM.lite?140:300;
   const cellOf=(x,z)=>hdOff(x)?'':Math.floor(x/3000)+','+Math.floor(z/3000),rot=(o,e,s)=>[e*o.c-s*o.s,e*o.s+s*o.c];
-  const run=(r,road,ix,p,a,b)=>{const n=p.length/2,cl=road?r.c:20,hw=road?hdRW(r)/2:1.7,br=road&&(r.f&2)&&cl<=1,blift=br?7*Math.max(1,r.ly):0,lift=(road?(cl>=9?.03:.05+(14-cl)*.004):.04)+blift;
+  const ob291=new Map(),hy291=(x,z)=>{const k=Math.round(x/20)+","+Math.round(z/20);let y=hyC.get(k);if(y===undefined){const q=pt(x,z);y=q?q.y:null;hyC.set(k,y);}return y;};
+  const run=(r,road,ix,p,a,b)=>{const n=p.length/2,cl=road?r.c:20,hw=road?hdRW(r)/2:1.7,ob=E5A&&road&&cl<=7?hdOver(r):null,br=road&&(r.f&2)&&(cl<=1||!!ob),blift=br&&!ob?7*Math.max(1,r.ly):0,lift=(road?(cl>=9?.03:.05+(14-cl)*.004):.04)+blift;
     const Vt=[];let acc=0;hdBr=br?1:0;
     for(let j=a;j<=b;j++){const x=p[j*2],z=p[j*2+1];if(j>a)acc+=Math.hypot(x-p[j*2-2],z-p[j*2-1])/10;const o=pt(x,z);if(!o){fail=true;Vt.push(null);continue;}
       const sg=(i0,i1)=>{const dx=p[i1*2]-p[i0*2],dn=p[i1*2+1]-p[i0*2+1],l=Math.hypot(dx,dn)||1;return [dx/l,-dn/l];};let t1=j>0?sg(j-1,j):null,t2=j<n-1?sg(j,j+1):null;if(!t1)t1=t2;if(!t2)t2=t1;
       const tx=t1[0]+t2[0],tz=t1[1]+t2[1],tl=Math.hypot(tx,tz)||1,ta=tx/tl,tb=tz/tl,mit=1/Math.max(.55,ta*t1[0]+tb*t1[1]);
       const nn=rot(o,-tb*mit,ta*mit),tt=rot(o,ta,tb);o.nx=nn[0];o.nz=nn[1];o.tx=tt[0];o.tz=tt[1];o.v=acc;o.bad=!o.raised&&o.d<hw+4;Vt.push(o);}
-    if(br&&!TOHOKU&&Vt.some(o=>o&&Math.abs(o.si-11940)<90&&o.d<90))return;   /* v203: the bridge of ring road 7 (11.94 km) is a piece of 14 m without ramps in the data and went through the train: left out */
-    const dkU=br&&!TOHOKU&&hdDeckUp(p),dkD=br&&!TOHOKU&&!dkU&&hdDeckDn(p);if(dkU||dkD){   /* v203: a deck stands 7 m over the ground, so where our line is high itself it cut through the train: there it rises to 9.2 m over the rail, 1 in 20 on both sides */
+    const ex291=E5A&&road&&!(r.f&2)&&HD.over291&&HD.over291.X.get(r)||null;if(ob||ex291){const D=fail?null:hdOverRun(ob,ex291,Vt,p,a,hw,lift,pt,hy291,hdRailLine(ox,oz),ob291,r.ly);if(!D){fail=true;return;}if(D!==Vt){Vt.length=0;for(const o of D)Vt.push(o);let q=null;for(const o of D)if(!q||o.y-o.gy>q.y-q.gy)q=o;if(ob)(ob.at||(ob.at=[])).push([q.x+ox,q.y,q.z+oz,q.y-q.gy,r.c,q.tx,q.tz,ob.own]);}}
+    if(br&&!TOHOKU&&!E5A&&Vt.some(o=>o&&Math.abs(o.si-11940)<90&&o.d<90))return;   /* v203: the bridge of ring road 7 (11.94 km) is a piece of 14 m without ramps in the data and went through the train: left out */
+    const dkU=br&&!ob&&!TOHOKU&&hdDeckUp(p),dkD=br&&!ob&&!TOHOKU&&!dkU&&hdDeckDn(p);if(dkU||dkD){   /* v203: a deck stands 7 m over the ground, so where our line is high itself it cut through the train: there it rises to 9.2 m over the rail, 1 in 20 on both sides */
       const D=[Vt[0]],ln=hdRailLine(ox,oz);for(let j=1;j<Vt.length;j++){const u=Vt[j-1],v=Vt[j],k0=(a+j)*2;if(u&&v){const m=Math.min(60,Math.ceil((v.v-u.v)/10));for(let k=1;k<m;k++){const f=k/m,o=pt(lerp(p[k0-2],p[k0],f),lerp(p[k0-1],p[k0+1],f));if(o){o.gy=o.y;o.y=lerp(u.y,v.y,f);o.nx=lerp(u.nx,v.nx,f);o.nz=lerp(u.nz,v.nz,f);o.tx=u.tx;o.tz=u.tz;o.v=lerp(u.v,v.v,f);}D.push(o);}}D.push(v);}
       for(const o of D)if(o&&o.gy===undefined)o.gy=o.y;for(const o of D)if(o){const w=ln(o.x,o.y+lift,o.z,230);o.bad=false;if(w){if(dkD)o.y=Math.max(Math.min(o.y,o.gy+.2-blift),o.y+Math.min(0,-7.6+.05*Math.max(0,w[1]-hw-2)-w[0]));else o.y+=Math.max(0,9.2-.05*Math.max(0,w[1]-hw-2)-w[0]);o.np=w[1]<hw+1;}}Vt.length=0;for(const o of D)Vt.push(o);}
     const strip=(oA,oB,yA,yB,K,uA,uB,w4)=>{let pv=-1;for(const o of Vt){if(!o||o.bad){pv=-1;continue;}const i0=V(o.x+o.nx*oA,o.y+yA,o.z+o.nz*oA,uA,o.v,K,hw,cl,w4);V(o.x+o.nx*oB,o.y+yB,o.z+o.nz*oB,uB,o.v,K,hw,cl,w4);if(pv>=0)IX.push(pv,i0,pv+1,pv+1,i0,i0+1);pv=i0;}};
-    if(!road){if(sR<11300&&Vt.some(o=>o&&o.si>=7000&&o.si<10400))return;if(!r.f||r.f===2){
+    if(!road){if(!E5A&&sR<11300&&Vt.some(o=>o&&o.si>=7000&&o.si<10400))return;if(!r.f||r.f===2){
         /* v182: where a street dips under the railway the elevation data has a hole 5-6 m deep and the rails broke off at its edges (Kyoto 475.5 km). Raise a point to the line between the ground before and behind it (along the rail, within 65 m, at most 3.5 %), only if both sides are higher */
         const hy=(x,z)=>{const k=Math.round(x/20)+","+Math.round(z/20);let y=hyC.get(k);if(y===undefined){const q=pt(x,z);y=q?q.y:null;hyC.set(k,y);}return y;};
         const lev=(o,x,z,dx,dz)=>{if(!o||o.up!==undefined)return;const l=Math.hypot(dx,dz)||1,m=[-1e9,-1e9];dx/=l;dz/=l;for(const e of [0,1])for(const d of [12,24,36,50,65]){const y=hy(x+(e?-dx:dx)*d*10,z+(e?-dz:dz)*d*10);if(y!==null)m[e]=Math.max(m[e],y-.035*d);}
@@ -10575,6 +10642,7 @@ function* hdBuildG(c){hdMats();const tA=performance.now();
       }strip(-hw,hw,lift,lift,4,-hw,hw,0);return;}
     if(cl>=9){strip(-hw,hw,lift,lift,3,-hw,hw,0);return;}
     strip(-hw,hw,lift,lift,0,-hw,hw,Math.max(0,r.ln)*2+(r.f&1)+(cl>=6&&cl<=7&&hw>=1.8&&hw<=3.6&&hdHh(ix*31+7)<.3?64:0));   /* +64: this narrow street has green belts */
+    if(ex291){hdBr=1;const w=hw+(((cl>=1&&cl<=4&&!(r.f&16))||((r.f&8)&&cl<=6))?(cl<=3?3:2.2):.15);for(const sd of [w,-w]){let pv=-1;for(const o of Vt){if(!o||o.bad||o.gy===undefined||o.y-o.gy<.12){pv=-1;continue;}const i0=V(o.x+o.nx*sd,o.gy-.4,o.z+o.nz*sd,0,o.v,5,hw,cl,0);V(o.x+o.nx*sd,o.y+lift+.55,o.z+o.nz*sd,1,o.v,5,hw,cl,0);if(pv>=0)IX.push(pv,i0,pv+1,pv+1,i0,i0+1);pv=i0;}}hdBr=0;}   /* v291b: walls under the raised road before a bridge */
     if(br){strip(hw,hw,lift-1.3,lift+.9,5,0,1,0);strip(-hw,-hw,lift-1.3,lift+.9,5,0,1,0);let lp=-99;for(const o of Vt)if(o&&!o.bad&&!o.np&&o.v-lp>28){lp=o.v;const g=o.gy===undefined?o.y:o.gy,h=o.y+blift-1.3-g;if(h>.6||TOHOKU||!SANYO)MS.push([o.x,g+h/2,o.z,2,h,2]);}}
     else if((cl>=1&&cl<=4&&!(r.f&16))||((r.f&8)&&cl<=6)){const sw=cl<=3?3:2.2;strip(hw,hw+sw,lift+.15,lift+.15,1,hw,hw+sw,0);strip(-hw-sw,-hw,lift+.15,lift+.15,1,-hw-sw,-hw,0);strip(hw,hw,lift,lift+.15,1,999,999,0);strip(-hw,-hw,lift,lift+.15,1,999,999,0);}
     /* crosswalks: on every arm of a crossing of three or more car roads where one of them is tertiary or bigger */
