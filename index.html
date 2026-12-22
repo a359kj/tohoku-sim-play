@@ -4625,6 +4625,15 @@ function look235(){const y=Math.atan2(Math.sin(LOOK.yaw),Math.cos(LOOK.yaw));LOO
 
 /* ---- outside camera. a = metres ahead of the point looked at, L = beside the own track, h above the rail. Under a station roof it stays below the roof, between the walls, on the side one turned it to; from about the height of the roof on it flies above it */
 const EX={T:null,a:0,L:0,h:0,n:0};
+/* a house between the train and the camera (or around the camera): while standing or creeping the camera comes forward until it stands in front of it. Returns the share of the way out from the train that is free. At speed nothing is done: houses pass by, the camera would only jump */
+const CLR={at:-1e9,a:0,L:0,h:0,s:0,f:1,p:null,q:null,d:null,R:null};
+function clear235(ts,a,L,h,wp){if(Math.abs(G.v)>4){CLR.at=-1e9;return 1;}const now=performance.now();
+  if(now-CLR.at<(Math.abs(a-CLR.a)+Math.abs(L-CLR.L)+Math.abs(h-CLR.h)>.4||Math.abs(ts-CLR.s)>3?120:1500))return CLR.f;
+  Object.assign(CLR,{at:now,a,L,h,s:ts,f:1});if(!CLR.R){CLR.R=new THREE.Raycaster();for(const k of ['p','q','d'])CLR[k]=new THREE.Vector3();}
+  const f0=Math.min(.9,11/Math.max(11,Math.abs(L)));wp(CLR.p,ts+a*f0,plat(ts+a*f0)+L*f0,2.1+(h-2.1)*f0);wp(CLR.q,ts+a,plat(ts+a)+L,h);const D=CLR.d.copy(CLR.q).sub(CLR.p),n=D.length();if(n<1)return 1;D.divideScalar(n);
+  CLR.R.set(CLR.p,D);CLR.R.near=0;CLR.R.far=n+1.5;const M=[];for(const c of chunks)if(c.mesh.visible)M.push(c.mesh);if(RM.on&&RM.grp)for(const m of RM.grp.children)if(m.isMesh&&!m.isInstancedMesh&&m.visible&&m.renderOrder>=0)M.push(m);
+  let b=1e9;const H=[];for(const m of M){H.length=0;try{m.raycast(CLR.R,H);}catch(e){}for(const x of H)if(x.distance<b&&x.face&&Math.abs(x.face.normal.y)<.5)b=x.distance;}
+  if(b<1e8)CLR.f=clamp(f0+(1-f0)*Math.max(0,b-1.5)/n,f0*.9,1);return CLR.f;}
 function ext235(s,T,dt,wp){if(WALK.f||WALK.r){LOOK.anim=0;LOOK.t=clamp(LOOK.t+WALK.f*Math.abs(WALK.f)*dt*45,-ONC()*25+8,60);LOOK.az+=WALK.r*dt*1.3;}
   const hd=s-2.6,ce=Math.cos(LOOK.el),al=all274();let ts=hd+Math.max(LOOK.t,-ONC()*25+8),dd=LOOK.d,a,L,h;const off=()=>{a=-dd*ce*Math.cos(LOOK.az);L=dd*ce*Math.sin(LOOK.az);h=Math.max(.7,2+dd*Math.sin(LOOK.el));};off();
   /* v274: a camera that fits into the bore follows the train in; any other stays outside until the last car is in (mouth274) */
@@ -4639,6 +4648,7 @@ function ext235(s,T,dt,wp){if(WALK.f||WALK.r){LOOK.anim=0;LOOK.t=clamp(LOOK.t+WA
     if(h>(roof?7.2:6)){h=Math.max(h,RT);}
     else if(c&&c.pl){const w=Math.sign(L)||1,E=c.pl.flat().filter(e=>Math.abs(Math.abs(e-pl)-1.75)<.6),pf=E.some(e=>(e-pl)*w>0),lim=pf?4.3:8,n=Math.max(0,1-Math.abs(a)/34);L=w*clamp(Math.abs(L),2.15+(lim-2.15)*n,lim);const lo=c.left+.8,hi=c.right-.8;if(lo<hi)L=clamp(pl+L,lo,hi)-pl;h=clamp(h,pf||c.pl.some(q=>pl+L>q[0]-.3&&pl+L<q[1]+.3)?2.9:1.6,5.3);}}
   else if(RM.on&&Math.abs(L)>7&&h<60){const g=rmRel(sc,plat(sc)+L);if(g!==null&&g>-60)h=Math.max(h,g+1.5);}
+  if(!tu&&!D&&Math.abs(L)>11&&h<60){const q=clear235(ts,a,L,h,wp);if(q<1){a*=q;L*=q;h=2.1+(h-2.1)*q;sc=ts+a;if(RM.on){const g=rmRel(sc,plat(sc)+L);if(g!==null&&g>-60)h=Math.max(h,g+1.5);}}}
   if(EX.T!==T||LOOK.snap235){EX.T=T;LOOK.snap235=false;EX.a=a;EX.L=L;EX.h=h;}else{const k=1-Math.exp(-dt/.16);EX.a+=(a-EX.a)*k;EX.L+=(L-EX.L)*k;EX.h+=(h-EX.h)*k;}
   sc=ts+EX.a;TV274.c=sc;TV274.p=tu?sc:null;wp(camera.position,sc,plat(sc)+EX.L,EX.h);wp(_vt,ts,plat(ts),2.1);camera.lookAt(_vt);}
 
