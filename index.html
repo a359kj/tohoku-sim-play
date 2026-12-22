@@ -6346,12 +6346,19 @@ function e5Wipe(D){if(!D.wi)return;const u=WIP.ph<.5?WIP.ph*2:2-WIP.ph*2,w=u*u*(
    aSt = (doors 0..1, open side, lamps 1 head / -1 tail / 0 off, pantograph up), aSg = shown seat sign (state number). Ours: the text of the side displays (canvas), the glow of the lamps, dark window glass by day */
 const E5O={car:[],mo:null,mb:null,u:{uT:{value:null},uNt:null},v:[0,1,2,3,4,5].map(()=>new THREE.Vector3()),F:new THREE.Frustum(),m:new THREE.Matrix4(),
   led:[0,7.53785,9.88,6.74217,9.88,4.62078,9.88,6.74217,9.88,5.68202,-2.68431]};
+/* the tip cover of the two nose cars comes with one normal per face (it looked cut from flat plates; the rest of the nose is smooth): there the normals of touching faces up to 78 degrees apart are averaged. Shape and paint stay */
+function e5oTip(p,sg){const P=p.position,N=p.normal,I=p.ix.array;let zt=-1e9;for(let i=0;i<P.count;i++)zt=Math.max(zt,sg*P.getZ(i));const T=[],K=new Map(),key=i=>Math.round(P.getX(i)*500)+','+Math.round(P.getY(i)*500)+','+Math.round(P.getZ(i)*500);
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+  for(let t=0;t<I.length;t+=3){const v=[I[t],I[t+1],I[t+2]];if(v.some(i=>sg*P.getZ(i)<zt-1.6||p.aA.getY(i)>0))continue;const n=[N.getX(v[0]),N.getY(v[0]),N.getZ(v[0])];if(v.some(i=>N.getX(i)*n[0]+N.getY(i)*n[1]+N.getZ(i)*n[2]<.9995))continue;
+    a.fromBufferAttribute(P,v[0]);b.fromBufferAttribute(P,v[1]).sub(a);c.fromBufferAttribute(P,v[2]).sub(a);const w=b.cross(c).length();if(w<1e-9)continue;T.push(v);for(const i of v){const k=key(i);let l=K.get(k);if(!l)K.set(k,l=[]);l.push([n,w]);}}
+  const O=new Map();for(const v of T)for(const i of v){if(O.has(i))continue;const x=N.getX(i),y=N.getY(i),z=N.getZ(i);let X=0,Y=0,Z=0;for(const [n,w] of K.get(key(i)))if(n[0]*x+n[1]*y+n[2]*z>.2){X+=n[0]*w;Y+=n[1]*w;Z+=n[2]*w;}const l=Math.hypot(X,Y,Z);if(l>0)O.set(i,[X/l,Y/l,Z/l]);}
+  for(const [i,n] of O)N.setXYZ(i,n[0],n[1],n[2]);E5O.tip=(E5O.tip||0)+T.length;}
 async function e5oLoad(){
   const h=await (await fetch('car5/e5o.json')).json(),s=atob(h.b64),z=new Uint8Array(s.length);for(let i=0;i<s.length;i++)z[i]=s.charCodeAt(i);h.b64=null;
   const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   for(const c of h.cars){const g={};for(const k of ['o','b']){const q=c[k],w=new Int16Array(buf,q.p,q.nv*3),f=new Float32Array(q.nv*3);for(let i=0;i<f.length;i++)f[i]=w[i]/2000;
       g[k]={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(q.n,q.n+q.nv*6)),3,true),aU:new THREE.BufferAttribute(new Uint16Array(buf.slice(q.u,q.u+q.nv*4)),2,true),
-        aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}E5O.car[c.no]=g;}
+        aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}E5O.car[c.no]=g;if(c.no===1||c.no===10)e5oTip(g.o,c.no===10?1:-1);}
   const N=1024,D=new Uint8Array(N*N*4*h.layers),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true});
   /* 2026-12-22: Image.decode() answers once per drawn frame (58 pictures = minutes on a slow device); bitmaps do not wait for frames, 3 layers read ahead */
   const pre={},get=f=>pre[f]||(pre[f]=fetch('car5/'+f).then(r=>r.blob()).then(q=>createImageBitmap(q))),pic=async f=>{const im=await get(f);delete pre[f];x.drawImage(im,0,0);im.close();return x.getImageData(0,0,N,N).data;};
