@@ -5026,7 +5026,7 @@ function lt239P(st,pn,rows,now){for(const q of lt239(st)){if(q.t<now-15)continue
 const SRT239={on:1,own:new WeakMap(),cut:[0,0,0]};
 function srtOwn239(o){let v=SRT239.own.get(o);if(v===undefined){v=0;for(let p=o;p;p=p.parent)if(p===cabG||p===paxG){v=1;break;}SRT239.own.set(o,v);}return v;}
 function srtRank239(i){const m=i.material;if(!m.depthWrite||!m.depthTest)return i.renderOrder<0?90:95+i.renderOrder;if(i.renderOrder<0){if(m.depthFunc===THREE.LessEqualDepth)m.depthFunc=THREE.LessDepth;/* at equal depth what used to be drawn later still wins */return 50-i.renderOrder;}if(i.renderOrder>0)return 40+i.renderOrder;if(srtOwn239(i.object))return 0;const z=i.z,c=SRT239.cut;return z<c[0]?1:z<c[1]?2:z<c[2]?3:4;}
-function srtInit239(){scene.onBeforeRender=(r,s,c)=>srtFrame239(c);renderer.setOpaqueSort((a,b)=>{if(a.groupOrder!==b.groupOrder)return a.groupOrder-b.groupOrder;if(SRT239.on){const p=a.r239!==undefined&&a.f239===SRT239.f?a.r239:(a.f239=SRT239.f,a.r239=srtRank239(a)),q=b.r239!==undefined&&b.f239===SRT239.f?b.r239:(b.f239=SRT239.f,b.r239=srtRank239(b));if(p!==q)return p-q;}
+function srtInit239(){scene.onBeforeRender=(r,s,c)=>{srtFrame239(c);if(E5A)shCut290(c);};scene.onAfterRender=()=>{if(SHC290.off.length)shBack290();};renderer.setOpaqueSort((a,b)=>{if(a.groupOrder!==b.groupOrder)return a.groupOrder-b.groupOrder;if(SRT239.on){const p=a.r239!==undefined&&a.f239===SRT239.f?a.r239:(a.f239=SRT239.f,a.r239=srtRank239(a)),q=b.r239!==undefined&&b.f239===SRT239.f?b.r239:(b.f239=SRT239.f,b.r239=srtRank239(b));if(p!==q)return p-q;}
   if(a.renderOrder!==b.renderOrder)return a.renderOrder-b.renderOrder;if(a.material.id!==b.material.id)return a.material.id-b.material.id;if(a.z!==b.z)return a.z-b.z;return a.id-b.id;});}
 /* distances of the bands (m) as depth values of the camera of this frame */
 function srtFrame239(q){SRT239.f=(SRT239.f|0)+1;const n=q.near,f=q.far,d=[120,400,1200];for(let i=0;i<3;i++)SRT239.cut[i]=(f+n)/(f-n)-2*f*n/((f-n)*d[i]);}
@@ -5098,6 +5098,18 @@ function ocFrame239(dt){const O=OC239;O.act=0;if(!O.on||TOHOKU||!RM.on||!RM.grp|
 const FC272={on:1,f:-1,c:null,F:new THREE.Frustum(),M:new THREE.Matrix4(),s:new THREE.Sphere(),n:0};
 function instCut272(m,R){m.onBeforeRender=(r,s,c)=>{const q=FC272,n=m.lkN=m.count;if(!q.on||!n)return;if(q.f!==r.info.render.frame||q.c!==c){q.f=r.info.render.frame;q.c=c;q.F.setFromProjectionMatrix(q.M.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));}
   const a=m.instanceMatrix.array;let i=n-1;for(;i>=0;i--){q.s.center.set(a[i*16+12],a[i*16+13],a[i*16+14]).applyMatrix4(m.matrixWorld);q.s.radius=R;if(q.F.intersectsSphere(q.s))break;}q.n+=n-1-i;m.count=i+1;};m.onAfterRender=()=>{m.count=m.lkN;};}
+/* SHC290 (2026-12-22, user: lighter): map pieces whose shadow cannot reach the picture are left out of the shadow pass. The piece (bounding sphere) is swept along the sunlight down to 30 m under its foot;
+   when that whole path lies outside one side of the view, nothing of its shadow can be seen. The picture stays the same. castShadow is put back right after the frame. SHC290.on=0 = as before */
+const SHC290={on:1,off:[],n:0,all:0,F:new THREE.Frustum(),M:new THREE.Matrix4(),a:new THREE.Vector3(),b:new THREE.Vector3()};
+window.SHC290=SHC290;
+function shBack290(){for(const o of SHC290.off)o.castShadow=true;SHC290.off.length=0;}
+function shCut290(c){const Q=SHC290;if(Q.off.length)shBack290();Q.n=Q.all=0;if(!Q.on||!RM.on||!RM.grp||!RM.grp.visible||!renderer.shadowMap.enabled||!renderer.shadowMap.autoUpdate||!sun.castShadow)return;
+  const d=SKY.dir;if(!(d.y>.03))return;Q.F.setFromProjectionMatrix(Q.M.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));const P=Q.F.planes;
+  for(const o of RM.grp.children){if(!o.isMesh||!o.castShadow||!o.visible||!o.frustumCulled)continue;Q.all++;const g=o.geometry;let s=o.isInstancedMesh?o.boundingSphere:g.boundingSphere;
+    if(!s){if(o.isInstancedMesh){o.computeBoundingSphere();s=o.boundingSphere;}else{g.computeBoundingSphere();s=g.boundingSphere;}}if(!s||!(s.radius>0))continue;
+    let h=2*s.radius;if(!o.isInstancedMesh){if(!g.boundingBox)g.computeBoundingBox();h=Math.min(h,g.boundingBox.max.y-g.boundingBox.min.y);}
+    Q.a.copy(s.center).applyMatrix4(o.matrixWorld);const r=s.radius*o.matrixWorld.getMaxScaleOnAxis()+2,L=(h+30)/d.y;Q.b.copy(Q.a).addScaledVector(d,-L);
+    for(let i=0;i<6;i++)if(P[i].distanceToPoint(Q.a)<-r&&P[i].distanceToPoint(Q.b)<-r){o.castShadow=false;Q.off.push(o);Q.n++;break;}}}
 
 /* ===== v239 (user: playable offline) =====
    Only on the play page (it has a manifest link): registers sw.js, which keeps every file of the page and every GSI tile once it has been loaded. The button in the pause menu fetches the rest beforehand:
@@ -6237,10 +6249,27 @@ function e5Build(g,buf,b0,ims,e7){E5F81.C=e7?-.060:.105;E5F81.ox=-E5F81.C;/* the
       const m=new T.Mesh(e,mat(p.material,vc));m.frustumCulled=false;m.castShadow=m.receiveShadow=!m.material.transparent;if(m.material.transparent)m.renderOrder=5;o.add(m);o.userData.m=o.userData.m||m;}
     for(const c of q.children||[])node(c,o);};
   let top=root;if(r11||r5){top=new T.Group();top.rotation.y=Math.PI;root.add(top);}for(const i of g.scenes[g.scene||0].nodes)node(i,top);D.r11=r11||r5;if(r11)e5R11(root,D,top);if(r5)e5R5(root,D,top);if(f81)e5F81H(root,D);
-  e5Live(D,an);if(r11)e5R11Fit(D);if(r5)e5R5Fit(D);if(f81)e5F81Fit(D);e5Desk(root,D);if(f81)e5F81Keys(root,D);if(typeof e5Glass==='function')e5Glass(root,D);
+  e5Live(D,an);if(r11)e5R11Fit(D);if(r5)e5R5Fit(D);if(f81)e5F81Fit(D);e5Desk(root,D);if(f81)e5F81Keys(root,D);if(typeof e5Glass==='function')e5Glass(root,D);if(f81)e5Merge(root,D);
   for(const c of cabG.children)c.visible=false;cabG.add(root);CAB4.root=root;
   const S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;},ex=E[0]+ox;S(0,[ex,EYE,.04],0,-.16,.80);S(1,[ex,EYE+.04,-.10],0,-.03,1.12);S(2,[ex,EYE-.04,-.22],0,-.42,1.12);S(3,[ex+.06,EYE+.02,-.04],0,-.90,.86);S(4,[.06,EYE+.16,.62],0,-.25,.70);S(5,[ex+.95,EYE+.10,.42],.62,-.28,.74);if(f81){S(0,[ex,EYE,.04],.17,-.17,.72);S(4,[ex+.42,EYE+.20,.46],.22,-.26,.74);}
   CAB4.st='ok';LOOK.vm='';e5Draw();}
+/* 2026-12-22 (user: lighter): the F81 cabs were drawn part by part (269 draw calls and 245 more for the shadows on the E5). Opaque parts that never move against each other and share a material become one mesh, and the shadows of all fixed parts
+   come from one mesh that only the shadow pass draws (as cab4Merge does for the Tokaido cabs). Same triangles and materials. A part whose colour is projected (F81PROJ) is only joined when it is not turned or moved: its shader reads the raw position.
+   SAVE.cabMg===false keeps the parts apart (for comparing pictures) */
+function e5Merge(root,D){if(SAVE.cabMg===false)return;const T=THREE,N=D.n,v=new T.Vector3(),n3=new T.Matrix3(),I0=new T.Matrix4();
+  const mov=[N.BRAKE_Pivot,N.POWER_Pivot,N.REV_Pivot,N.WIPER_L,N.WIPER_R].filter(Boolean),keep=new Set([D.cf,D.ato&&D.ato.parent,D.cr&&D.cr.parent,N.TIMETABLE,CFM&&CFM.hit].filter(q=>q&&q!==root)),ms=new Set(mov);
+  const sig=q=>Object.keys(q.attributes).sort().map(k=>{const w=q.attributes[k];return k+w.itemSize+(w.normalized?'n':'')+w.array.constructor.name;}).join();
+  const join=(L,only)=>{let nv=0,ni=0;for(const [q] of L){nv+=q.attributes.position.count;ni+=q.index?q.index.count:q.attributes.position.count;}const g=new T.BufferGeometry(),K=only||Object.keys(L[0][0].attributes);
+    for(const k of K){const f=L[0][0].attributes[k],s=f.itemSize,A=new f.array.constructor(nv*s);let o=0;for(const [q,m] of L){const w=q.attributes[k],same=m.equals(I0);if(same||k!=='position'&&k!=='normal')A.set(w.array.subarray(0,w.count*s),o);else{n3.getNormalMatrix(m);for(let i=0;i<w.count;i++){v.fromBufferAttribute(w,i);if(k==='position')v.applyMatrix4(m);else v.applyMatrix3(n3).normalize();v.toArray(A,o+i*3);}}o+=w.count*s;}g.setAttribute(k,new T.BufferAttribute(A,s,f.normalized));}
+    const X=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let b=0,a=0;for(const [q] of L){const n=q.attributes.position.count;if(q.index)for(let i=0;i<q.index.count;i++)X[b++]=q.index.getX(i)+a;else for(let i=0;i<n;i++)X[b++]=a+i;a+=n;}g.setIndex(new T.BufferAttribute(X,1));return g;};
+  const doit=top=>{top.updateMatrixWorld(true);const inv=top.matrixWorld.clone().invert(),G=new Map(),S=[];
+    const walk=o=>{for(const c of o.children){if(ms.has(c)||keep.has(c)||!c.visible)continue;const m=c.material;if(c.isMesh&&!c.isInstancedMesh&&m.isMeshStandardMaterial&&m.visible!==false&&!m.transparent&&!c.renderOrder&&!c.children.length&&c.matrixWorld.determinant()>0){const M=inv.clone().multiply(c.matrixWorld);let id=true;for(let i=0;i<16;i++)if(Math.abs(M.elements[i]-I0.elements[i])>1e-6)id=false;if(id)M.identity();
+        if(c.castShadow)S.push([c.geometry,M,c]);if(id||!/^F81PROJ/.test(m.name)){const k=m.uuid+(c.receiveShadow?'r':'')+(c.frustumCulled?'c':'')+sig(c.geometry);(G.get(k)||G.set(k,[]).get(k)).push([c.geometry,M,c]);}}walk(c);}};
+    walk(top);const add=[],del=[];
+    for(const L of G.values()){if(L.length<2)continue;const f=L[0][2],e=new T.Mesh(join(L),f.material);e.receiveShadow=f.receiveShadow;e.castShadow=L.some(q=>q[2].castShadow);e.frustumCulled=f.frustumCulled;e.name='joined';add.push(e);for(const q of L)del.push(q[2]);}
+    for(const sd of [T.DoubleSide,T.FrontSide]){const R=S.filter(q=>q[2].material.side===sd);if(R.length<2)continue;const g=join(R,['position']),e=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:sd}));e.castShadow=true;e.frustumCulled=false;e.onBeforeRender=()=>g.setDrawRange(0,0);e.onBeforeShadow=()=>g.setDrawRange(0,Infinity);e.name='cabShadow';for(const q of R)q[2].castShadow=false;for(const a of add)if(a.material.side===sd)a.castShadow=false;add.push(e);}
+    for(const o of del)o.parent.remove(o);for(const e of add)top.add(e);};
+  for(const m of mov)doit(m);doit(root);}
 /* screens, labels, dials */
 function e5Live(D,an){const T=THREE,me=n=>D.n[n]&&D.n[n].userData.m;
   const tx=c=>{const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;return t;},
