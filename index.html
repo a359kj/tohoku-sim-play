@@ -6755,7 +6755,7 @@ function e5iBuild(no){const G=E5I.G,P=E5I.P;for(const m of G.children.slice()){G
   const sl=zA-zT,zm=(zA+zT)/2;put('e5_fl_'+c,0,0,zm,1,1,1,1,sl);for(const sx of [-1,1])put('e5_ce_'+c,0,0,zm,sx,1,1,1,sl);
   if(c==='k'){for(const r of R)put('e5_lt_k',0,0,r+(UPD?2*pv-.5:.5));}else for(const sx of [-1,1])put('e5_lt_s',0,0,zm,sx,1,1,1,sl-.3);
   E5I.ends=[];for(const [i,z,sz] of [[0,zT,-1],[1,zA,1]]){put('e5_ew_'+c,0,0,z,1,sz);let lf;if(E5I.dk){lf=c==='s'?e5dkLeafMesh(.47,3.18,true):e5dkLeafC(c==='g'?8:3);if(c!=='s'&&sz>0)lf.rotation.y=Math.PI;lf.position.z=z+sz*.035;G.add(lf);}else lf=one(c==='s'?'e5_ed_s':'e5_ed_m',0,0,z+sz*.035,1,sz);E5I.ends.push({z,sz,lf});
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.18),new THREE.MeshBasicMaterial({map:e5iLedTex(),toneMapped:false}));p.position.set(0,3.30,z-sz*.036);if(sz>0)p.rotation.y=Math.PI;p.frustumCulled=false;G.add(p);}
+    const p=e5iBeam(c);p.position.z=z;if(sz>0)p.rotation.y=Math.PI;G.add(p);}
   /* beyond the saloon */E5I.gw=[];E5I.zn=[];const dk=E5I.dk&&e5dkBuild(no);
   for(const q of L.z){const k=q[0];
     if(dk&&(k==='d'||k==='c'))continue;if(k==='d'){const [,a,b,d]=q;E5I.zn.push({k,a,b,d});const d0=d-.65,d1=d+.65;put('e5_dd',0,0,d);for(const [u,v] of [[a,Math.min(b,d0)],[Math.max(a,d1),b]])if(v-u>.005)put('e5_df',0,0,(u+v)/2,1,1,1,1,v-u);
@@ -6792,37 +6792,73 @@ function e5iDoors(dt){const p=LOOK.pos,sg=UPD?1:-1,cx=p.x*sg,cz=p.z*sg;
   if(Math.abs(p.z)>12.5){const sz=p.z<0?-1:1,nc=PAXCAR+sz;if(nc>=0&&nc<ONC()){PAXCAR=nc;p.z-=sz*25;E5I.go[0]=E5I.go[1]=1;}}}
 /* side door z (pax frame) for boarding from the platform: k < 0 = front end */
 function e5iDoorZ(i,k){const d=ODR()[i]||[],z=d[k<0?0:1]??d[k<0?1:0];return z==null?null:-z;}
-/* LED over the saloon end doors. 2026-12-22 (user: fix the in-car LED boards) after a photo of the E5 board (YouTube still 'E5 hayabusa in-car LED', looked at only): one row, from the left a dark grey cell with the white car number, a green dotted cell with the seat class (JP over EN), a black dot-matrix line (16 dots high) and a no-smoking sign. The line shows the messages one after another: short ones stand for 4 s, long ones run through from right to left. Was a two-line white LCD-style text. */
-function e5iLedTex(){if(!E5I.ledT){const c=E5I.ledC=document.createElement('canvas');c.width=1024;c.height=160;E5I.ledT=new THREE.CanvasTexture(c);E5I.ledT.colorSpace=THREE.SRGBColorSpace;E5I.ledT.anisotropy=4;}return E5I.ledT;}
-const E5LD={DX:256,DW:640,DY:18,DH:124,R:16,FJ:'"SimDot","DotGothic16","SimLcd","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif'};
-/* bitmap of one message: segments [[text, css colour]] drawn 16 px high, kept as per-column colour indices */
-function e5iBits(segs){const K=segs.map(s=>s.join('\u0001')).join('\u0002');E5LD.c=E5LD.c||new Map();if(E5LD.c.has(K))return E5LD.c.get(K);if(E5LD.c.size>40)E5LD.c.clear();
-  const R=E5LD.R,cv=E5LD.bc||(E5LD.bc=document.createElement('canvas')),g=cv.getContext('2d');g.font='400 '+R+'px '+E5LD.FJ;let w=0;for(const [t] of segs)w+=Math.ceil(g.measureText(t).width);w=Math.max(1,w);
-  cv.width=w;cv.height=R;g.font='400 '+R+'px '+E5LD.FJ;g.textBaseline='middle';g.fillStyle='#000';g.fillRect(0,0,w,R);let x=0;for(const [t,c] of segs){g.fillStyle=c;g.fillText(t,x,R/2+1);x+=Math.ceil(g.measureText(t).width);}
-  const d=g.getImageData(0,0,w,R).data,o={w,px:new Uint32Array(w*R)};for(let i=0;i<w*R;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2],m=Math.max(r,gg,b);o.px[i]=m>90?(Math.min(255,r*255/m|0)<<16)|(Math.min(255,gg*255/m|0)<<8)|Math.min(255,b*255/m|0)|0x1000000:0;}
-  E5LD.c.set(K,o);return o;}
-function e5iLed(now){if(!E5I.ledC)return;const g=E5I.ledC.getContext('2d'),W=1024,H=160;let nx=null;for(const st of ST){if(st.stopPos>G.s+5.5&&!st.out&&st.stop){nx=st;break;}}
-  const at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null,soon=!!nx&&!at&&nx.stopPos-G.s<2500&&G.v>0,ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||t.roma||'',no=clamp(cNo213(),1,10);
-  const m=/^(\D+?)(\d+)号?/.exec(SV.name||'')||[],ty=m[1]||SV.name||'',nb=m[2]||'',C={'はやぶさ':'#2fe07a','やまびこ':'#5aa8ff','なすの':'#ff9a2e','こまち':'#ff4a5a','つばさ':'#ffd84a','はやて':'#ff6ab0'}[ty]||'#f0f0f0',
-    TE={'はやぶさ':'Hayabusa','やまびこ':'Yamabiko','なすの':'Nasuno','こまち':'Komachi','つばさ':'Tsubasa','はやて':'Hayate'}[ty]||ty,dst=SV.dest||'',de=(ST.find(s=>s.name===dst)||{}),dE=ro(de)||{'新函館北斗':'Shin-Hakodate-Hokuto','秋田':'Akita','山形':'Yamagata','新庄':'Shinjo','新青森':'Shin-Aomori','盛岡':'Morioka','仙台':'Sendai','郡山':'Koriyama','那須塩原':'Nasushiobara','東京':'Tokyo'}[dst]||dst;
-  const WH='#f2f2f2',BL='#4aa0ff',OR='#ffa030',sp=s=>s.length<=3?s.split('').join(' '):s,M=[];
-  if(at){M.push([['ただいま  ',WH],[sp(at.name),BL]],[[ro(at),BL]]);}
-  else if(nx){M.push(soon?[['まもなく  ',WH],[sp(nx.name),BL]]:[['次は  ',WH],[sp(nx.name),BL]]);M.push(soon?[['We will soon make a brief stop at ',WH],[ro(nx),BL],['.',WH]]:[['The next station is ',WH],[ro(nx),BL],['.',WH]]);}
-  else M.push([['ご乗車ありがとうございました',WH]],[['Thank you for traveling with us.',WH]]);
-  if(ty)M.push([['この電車は  ',WH],[ty,C],[nb?' '+nb+'号':'',WH],['  '+dst+'行です',WH]],[['This is the ',WH],[TE,C],[nb?' No.'+nb:'',WH],[', bound for '+dE+'.',WH]]);
-  const DC=Math.floor(E5LD.DW/(E5LD.DH/E5LD.R)),SP=34;   /* dot columns in the line, scroll speed (dots / s) */
-  const bm=M.map(e5iBits),du=bm.map(b=>b.w<=DC?4:(b.w+DC)/SP),T=du.reduce((a,b)=>a+b,0),tt=(now/1000)%T;let k=0,t0=tt;while(k<bm.length-1&&t0>=du[k]){t0-=du[k];k++;}
-  const b=bm[k],off=b.w<=DC?-Math.floor((DC-b.w)/2):Math.floor(t0*SP)-DC,cls=posCls(SV.type||'N',no,SV.cars,SV.ser),key=k+'|'+off+'|'+no+'|'+cls+'|'+M.length+'|'+b.w;if(key===E5I.ledK)return;E5I.ledK=key;
-  g.fillStyle='#3b3d40';g.fillRect(0,0,W,H);g.fillStyle='#050607';g.fillRect(E5LD.DX-6,10,E5LD.DW+12,H-20);
-  g.fillStyle='#222427';g.fillRect(8,14,112,H-28);g.fillStyle='#f4f4f2';g.font='700 104px "SimLcdl","SimLcd",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(no),64,H/2+4);   /* car number */
-  const CG={'グランクラス':['#2a6b4f','グランクラス','GranClass'],'グリーン':['#1f7a3e','グリーン車','GREEN CAR'],'自由席':['#1d4fa0','自由席','NON-RESERVED']}[cls]||['#14806a','指定席','RESERVED'],cl=CG;
-  g.fillStyle=cl[0];g.fillRect(128,18,116,H-36);g.fillStyle='#f4f4f2';g.font='400 40px '+E5LD.FJ;g.fillText(cl[1],186,62,108);g.font='400 22px '+E5LD.FJ;g.fillText(cl[2],186,108,108);
-  g.fillStyle='rgba(0,0,0,.35)';for(let y=18;y<H-18;y+=4)g.fillRect(128,y,116,1.3);for(let x=128;x<244;x+=4)g.fillRect(x,18,1.3,H-36);   /* dot grid over the class cell */
-  const pd=E5LD.DH/E5LD.R,rr=pd*.36,R=E5LD.R;for(let cx=0;cx<DC;cx++){const sx=cx+off,X=E5LD.DX+cx*pd+pd/2;for(let cy=0;cy<R;cy++){const Y=E5LD.DY+cy*pd+pd/2,v=sx>=0&&sx<b.w?b.px[cy*b.w+sx]:0;
-      g.fillStyle=v?'#'+(v&0xffffff).toString(16).padStart(6,'0'):'#14161a';g.beginPath();g.arc(X,Y,v?rr*1.12:rr*.8,0,6.2832);g.fill();}}   /* the dots, unlit ones faintly */
-  const ix=968,iy=H/2;g.fillStyle='#f4f4f2';g.beginPath();g.arc(ix,iy,40,0,6.2832);g.fill();g.strokeStyle='#e0262a';g.lineWidth=8;g.beginPath();g.arc(ix,iy,34,0,6.2832);g.stroke();   /* no-smoking sign */
-  g.fillStyle='#222';g.fillRect(ix-24,iy-4,40,9);g.fillStyle='#e0262a';g.fillRect(ix+16,iy-4,8,9);g.strokeStyle='#e0262a';g.lineWidth=7;g.beginPath();g.moveTo(ix-24,iy-24);g.lineTo(ix+24,iy+24);g.stroke();
-  E5I.ledT.needsUpdate=true;}
+/* Information display over the saloon end doors. 2026-12-22 (user: fix the in-car LED boards), rebuilt after photos of the E5 (Wikimedia Commons 'JREast seriesE5train LED infomation board', ats-s zukan E5; looked at only):
+   a grey-brown beam across the whole car over the door (one step at the top); on it from the left a small dark window, the car number, ONE full-colour LED window of 224 x 32 dots whose left 32 dots are the seat class, a no-smoking plate and a lit toilet plate.
+   Text: two 16-dot rows (upper = train name standing still, lower = text running through) or one large 24-dot row (after departure, news). The order of the pictures and the wording follow a display simulator page (r113, read only); distances and speeds are estimates. */
+const E5LD={W:2048,H:192,X0:464,Y0:16,P:5,C:224,R:32,K:32,FJ:'"SimDot","DotGothic16","BIZ UDGothic","Hiragino Sans","Noto Sans JP",sans-serif',FG:'"Hiragino Sans","BIZ UDGothic","Noto Sans JP","Yu Gothic UI",sans-serif',c:new Map(),ph:'',t0:0,pk:''};
+(async()=>{if(!E5A||typeof FontFace==='undefined')return;try{const j=await (await fetch('fonts/dot_e5.json')).json(),b=atob(j.b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const ff=new FontFace('SimDot',u.buffer);await ff.load();document.fonts.add(ff);SFONT_OK++;E5LD.c.clear();E5I.ledK='';if(typeof JP!=='undefined')JP.key='';if(typeof depKey!=='undefined')depKey='';}catch(e){}})();
+function e5iLedTex(){if(!E5I.ledT){const c=E5I.ledC=document.createElement('canvas');c.width=E5LD.W;c.height=E5LD.H;E5I.ledT=new THREE.CanvasTexture(c);E5I.ledT.colorSpace=THREE.SRGBColorSpace;E5I.ledT.anisotropy=8;}return E5I.ledT;}
+/* the beam with the display: local +z = into the saloon, z 0 = the end wall */
+function e5iBeam(cl){if(!E5LD.g){const pr=[[3.158,0],[3.158,.086],[3.165,.097],[3.176,.102],[3.372,.102],[3.379,.099],[3.383,.090],[3.390,.090],[3.396,.094],[3.47,.070],[3.47,0]],pos=[],nor=[],X=1.62;
+    for(let i=0;i<pr.length-1;i++){const [y0,z0]=pr[i],[y1,z1]=pr[i+1],l=Math.hypot(y1-y0,z1-z0)||1,ny=(z0-z1)/l,nz=(y1-y0)/l;for(const [x,k] of [[-X,0],[X,0],[X,1],[-X,0],[X,1],[-X,1]]){pos.push(x,k?y1:y0,k?z1:z0);nor.push(0,ny,nz);}}
+    const g=E5LD.g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    E5LD.m=inDoor(selfLit(new THREE.MeshLambertMaterial({color:0x37322a,side:THREE.DoubleSide}),.55),0);E5LD.pg=new THREE.PlaneGeometry(1.76,.165);E5LD.pm=new THREE.MeshBasicMaterial({map:e5iLedTex(),transparent:true,toneMapped:false});}
+  const G=new THREE.Group(),b=new THREE.Mesh(E5LD.g,E5LD.m),p=new THREE.Mesh(E5LD.pg,E5LD.pm);b.frustumCulled=p.frustumCulled=false;p.position.set(0,3.274,.1035);p.renderOrder=4;G.add(b,p);
+  /* the trim round the saloon door stands 4 mm in front of the wall and has no edge face: a line of wall colour showed there */const J=E5LD.j||(E5LD.j={});if(!J[cl]){const ps=[],nr=[];for(const s of [-1,1])for(const [y,z] of [[1.27,-.001],[1.27,.0045],[3.19,.0045],[1.27,-.001],[3.19,.0045],[3.19,-.001]]){ps.push(s*.4797,y,z);nr.push(-s,0,0);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));J[cl]=[g,inDoor(selfLit(new THREE.MeshLambertMaterial({color:{s:0x7e8287,g:0x43464b,k:0x35383d}[cl],side:THREE.DoubleSide}),.62),0)];}
+  const e=new THREE.Mesh(J[cl][0],J[cl][1]);e.frustumCulled=false;G.add(e);return G;}
+/* bitmap of a line: segments [[text, css colour]] R dots high, colour per dot (0 = dark) */
+function e5iBits(segs,R,adv){/* adv = dots per letter, to set full-width letters closer */if(adv&&segs[0][0].charCodeAt(0)<256)adv=0;const K=R+'/'+(adv||0)+segs.map(s=>s.join('\u0001')).join('\u0002');if(E5LD.c.has(K))return E5LD.c.get(K);if(E5LD.c.size>60)E5LD.c.clear();
+  const cv=E5LD.bc||(E5LD.bc=document.createElement('canvas')),g=cv.getContext('2d',{willReadFrequently:true}),F='400 '+R+'px '+E5LD.FJ;g.font=F;let w=0;for(const [t] of segs)w+=adv?t.length*adv+2:Math.ceil(g.measureText(t).width);w=clamp(w,1,8000);
+  cv.width=w;cv.height=R;g.font=F;g.textBaseline='alphabetic';let x=0;for(const [t,c] of segs){g.fillStyle=c;if(adv){for(const h of t){g.fillText(h,x,R*.875);x+=adv;}continue;}g.fillText(t,x,R*.875);x+=Math.ceil(g.measureText(t).width);}
+  const im=g.getImageData(0,0,w,R),d=im.data;for(let i=0;i<w*R;i++)d[i*4+3]=d[i*4+3]>110?255:0;g.putImageData(im,0,0);const o=document.createElement('canvas');o.width=w;o.height=R;o.getContext('2d').drawImage(cv,0,0);E5LD.c.set(K,o);return o;}
+const E5TC={'はやぶさ':['HAYABUSA','#3ce08c'],'やまびこ':['YAMABIKO','#3ce08c'],'なすの':['NASUNO','#3ce08c'],'はやて':['HAYATE','#3ce08c'],'つばさ':['TSUBASA','#ff9620'],'こまち':['KOMACHI','#ff50e0']};
+const e5Fw=s=>String(s).replace(/[0-9A-Z]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'\u3000'),e5Sp=(s,n)=>s.length===2?s[0]+'\u3000'.repeat(n)+s[1]:s.length===3?[...s].join('\u3000'):s;
+/* side on which the doors open at a stop, seen in the direction of travel: 1 = right, -1 = left, 0 = unknown. platSide gives the side in the frame of a car matrix, which is the other way round (checked against PXD.side at Utsunomiya, Koriyama, Sendai, both directions) */
+function exitSide(st){try{return -platSide(st,st.cfg&&st.cfg.ox||0)||0;}catch(e){return 0;}}
+/* what to show now: [phase key, [picture, ...]]; picture = {b: large row} or {u: upper, l: lower, ar: +-1 exit side} */
+function e5iMsg(){const WH='#f6f7ff',m=/^(\D+?)(\d+)号?/.exec(SV.name||'')||[],ty=m[1]||SV.name||'',nb=m[2]||'',[TE,C]=E5TC[ty]||[ty,'#3ce08c'],ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||sg5En(t.name),dst=SV.dest||'',dE=sg5En(dst);
+  let nx=null,pv=null;const rest=[];for(const st of ST){if(!st.stop||st.out)continue;if(st.stopPos>G.s+5.5){if(!nx)nx=st;rest.push(st);}else pv=st;}
+  const at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null,uJ=[[ty+(nb?'\u3000'+e5Fw(nb)+'号':''),C]],uE=[[e5Fw(TE+(nb?' '+nb:'')),C]],ls=rest.slice(0,-1),and=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'',R2=rest.length&&rest[rest.length-1].name!==dst?rest:ls,
+    bJ=[['この列車は、'+dst+'行きです。'+(R2.length?'\u3000停車駅は\u3000'+R2.map(s=>s.name).join('、')+'です。':''),WH]],bE=[['This train is bound for '+dE+'.'+(R2.length?'  It stops at '+and(R2.map(ro))+'.':''),WH]];
+  if(at)return nx?['at'+at.key,[{u:uJ,l:[['ただ今\u3000'+e5Sp(at.name,2),WH]]},{u:uE,l:[['We are now at '+ro(at)+'.',WH]]},{u:uJ,l:bJ},{u:uE,l:bE}]]:['end'+at.key,[{u:uJ,l:[['ただ今\u3000'+e5Sp(at.name,2),WH]]},{u:uE,l:[['We are now at '+ro(at)+'.',WH]]}]];
+  if(!nx)return['none',[{u:uJ,l:[['ご乗車ありがとうございました。',WH]]}]];
+  const D=nx.stopPos-G.s,nn=rest[1],go=G.v>1;
+  if(D<9000&&go||D<1200){const soon=[['まもなく\u3000'+e5Sp(nx.name,2),WH]];
+    if(D<1200){let sd=exitSide(nx);if(Math.cos(LOOK.yaw)<0)sd=-sd;/* seen on the display you look at */return['c'+nx.key+sd,sd?[{u:soon,ar:sd,l:[['こちらのドアが開きます',WH]]},{u:[[ro(nx),WH]],ar:sd,l:[['Doors on this side',WH]]}]:[{u:soon,l:[[ro(nx),WH]]}]];}
+    if(D<5000)return['b'+nx.key,[{u:soon,l:[[nn?nx.name+'の次は、'+nn.name+'に停まります。':'ご乗車ありがとうございました。',WH]]},{u:[[ro(nx),WH]],l:[[nn?'The stop after '+ro(nx)+' will be '+ro(nn)+'.':'Thank you for traveling with us.',WH]]}]];
+    return['a'+nx.key,[{b:[['まもなく\u3000'+nx.name+'\u3000に到着します。',WH]]},{b:[[nn?'We will soon make a brief stop at '+ro(nx)+'.':'We will soon arrive at '+ro(nx)+'.',WH]]}]];}
+  if(G.v>20)for(const st of ST)if(st!==nx&&Math.abs(st.stopPos-G.s)<900&&!st.out)return['p'+st.key,[{b:[['ただ今\u3000'+st.name+'\u3000付近を通過中です。',WH]]}]];
+  const nxt={b:[['次は\u3000'+e5Sp(nx.name,1),WH]]},full=[{b:[['この列車は、',WH],[ty+(nb?e5Fw(nb)+'号':''),C],['\u3000'+dst+'行きです。\u3000次の停車駅は\u3000'+nx.name+'\u3000です。',WH]]},{b:[['This is the ',WH],[TE+(nb?' '+nb:''),C],[' superexpress bound for '+dE+'.  The next stop is '+ro(nx)+'.',WH]]}];
+  if(pv&&G.s-pv.stopPos<6000||!go)return['d'+nx.key,[...full,nxt]];
+  return['r'+nx.key,[nxt,{b:[['車内のご案内・・・トイレ・洗面所は\u3000１・３・５・７・９号車にあります。',WH]]},nxt,...full]];}
+function e5iPlates(g,no,cls){const {W,H,X0,Y0,P,C,R}=E5LD,rr=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();};g.clearRect(0,0,W,H);
+  rr(56,78,118,100,8,'#5b554c');rr(60,82,110,92,6,'#15120f');                                        /* small dark window */
+  rr(274,14,178,164,4,'#7b7469');g.fillStyle='#f1efe9';g.font='600 138px '+E5LD.FG;g.textAlign='center';g.textBaseline='middle';g.fillText(String(no),363,102,150);
+  rr(X0-12,4,C*P+24,H-8,16,'#6d675d');rr(X0-8,8,C*P+16,H-16,12,'#050506');                           /* LED window */
+  rr(1594,14,166,164,4,'#4d4740');const nx=1677,ny=96;g.fillStyle='#f3f1ec';g.beginPath();g.arc(nx,ny,70,0,7);g.fill();                /* no-smoking plate */
+  g.fillStyle='#1d1b19';g.fillRect(nx-46,ny+10,70,15);g.fillRect(nx+28,ny+10,6,15);g.fillRect(nx+38,ny+10,6,15);g.strokeStyle='#1d1b19';g.lineWidth=6;g.lineCap='round';
+  for(const [a,b] of [[30,0],[42,-4]]){g.beginPath();g.moveTo(nx+a,ny+2+b);g.bezierCurveTo(nx+a,ny-16+b,nx+a-30,ny-8+b,nx+a-30,ny-26+b);g.bezierCurveTo(nx+a-30,ny-38+b,nx+a-44,ny-36+b,nx+a-48,ny-36+b);g.stroke();}
+  g.strokeStyle='#d8452f';g.lineWidth=15;g.beginPath();g.arc(nx,ny,62,0,7);g.stroke();g.lineCap='butt';g.lineWidth=13;g.beginPath();g.moveTo(nx-43,ny-43);g.lineTo(nx+43,ny+43);g.stroke();
+  rr(1768,12,162,168,14,'#6d675d');rr(1772,16,154,160,11,'#161514');g.fillStyle='#e9e4dc';             /* toilet plate: woman, man */
+  g.beginPath();g.arc(1814,46,12,0,7);g.fill();g.beginPath();g.moveTo(1804,62);g.lineTo(1824,62);g.lineTo(1840,122);g.lineTo(1788,122);g.fill();g.fillRect(1804,118,8,42);g.fillRect(1816,118,8,42);g.strokeStyle='#e9e4dc';g.lineWidth=8;g.lineCap='round';for(const s of [-1,1]){g.beginPath();g.moveTo(1814+s*11,66);g.lineTo(1814+s*27,102);g.stroke();}
+  g.beginPath();g.arc(1884,46,12,0,7);g.fill();g.beginPath();g.roundRect(1867,61,34,50,7);g.fill();g.fillRect(1870,100,12,60);g.fillRect(1886,100,12,60);for(const s of [-1,1]){g.beginPath();g.moveTo(1884+s*19,68);g.lineTo(1884+s*21,106);g.stroke();}
+  /* the class cell, drawn large and brought down to 32 x 32 dots */const CG={'グランクラス':['#2b6b52','グランクラス',['GRAN CLASS']],'グリーン':['#15914a','グリーン車',['GREEN CAR']],'自由席':['#1a62e8','自由席',['NON-','RESERVED']]}[cls]||['#1fa552','指定席',['RESERVED']];
+  const c=E5LD.kc||(E5LD.kc=document.createElement('canvas'));c.width=c.height=256;const q=c.getContext('2d');q.fillStyle=CG[0];q.fillRect(0,0,256,256);q.fillStyle='#eef6ff';q.textAlign='center';q.textBaseline='middle';const two=CG[2].length>1,fit=(s,y,px,fw)=>{q.font=fw+' '+px+'px '+E5LD.FG;const w=q.measureText(s).width;q.save();q.translate(128,y);q.scale(Math.min(1.4,244/w),1);q.fillText(s,0,0);q.restore();};
+  fit(CG[1],two?64:76,two?112:128,600);CG[2].forEach((s,i)=>fit(s,two?156+i*66:194,two?66:80,700));}
+function e5iLed(now){if(!E5I.ledC)return;const L=E5LD,{X0,Y0,P,C,R,K}=L,g=E5I.ledC.getContext('2d'),no=clamp(cNo213(),1,10),cls=posCls(SV.type||'N',no,SV.cars,SV.ser),DC=C-K,SP=46;
+  const [ph,M]=e5iMsg();if(ph!==L.ph){L.ph=ph;L.t0=now;}const len=o=>{const b=o.b?e5iBits(o.b,24):e5iBits(o.l,16,o.ar?14:0),w=b.width+(o.ar?36:0);return w<=DC?[6,0]:[(b.width+DC)/SP,1];};
+  const du=M.map(len),T=du.reduce((a,b)=>a+b[0],0);let k=0,t=((now-L.t0)/1000)%T;while(k<M.length-1&&t>=du[k][0]){t-=du[k][0];k++;}
+  const o=M[k],off=du[k][1]?DC-Math.floor(t*SP):null,bl=o.ar?Math.floor(now/350)%4:0,key=[ph,k,off,no,cls,bl,SFONT_OK,SV.name].join('|');if(key===E5I.ledK)return;E5I.ledK=key;
+  const pk=no+cls;if(pk!==L.pk){L.pk=pk;e5iPlates(g,no,cls);}
+  if(!L.lc){L.lc=document.createElement('canvas');L.lc.width=C;L.lc.height=R;const c=L.mc=document.createElement('canvas');c.width=C*P;c.height=R*P;const q=c.getContext('2d');q.fillStyle='rgba(4,4,6,.32)';q.fillRect(0,0,C*P,R*P);q.globalCompositeOperation='destination-out';q.beginPath();for(let y=0;y<R;y++)for(let x=0;x<C;x++){const X=x*P+P/2,Y=y*P+P/2;q.moveTo(X+2.3,Y);q.arc(X,Y,2.3,0,6.2832);}q.fill();}
+  const q=L.lc.getContext('2d');q.globalCompositeOperation='source-over';q.fillStyle='#101114';q.fillRect(0,0,C,R);q.save();q.beginPath();q.rect(K,0,DC,R);q.clip();
+  const mid=(b,y)=>q.drawImage(b,K+Math.floor((DC-b.width)/2),y);
+  if(o.b){const b=e5iBits(o.b,24);off==null?mid(b,4):q.drawImage(b,K+off,4);}
+  else{const u=e5iBits(o.u,16);u.width>DC?q.drawImage(u,0,0,u.width,16,K,0,DC,16):mid(u,0);const b=e5iBits(o.l,16);
+    if(o.ar){const b=e5iBits(o.l,16,14);/* arrows to the exit side, running outward */const w=34,x0=K+Math.floor((DC-b.width-w)/2),x=o.ar<0?x0+w:x0;q.drawImage(b,x,16);for(let i=0;i<3;i++){const n=o.ar<0?2-i:i;if(bl<3&&n>bl)continue;const ax=(o.ar<0?x0:x0+b.width+4)+i*10;q.fillStyle='#ff8a1c';for(let h=0;h<7;h++){const r=6-h;q.fillRect(o.ar<0?ax+6-h:ax+h,24-r,1,r*2);}}}
+    else off==null?mid(b,16):q.drawImage(b,K+off,16);}
+  q.restore();q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(L.kc,0,0,K,R);
+  g.imageSmoothingEnabled=false;g.drawImage(L.lc,X0,Y0,C*P,R*P);g.drawImage(L.mc,X0,Y0);E5I.ledT.needsUpdate=true;}
 
 /* ---- 2026-12-22 (user: some Tohoku stations have LED boards over the boarding positions): JR East boarding-position boards (乗車口案内).
    Look from photos (r113.sakura.ne.jp boarding-board page and its photo of a 17:54 はやぶさ for 新青森, looked at only): a black box hung on two rods from the roof,
@@ -6896,11 +6932,11 @@ const DKA=window.DKA={F:{R:'snd/deck_r.mp3',L:'snd/deck_l.mp3'},el:{},bad:{},don
 function dkaEl(k){if(DKA.bad[k])return null;let a=DKA.el[k];if(!a){a=DKA.el[k]=new Audio(DKA.F[k]);a.preload='auto';a.addEventListener('error',()=>{DKA.bad[k]=1;});}return a;}
 function dkaInDeck(){if(typeof curView!=='function'||curView()!=='pax'||typeof E5I==='undefined'||!E5I.on||!E5I.L||!E5I.L.sal)return false;const sg=UPD?1:-1,cz=LOOK.pos.z*sg,[a,b]=E5I.L.sal;return cz<Math.min(a,b)-.15||cz>Math.max(a,b)+.15;}
 function dkaTick(dt){const nx=G.stopSt;if(G.mode!=='run'){DKA.done={};}if(G.mode!=='run'||!nx||G.atStation){if(DKA.cur&&DKA.cur.ended)DKA.cur=null;}
-  else{const d=nx.stopPos-G.s,id=nx.key;if(d<700&&d>40&&!DKA.done[id]){DKA.done[id]=1;const sd=platSide(nx,nx.cfg&&nx.cfg.ox||0),a=sd?dkaEl(sd>0?'R':'L'):null;if(a){try{a.currentTime=0;DKA.v=0;a.volume=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});DKA.cur=a;}catch(e){}}}}
+  else{const d=nx.stopPos-G.s,id=nx.key;if(d<700&&d>40&&!DKA.done[id]){DKA.done[id]=1;const sd=exitSide(nx),a=sd?dkaEl(sd>0?'R':'L'):null;if(a){try{a.currentTime=0;DKA.v=0;a.volume=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});DKA.cur=a;}catch(e){}}}}
   const a=DKA.cur;if(!a)return;if(a.ended||a.paused&&!G.paused){DKA.cur=null;return;}if(G.paused&&!a.paused)a.pause();else if(!G.paused&&a.paused)a.play().catch(()=>{});
   const want=dkaInDeck()&&!SAVE.mute?clamp(SAVE.vol*.9,0,1):0;DKA.v+=(want-DKA.v)*Math.min(1,(dt||.016)/.3);a.volume=clamp(DKA.v,0,1);}
 JP.car=jpCar;   /* test hook */
-DKA.t={inDeck:()=>dkaInDeck(),sal:()=>E5I&&E5I.L&&E5I.L.sal,side:st=>platSide(st,st.cfg&&st.cfg.ox||0)};   /* test hooks */
+DKA.t={inDeck:()=>dkaInDeck(),sal:()=>E5I&&E5I.L&&E5I.L.sal,side:st=>exitSide(st)};   /* test hooks */
 
 /* 2026-12-22: weekday up trains of the Tohoku line (raw/research/up_tt.json: JR East digital timetable 2612 edition, weekday up page, checked against the Sendai station page and ekitan). type, number, cars (17 = with komachi from Morioka / tsubasa from Fukushima), 'station=arr/dep,...' (a single time = departure, at the last stop = arrival), last stop. Gaps: some trains miss stations north of Morioka, evening trains less sure; up Joetsu/Hokuriku trains not in it. The E5 app's own up timetable (SYD.uptt, with tracks) drives the oncoming trains (opl271 / opp271); this table only gives their cars (E5UPC, 17 = coupled) */
 const E5UPTT=[
