@@ -6798,9 +6798,9 @@ function e5iLoad(){if(E5I.st)return;E5I.st='load';
 /* ---- decks, 2026-12-22 (user: the deck looks good from the platform but turns odd once inside): inside, the deck is now made of the outside model's own deck faces (door surrounds, header with the emergency-cock label, ceiling with the two lamps, floor, door leaves; same picture array E5O.u.uT), so nothing changes when you step in. Our decks are longer than its 1.03 m: the rest is filled with the same wood / ceiling / floor pictures,
    and its end walls (one picture each with a painted door) are drawn on our cross walls with a real doorway cut out. Saloon and gangway doors: grey-brown leaf with a tall narrow window as in photos (Commons E523-1 LED, H525-404 deck; looked at only). Passages: wood walls like the H525-404 / E514-17 deck photos. */
 const E5DK={m:null,Y0:1.282,Y1:3.24,YL:2.955};
-function e5dkMat(){if(E5DK.m)return E5DK.m;const m=inDoor(selfLit(new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}),.62),0),f=m.onBeforeCompile;
+function e5dkMat(c){const k=c?'mb':'m';if(E5DK[k])return E5DK[k];const m=inDoor(selfLit(new THREE.MeshLambertMaterial({color:c||0xffffff,side:THREE.DoubleSide}),.62),0),f=m.onBeforeCompile;
   m.onBeforeCompile=(sh,r)=>{f(sh,r);sh.uniforms.uT=E5O.u.uT;sh.vertexShader='attribute vec3 aL;varying vec3 vL5;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vL5=aL;');
-    sh.fragmentShader='uniform mediump sampler2DArray uT;varying vec3 vL5;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 t5=texture(uT,vec3(vL5.xy,floor(vL5.z+.5)));if(t5.a<.5)discard;'+E5FLR.replace(/LAY/g,'floor(vL5.z+.5)').replace(/UVY/g,'vL5.y')+'diffuseColor.rgb*=t5.rgb;');};m.customProgramCacheKey=()=>'e5dk1';return E5DK.m=m;}
+    sh.fragmentShader='uniform mediump sampler2DArray uT;varying vec3 vL5;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 t5=texture(uT,vec3(vL5.xy,floor(vL5.z+.5)));if(t5.a<.5)discard;'+E5FLR.replace(/LAY/g,'floor(vL5.z+.5)').replace(/UVY/g,'vL5.y')+'diffuseColor.rgb*=t5.rgb;');};m.customProgramCacheKey=()=>'e5dk1';return E5DK[k]=m;}
 const e5dkReady=no=>typeof E5O!=='undefined'&&!!E5O.u.uT.value&&!!E5O.car[no]&&!!E5O.car[no].o;
 /* a growing geometry: q = quad (4 corners, 4 uv, layer), g = finished BufferGeometry */
 function e5dkGeo(){const P=[],N=[],L=[],I=[];const o={P,N,L,I,v(p,n,u,v,l){P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);L.push(u,v,l);return P.length/3-1;},
@@ -6818,10 +6818,10 @@ function e5dkSrc(no,d){const c=E5O.car[no].o,P=c.position,A=c.aA,U=c.aU,D=c.aD,N
 function e5dkCopy(G,no,T,mir){const c=E5O.car[no].o,P=c.position,A=c.aA,U=c.aU,N=c.normal,m=new Map();for(const v of T){const w=v.map(i=>{let q=m.get(i);if(q===undefined){const s=mir?-1:1,y=P.getY(i);m.set(i,q=G.v([s*P.getX(i),y<1.305?E5DK.Y0:y,P.getZ(i)],[s*N.getX(i),N.getY(i),N.getZ(i)],U.getX(i),U.getY(i),A.getX(i)));}return q;});if(mir)G.I.push(w[0],w[2],w[1]);else G.I.push(w[0],w[1],w[2]);}}
 /* end wall picture on a cross wall at z (n = way it faces): hole hx wide each side up to yT; the picture's lintel (over 2.955 m) is squeezed or stretched to start at yT */
 function e5dkUV(W,yT){const S=E5DK,vh=(S.Y1-S.YL)/1.94*(W.v1-W.v0);return{u:x=>W.uL+(W.uR-W.uL)*(x+1.45)/2.9,v:y=>y>=yT?W.v0+(S.Y1-y)/(S.Y1-yT)*vh:W.v0+vh+(yT-y)/(yT-1.28)*(W.v1-W.v0-vh),iv:v=>yT-(v-W.v0-vh)/(W.v1-W.v0-vh)*(yT-1.28)};}
-function e5dkWall(G,W,z,n,yT,hx,xm){const M=e5dkUV(W,yT),e=1e-4,q=(x0,x1,y0,y1)=>G.r(2,z,x0,y1,x1,y0,[M.u(x0),M.v(y1),M.u(x1),M.v(y0)],W.l,[0,0,n]),X=xm||.54,h=hx||0;
-  q(-X,X,yT,E5DK.Y1);q(-X,-h,1.28,yT-e);q(h,X,1.28,yT-e);
+function e5dkWall(G,W,z,n,yT,hx,xm){const M=e5dkUV(W,yT),e=1e-4,k8=hx&&(W.l===3||W.l===8),fu=x=>k8&&Math.abs(x)<.545?Math.sign(x)*.545:x,/* jambs: not the push sign of the painted door */q=(x0,x1,y0,y1,f)=>G.r(2,z,x0,y1,x1,y0,[M.u(f?fu(x0):x0),M.v(y1),M.u(f?fu(x1):x1),M.v(y0)],W.l,[0,0,n]),X=xm||.54,h=hx||0;
+  q(-X,X,yT,E5DK.Y1);q(-X,-h,1.28,yT-e,1);q(h,X,1.28,yT-e,1);
   if(!xm)for(const [x0,x1] of [[-1.45,-X],[X,1.45]]){G.r(2,z,x0,E5DK.Y1,x1,1.355,[M.u(x0),.116,M.u(x1),.488],W.l,[0,0,n]);G.r(2,z,x0,1.355,x1,1.28,[M.u(x0),.49,M.u(x1),.512],W.l,[0,0,n]);}   /* beside the doorway wood and post run up to the ceiling (the picture is black there, behind the model's header) */
-  if(h){const sal=h>.44,zb=z-n*(sal?.03:.078);for(const s of [-1,1])G.r(0,s*h,z,yT,zb,1.28,[M.u(s*(h+.02)),M.v(yT-.1),M.u(s*(h+.03)),M.v(1.3)],W.l,[-s,0,0]);
+  if(h){const sal=h>.44,zb=z-n*(sal?.03:.078);for(const s of [-1,1])G.r(0,s*h,z,yT,zb,1.28,[M.u(s*(k8?.545:h+.02)),M.v(yT-.1),M.u(s*(k8?.548:h+.03)),M.v(1.3)],W.l,[-s,0,0]);
     if(!sal){G.r(1,yT,-h,z,h,zb,[M.u(-h),M.v(yT-.1),M.u(h),M.v(yT-.12)],W.l,[0,-1,0]);G.r(1,1.2835,-h,z,h,zb,[.18,.4,.35,.42],24,[0,1,0]);}}}
 /* door leaf (middle of its thickness at z 0, foot at the floor): grey panel of the end-wall picture; win = with the tall window cut out */
 const E5W9P={l:9,uL:.017,uR:.515,v0:.017,v1:.515};
@@ -6830,8 +6830,12 @@ function e5dkLeaf(w,h1,win){const G=e5dkGeo(),M=e5dkUV(E5W9P,h1),t=.015,y0=1.283
   else{const x0=-.151,x1=.146,ya=M.iv(.398),yb=M.iv(.123),X=[-w,x0,x1,w],Y=[h1-e,yb,ya,y0];for(const n of [-1,1])for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(i===1&&j===1)continue;G.r(2,n*t,X[i],Y[j],X[i+1],Y[j+1],[M.u(X[i]),M.v(Y[j]),M.u(X[i+1]),M.v(Y[j+1])],9,[0,0,n]);}
     const K=[.2365,.2,.2368,.21];for(const [x,n] of [[x0,1],[x1,-1]])G.r(0,x,-t,yb,t,ya,K,9,[n,0,0]);for(const [y,n] of [[ya,1],[yb,-1]])G.r(1,y,x0,-t,x1,t,K,9,[0,n,0]);G.win=[x0,x1,ya,yb];}
   for(const s of [-1,1])G.r(0,s*w,-t,h1,t,y0,[.203,.10,.206,.40],9,[s,0,0]);G.r(1,h1,-w,-t,w,t,[.203,.10,.206,.12],9,[0,1,0]);return G;}
-function e5dkLeafC(l){const G=e5dkGeo(),h1=3.18,w=.47,M=e5dkUV(Object.assign({},E5W9P,{l}),h1),t=.015,y0=1.283,pl=l===8?[.19,.11,.236,.40]:[.19,.24,.215,.40];
-  G.r(2,-t,-w,h1,w,y0,[M.u(w),M.v(h1-1e-4),M.u(-w),M.v(y0)],l,[0,0,-1]);G.r(2,t,-w,h1,0,y0,pl,l,[0,0,1]);G.r(2,t,0,h1,w,y0,[pl[2],pl[1],pl[0],pl[3]],l,[0,0,1]);for(const s of [-1,1])G.r(0,s*w,-t,h1,t,y0,[pl[0],pl[1],pl[0]+.002,pl[3]],l,[s,0,0]);const m=new THREE.Mesh(G.g(),e5dkMat());m.frustumCulled=false;return m;}   /* -z face = deck side */
+/* Green (l 8) and Gran Class (l 3) leaf: no window. Deck face (-z) = the end-wall picture; saloon face (+z) after photos (nukezo saloon pictures, looked at only): Green plain grey-beige sheet, Gran Class the dark wood of the wall; push sign and finger pull at the closing edge on both faces (hs = its side) */
+function e5dkLeafC(l){const G=e5dkGeo(),h1=3.18,w=.47,M=e5dkUV(Object.assign({},E5W9P,{l}),h1),t=.015,y0=1.283,g8=l===8,hs=g8?-1:1,pl=g8?[.203,.10,.229,.40]:[.02,.118,.135,.47],B=g8?e5dkGeo():G,bl=g8?9:l,dk=[.153,.43,.158,.45];
+  G.r(2,-t,-w,h1,w,y0,[M.u(w*1.2),M.v(h1-1e-4),M.u(-w*1.2),M.v(y0)],l,[0,0,-1]);/* 1.2: the whole painted leaf, the sign lies inside the doorway */B.r(2,t,-w,h1,w,y0,pl,bl,[0,0,1]);for(const s of [-1,1])B.r(0,s*w,-t,h1,t,y0,[pl[0],pl[1],pl[0]+.002,pl[3]],bl,[s,0,0]);
+  const ya=M.iv(.2588),yb=M.iv(.2793),x=hs*.41;G.r(2,t+.0015,x-.029,ya,x+.029,yb,[.3477,.2588,.3574,.2793],8,[0,0,1]);
+  for(const n of [-1,1]){const z=n*(t+.0015),o=x;for(const [r,a,b] of [[.013,2.162,2.042],[.0095,2.169,2.035]])G.r(2,z+n*(r<.01?.0004:0),o-r,a,o+r,b,dk,8,[0,0,n]);}
+  const m=new THREE.Mesh(G.g(),e5dkMat());m.frustumCulled=false;if(g8){const b=new THREE.Mesh(B.g(),e5dkMat(0xf4e2bd));b.frustumCulled=false;m.add(b);}return m;}
 function e5dkLeafMesh(w,h1,win){const G=e5dkLeaf(w,h1,win),m=new THREE.Mesh(G.g(),e5dkMat());m.frustumCulled=false;if(G.win){const [a,b,c,d]=G.win,g=new THREE.Mesh(new THREE.PlaneGeometry(b-a,d-c),E5I.mG);g.position.set((a+b)/2,(c+d)/2,0);g.renderOrder=5;g.frustumCulled=false;m.add(g);}return m;}
 const E5DKP={s:{w:9,c:26,cu:[.27,.04,.33,.25]},g:{w:8,c:25,cu:[.27,.32,.33,.52]},k:{w:3,c:24,cu:[.27,.04,.33,.25]}};   /* wood picture, ceiling picture and a plain part of it */
 /* plain deck between z u..v in the profile of the model's deck */
@@ -6873,7 +6877,7 @@ function e5iBuild(no){const G=E5I.G,P=E5I.P;for(const m of G.children.slice()){G
   /* floor, ceiling, lights, end walls with their doors and displays */
   const sl=zA-zT,zm=(zA+zT)/2;put('e5_fl_'+c,0,0,zm,1,1,1,1,sl);for(const sx of [-1,1])put('e5_ce_'+c,0,0,zm,sx,1,1,1,sl);
   if(c==='k'){for(const r of R)put('e5_lt_k',0,0,r+(UPD?2*pv-.5:.5));}else for(const sx of [-1,1])put('e5_lt_s',0,0,zm,sx,1,1,1,sl-.3);
-  E5I.ends=[];for(const [i,z,sz] of [[0,zT,-1],[1,zA,1]]){put('e5_ew_'+c,0,0,z,1,sz);let lf;if(E5I.dk){lf=c==='s'?e5dkLeafMesh(.47,3.18,true):e5dkLeafC(c==='g'?8:3);if(c!=='s'&&sz>0)lf.rotation.y=Math.PI;lf.position.z=z+sz*.035;G.add(lf);}else lf=one(c==='s'?'e5_ed_s':'e5_ed_m',0,0,z+sz*.035,1,sz);E5I.ends.push({z,sz,lf});
+  E5I.ends=[];for(const [i,z,sz] of [[0,zT,-1],[1,zA,1]]){put('e5_ew_'+c,0,0,z,1,sz);let lf;if(E5I.dk){lf=c==='s'?e5dkLeafMesh(.47,3.18,true):e5dkLeafC(c==='g'?8:3);if(c!=='s'){if(sz>0)lf.rotation.y=Math.PI;lf.userData.dr=(c==='g'?-1:1)*sz;}   /* slides away from its handle edge */lf.position.z=z+sz*.035;G.add(lf);}else lf=one(c==='s'?'e5_ed_s':'e5_ed_m',0,0,z+sz*.035,1,sz);E5I.ends.push({z,sz,lf});
     const p=e5iBeam(c);p.position.z=z;if(sz>0)p.rotation.y=Math.PI;G.add(p);}
   /* beyond the saloon */E5I.gw=[];E5I.zn=[];const dk=E5I.dk&&e5dkBuild(no);
   for(const q of L.z){const k=q[0];
@@ -6905,7 +6909,7 @@ function e5iLane(z,vz){const L=E5I.L;if(!L)return null;const sg=UPD?1:-1,cz=z*sg
   return 0;}
 /* doors: saloon end doors and gangway doors slide open when you come near, side doors with the train's doors; through the gangway into the next car */
 function e5iDoors(dt){const p=LOOK.pos,sg=UPD?1:-1,cx=p.x*sg,cz=p.z*sg;
-  (E5I.ends||[]).forEach((e,i)=>{const near=Math.abs(cz-e.z)<1.7&&Math.abs(cx)<.9;E5I.eo[i]=clamp(E5I.eo[i]+(near?1:-1)*dt/.9,0,1);if(e.lf)e.lf.position.x=.93*E5I.eo[i];});
+  (E5I.ends||[]).forEach((e,i)=>{const near=Math.abs(cz-e.z)<1.7&&Math.abs(cx)<.9;E5I.eo[i]=clamp(E5I.eo[i]+(near?1:-1)*dt/.9,0,1);if(e.lf)e.lf.position.x=(e.lf.userData.dr||1)*.93*E5I.eo[i];});
   for(const g of E5I.gw||[]){const i=g.sz<0?0:1,nc=PAXCAR+g.sz*sg,ng=Math.abs(cz-g.z)<1.5&&Math.abs(cx)<.9&&nc>=0&&nc<ONC();E5I.go[i]=clamp(E5I.go[i]+(ng?1:-1)*dt/.9,0,1);if(g.lf)g.lf.position.x=-.92*E5I.go[i];}
   const pl=Math.min(1,OWND/.3),sl=clamp((OWND-.3)/.7,0,1),sd=(PXD.side||0)*sg;for(const s of E5I.sd||[]){const o=s.sx===sd;if(s.mv!=null){s.lf.position.z=o?s.mv*OWND:0;continue;}s.lf.position.x=s.sx*(1.57+(o?.06*pl:0));s.lf.position.z=s.d+(o?s.dir*.8*sl:0);}
   if(Math.abs(p.z)>12.5){const sz=p.z<0?-1:1,nc=PAXCAR+sz;if(nc>=0&&nc<ONC()){PAXCAR=nc;p.z-=sz*25;E5I.go[0]=E5I.go[1]=1;}}}
