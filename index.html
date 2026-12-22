@@ -1579,21 +1579,32 @@ const t7Txt=()=>T7.msg||(T7.st==='ok'?'読み込み済み（700系7000番台の�
 if(!TOHOKU)setTimeout(()=>{annDB('readonly',s=>s.get('t7zip2')).then(async b=>{if(!b)return;try{await t7Set(b);}catch(x){console.warn('t7zip',x);}t7Apply();}).catch(()=>{}).then(()=>{T7.chk=1;t5Row();});},0);
 /* Tohoku app only: the E5 sounds of the BVE data handed over on 2026-12-20 (snd/e5.zip, made by tools/e5snd.ps1: motor-noise tables and sounds, files unchanged). Nothing of its cab is used (no panel, no pictures, no view point, no plug-in). 2026-12-21 (user: use all the handed-over sounds): its ATC bell Ding.wav, the turnout Point.wav and the handle sounds are played too (key 'e5zip2').
    Running: run0 slab / run1 tunnel / run2 ballast. Motors: motor0-2 by the tables; they end at 160 km/h and nothing is made up above. Flange, shoe, compressor, release, doors, horn. The bell is the data's Ding.wav (sound.cfg [Ats] 2), for every change of the ATC indication.
-   Performance stays the published one of the real train: the force tables of the data also end at 160 km/h and its other table keeps the full starting acceleration up to 350 km/h.
-   Only sounds change, so they may come in during a run. Kept on the device in IndexedDB 'f'/'e5zip2'. */
+   Performance: PF8 below.
+   Only sounds change, so they may come in during a run. Kept on the device in IndexedDB 'f'/'e5zip3'. */
+/* performance of F81 tec200's data (user 2026-12-22: the sounds and the performance data of F81 are there, use them). a = #ACCELERATION of Train.dat, one row a notch: km/h/s at 0 and at v1, v1, v2 (constant power between them), e = power of the fall beyond v2; b = service brake km/h/s, bc / be = brake cylinder kPa full service / emergency (emergency brake = b x be / bc, as OpenBVE has it).
+   E5: the table F81 made anew for the full E5 + E6 set (e5e6_ginga81, its readme: the curve is more realistic now): 10 notches like our master controller, power constant from 143 km/h on. The older Tec_E5 table keeps the full 1.71 up to 350 km/h, twice the power of the real train: not used. Also for the E5 alone and with the E8 (no data of the E8 / E3 / E4 at hand).
+   E7: Tec_E7, 8 steps spread over our 10 notches. E2: kept for later, no timetable. Running resistance stays the simulator's. */
+const PF8={E5:{a:[[.5,.5,15,15,3],[1.71,1.71,20,20,3],[1.71,1.71,40,40,3],[1.71,1.71,57,57,3],[1.71,1.71,82,82,3],[1.71,1.71,109,109,3],[1.71,1.71,130,130,2.7],[1.71,1.71,143,143,2.2],[1.71,1.71,143,240,1.9],[1.71,1.71,143,143,1]],b:2.69,bc:430,be:510},
+  E7:{a:[[.7,.7,4,30,1],[.78,.78,70,70,2.9],[.9,.9,110,110,2.7],[1,1,150,150,4],[1.19,1.19,240,240,2.6],[1.32,1.32,275,275,1],[1.48,1.48,300,300,1.4],[1.6,1.6,320,320,4]],b:3.2,bc:430,be:510},
+  E2:{a:[[.5,.5,15,15,3],[1.6,1.6,20,20,3],[1.6,1.6,40,40,3],[1.6,1.6,57,57,3],[1.6,1.6,82,82,3],[1.6,1.6,109,109,3],[1.6,1.6,130,130,2.7],[1.6,1.6,143,143,2.5],[1.6,1.6,143,143,2.2],[1.6,1.6,143,143,1.95]],b:2.69,bc:420,be:500}};
+const pf8R=(r,v)=>v<=0?r[0]:v<r[2]?r[0]+(r[1]-r[0])*v/r[2]:v<r[3]?r[2]*r[1]/v:r[2]*r[1]/r[3]*Math.pow(r[3]/v,r[4]);
+function pf8T(P,n,v){if(!(n>0))return 0;const L=P.a,x=(Math.min(n,PMAX)-1)*(L.length-1)/(PMAX-1),i=Math.min(L.length-2,Math.floor(x+1e-9)),w=clamp(x-i,0,1);return w<1e-6?pf8R(L[i],v):pf8R(L[i],v)*(1-w)+pf8R(L[i+1],v)*w;}
+const pf8B=(P,n)=>n<=0?0:n>=8?P.b*P.be/P.bc:P.b*n/7,pfOwn=()=>SV&&SV.e7?PF8.E7:PF8.E5;
 const T8={st:'none',ch:null,get:null,dec:0};
 const T8S=['run0','run1','run2','motor0','motor1','motor2','flange0','rub','loop','cpend','airzero','doorcls','dooropn','klaxon0'];
-const T8X=[['Ding','ding'],['Point','point'],['Notch_up','mc_up'],['Notch_down','mc_down'],['Notch_full','mc_full'],['Notch_off','mc_off'],['Notch_up','rev_on'],['Notch_down','rev_off'],['Brake_up','brake_up'],['Brake_down','brake_down'],['Brake_full','brake_full'],['Brake_off','brake_off']];   /* as sound.cfg assigns them (the reverser uses the notch sounds) */
+const T8X=[['Klaxon0_new','klaxon5'],['Ding_E6','ding6'],['Ding','ding'],['Point','point'],['Notch_up','mc_up'],['Notch_down','mc_down'],['Notch_full','mc_full'],['Notch_off','mc_off'],['Notch_up','rev_on'],['Notch_down','rev_off'],['Brake_up','brake_up'],['Brake_down','brake_down'],['Brake_full','brake_full'],['Brake_off','brake_off']];   /* as sound.cfg assigns them (the reverser uses the notch sounds) */
 async function t8Set(buf){const g=await t5Open(buf),ch={};for(const k of ['PowerVol','PowerFreq','BrakeVol','BrakeFreq']){const q=await g('MotorNoise/'+k+'.csv');if(!q)throw new Error(k);const C=t5Csv(q);ch[k]=[...Array(8)].map((_,i)=>C.filter(r=>r[i+1]!==undefined&&r[i+1].trim()!==''&&+r[0]>=0).map(r=>[+r[0],+r[i+1]]));}
   T8.ch=ch;T8.get=g;T8.st='ok';T8.dec=0;}
 const t8On=()=>E5A&&T8.st==='ok'&&T8.dec!==3;
 async function t8Audio(E,ctx){if(T8.dec||T8.st!=='ok'||!E.v5make)return;T8.dec=1;try{const B={};for(const [f,key] of [...T8S.map(f=>[f,f]),...T8X]){const a=await T8.get('Sound/'+f+'.wav');if(!a)continue;const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let q=0,pk=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){const v=c[i];q+=v*v;const z=v<0?-v:v;if(z>pk)pk=z;}b.rms=Math.sqrt(q/c.length)||1e-6;b.pk=pk;B[key]=b;}
-    /* the horn is one blast of 3.8 s, steady from .1 to 2.3 s: that part is looped while the button is held, the rest is the tail on release */
-    const h=B.klaxon0;if(h){const sr=h.sampleRate,ls=Math.round(.4*sr),le=Math.round(2.2*sr),F=Math.round(.09*sr),nc=h.numberOfChannels,a=ctx.createBuffer(nc,le,sr),z=ctx.createBuffer(nc,h.length-le,sr);for(let c=0;c<nc;c++){const s=h.getChannelData(c),o=a.getChannelData(c);o.set(s.subarray(0,le));for(let i=0;i<F;i++){const w=i/F*Math.PI/2;o[le-F+i]=s[le-F+i]*Math.cos(w)+s[ls-F+i]*Math.sin(w);}z.getChannelData(c).set(s.subarray(le));}
-      a.pk=z.pk=h.pk;a.rms=z.rms=h.rms;a.ls=ls/sr;a.le=le/sr;B.klaxon1=a;B.klaxon2=z;}
+    /* the horns are one blast each, steady from .1 to 2.3 s (the E7's) / .7 to 2.2 s (E5, E6): that part is looped while the button is held, the rest is the tail on release */
+    const hn=(h,t0,t1)=>{if(!h)return null;const sr=h.sampleRate,ls=Math.round(t0*sr),le=Math.round(t1*sr),F=Math.round(.09*sr),nc=h.numberOfChannels,a=ctx.createBuffer(nc,le,sr),z=ctx.createBuffer(nc,h.length-le,sr);for(let c=0;c<nc;c++){const s=h.getChannelData(c),o=a.getChannelData(c);o.set(s.subarray(0,le));for(let i=0;i<F;i++){const w=i/F*Math.PI/2;o[le-F+i]=s[le-F+i]*Math.cos(w)+s[ls-F+i]*Math.sin(w);}z.getChannelData(c).set(s.subarray(le));}
+      a.pk=z.pk=h.pk;a.rms=z.rms=h.rms;a.ls=ls/sr;a.le=le/sr;return[a,z];};
+    /* horn and bell by the train that is driven: E7 = its own data, E5 / E6 = the horn recorded anew; the bell of the E6 in its cab */
+    {const h7=hn(B.klaxon0,.4,2.2),h5=hn(B.klaxon5,.75,2.1)||h7,h=i=>()=>{const x=SV&&SV.e7?h7||h5:h5;return x?x[i]:undefined;},d5=B.ding,d6=B.ding6||d5;Object.defineProperty(B,'klaxon1',{get:h(0)});Object.defineProperty(B,'klaxon2',{get:h(1)});Object.defineProperty(B,'ding',{get:()=>FO6()>0?d6:d5});}
     E.v5make(B,T8.ch,'e');T8.dec=2;}catch(x){console.warn('e5 sounds',x);T8.dec=3;}}
-if(E5A)setTimeout(async()=>{let b=null;try{b=await annDB('readonly',s=>s.get('e5zip2'));}catch(x){}
-  try{if(!b){const r=await fetch('snd/e5.zip');if(!r.ok)throw new Error(r.status);b=await r.arrayBuffer();try{await annDB('readwrite',s=>s.put(b,'e5zip2'));}catch(x){}}await t8Set(b);}catch(x){console.warn('e5.zip',x);}},0);
+if(E5A)setTimeout(async()=>{let b=null;try{b=await annDB('readonly',s=>s.get('e5zip3'));}catch(x){}
+  try{if(!b){const r=await fetch('snd/e5.zip');if(!r.ok)throw new Error(r.status);b=await r.arrayBuffer();try{await annDB('readwrite',s=>s.delete('e5zip2'));await annDB('readwrite',s=>s.put(b,'e5zip3'));}catch(x){}}await t8Set(b);}catch(x){console.warn('e5.zip',x);}},0);
 
 /* ================= 車両性能 ================= */
 /* v74 (user: N700A measured data, Tokaido only): traction and brake tables in km/h/s, interpolated linearly over speed and notch */
@@ -1608,12 +1619,12 @@ const TRK=[1,3,5,8,10,13];
 const trCol=n=>{if(n<=0)return null;if(TRCOL[n])return TRCOL[n];let lo=1,hi=13;for(const k of TRK)if(k<n)lo=k;for(const k of TRK)if(k>n){hi=k;break;}const w=(n-lo)/(hi-lo);return TRCOL[lo].map((x,i)=>x+(TRCOL[hi][i]-x)*w);};
 const tracTok=(n,vk)=>{const c=trCol(n);return c?tabAt(c,TRV,vk):0;};
 const brTok=(n,vk)=>n<=0?0:n>=8?Math.min(3.55,1.35*tabAt(BRCOL[7],BRV,vk))*(ebS222()?1.05:1):tabAt(BRCOL[n],BRV,vk);
-const tracMax=SANYO?(vk=>vk<=130?1.71:1.71*130/vk):(vk=>t5On()?t5T(13,vk):OWN5()?V8T(13,vk):OWNE()?E8T(13,vk):tracTok(13,vk));   // E5: 起動加速度1.71km/h/s・9,600kW / N700:            // km/h/s (P13)。起動加速度2.6、120km/hから定出力
+const tracMax=E5A?(vk=>pf8T(pfOwn(),PMAX,vk)):SANYO?(vk=>vk<=130?1.71:1.71*130/vk):(vk=>t5On()?t5T(13,vk):OWN5()?V8T(13,vk):OWNE()?E8T(13,vk):tracTok(13,vk));   // E5: 起動加速度1.71km/h/s・9,600kW / N700:            // km/h/s (P13)。起動加速度2.6、120km/hから定出力
 // マスコンの段数と、段ごとの引張力。東北(E5): 8段。段は出力の割合(P6=75%)で、起動時の引張力はP4以上なら最大まで出る → P6で発車しても低速の加速はP8と同じで、伸びが止まる速度だけが低い(P6は約98km/hから、P8は130km/hから定出力)
-const PMAX=TOHOKU?8:E5A?10:13,tracN=SANYO?((n,vk)=>1.71*Math.min(1,2*n/PMAX,130/Math.max(vk,1)*n/PMAX)):((n,vk)=>t5On()?t5T(n,vk):OWN5()?V8T(n,vk):OWNE()?E8T(n,vk):tracTok(n,vk));
+const PMAX=TOHOKU?8:E5A?10:13,tracN=E5A?((n,vk)=>pf8T(pfOwn(),n,vk)):SANYO?((n,vk)=>1.71*Math.min(1,2*n/PMAX,130/Math.max(vk,1)*n/PMAX)):((n,vk)=>t5On()?t5T(n,vk):OWN5()?V8T(n,vk):OWNE()?E8T(n,vk):tracTok(n,vk));
 const resist=SANYO?(vk=>0.03+0.0000037*vk*vk):(vk=>{if(t5On())return t5R(vk);const m=vk/3.6;return (0.074+0.0098*m+12.4575*m*m*1e-4)*0.0353;});   // E5は上り3‰で360km/hが均衡速度                // km/h/s
 const GRADK=0.0353;                                   // km/h/s per ‰
-const brakeOf=TOHOKU||E5A?((n,vk)=>(n>=8?3.6:2.7*n/7)*(1-0.12*clamp(((vk||0)-200)/85,0,1))):((n,vk)=>t5On()?t5B(n,vk||0):OWN5()?V8B(n,vk||0):OWNE()?E8B(n,vk||0):brTok(n,vk||0));   // 速度が高いほど粘着限界で弱くなる
+const brakeOf=E5A?((n,vk)=>pf8B(pfOwn(),n)):TOHOKU?((n,vk)=>(n>=8?3.6:2.7*n/7)*(1-0.12*clamp(((vk||0)-200)/85,0,1))):((n,vk)=>t5On()?t5B(n,vk||0):OWN5()?V8B(n,vk||0):OWNE()?E8B(n,vk||0):brTok(n,vk||0));   // 速度が高いほど粘着限界で弱くなる
 window.__t8=()=>T8;window.__phys={tracTok,brTok,resist,brakeOf,tracMax};   // test hook (read-only numbers)
 
 /* ================= 基準運転曲線(ダイヤ差の計算用) ================= */
@@ -1964,7 +1975,7 @@ function tick(dt){
   atcUpdate();
   const aT=G.ato>0&&!G.auto;if(G.auto)autoDrive(canGo);else if(aT)atoDrive(canGo,dt);G.atcShow=G.atcBrake||atoShow220();
   const dir=!TOHOKU&&G.rev==='R'?-1:1,vk=G.v*3.6,gr=GRADK*gradeAt(G.s)*dir,rs=G.v>0?resist(vk):0;   /* v126: reversing (Tokaido, after overrunning the stop mark) */
-  const aN=aT&&G.ato>0;let tr=0,bk=aN?ATO.bk:G.bn>0?brakeOf(G.bn,vk):0;if(!TOHOKU){G.bkD=rl(G.bkD||0,lagged('brk',bk,0.1),110,125,dt);bk=G.bkD;}   // 東海道: ブレーキ投入遅延0.1秒・ジャーク(Up 110/Down 125)。ATC分は下の処理のまま
+  const aN=aT&&G.ato>0;let tr=0,bk=aN?ATO.bk:G.bn>0?brakeOf(G.bn,vk):0;if(!TOHOKU){G.bkD=E5A&&!aN&&!G.auto?rl(G.bkD||0,lagged('brk',bk,bk>(G.bkD||0)+.01?.25:0),10.8,20.9,dt):rl(G.bkD||0,lagged('brk',bk,0.1),110,125,dt);bk=G.bkD;}   // 東海道: ブレーキ投入遅延0.1秒・ジャーク(Up 110/Down 125)。ATC分は下の処理のまま
   // ATCブレーキが動作したら、マスコンを一度「切」に戻すまで力行は戻らない(ノッチを入れたままだと 当たる→緩む を繰り返すため)
   if((G.atcBrake||G.atcEB)&&G.pn>0&&!G.auto&&!aN&&!G.pwrLock){G.pwrLock=true;FX.toast='ATCブレーキ動作　マスコンを「切」に戻すと力行できます';}
   if(G.pn===0||G.auto||aN)G.pwrLock=false;
@@ -1979,15 +1990,15 @@ function tick(dt){
   {const A=G.atc,want=G.atcBrake?(A.stopBrk?2.7:A.sig30?(vk>31?2.2:1.5):(A.pat<A.lim-0.5?clamp(bPat(vk)+(vk-A.pat+1.5)*0.9,0,2.7):clamp(1.2+(vk-A.lim)*0.5,0.8,2.7))):0;
     G.atcCmd=G.atcCmd||0;G.atcCmd+=clamp(want-G.atcCmd,-2.2*dt,(A.stopBrk||vk>A.pat+1.5?4:1.6)*dt);if(G.atcCmd<0.01&&!G.atcBrake)G.atcCmd=0;   // 込め1.6・緩め2.2 (km/h/s)/s、パターン超過時は速く
     if(G.atcCmd>0)bk=Math.max(bk,G.atcCmd);}
-  if(G.atcEB)bk=3.5;
-  {const M=G.met,dem=G.atcEB?3.5:bk,air=G.atcEB||G.bn===8?1:clamp((22-vk)/14,0.06,1);     // 回生が効く速度では空気ブレーキはわずか
+  if(G.atcEB)bk=E5A?brakeOf(8,vk):3.5;
+  {const M=G.met,dem=G.atcEB?(E5A?bk:3.5):bk,pB=E5A?pfOwn():null,air=G.atcEB||G.bn===8?1:clamp((22-vk)/14,0.06,1);     // 回生が効く速度では空気ブレーキはわずか
     /* v60 (user: match the emergency brake pressure to the source): RTRI's example of emergency BC settings for a Shinkansen, empty car: 540 kPa up to 120 km/h, 480 at 230, 420 at 300 (the type is not named). Gauge only; the deceleration is unchanged */
-    const ebP=vk<=120?540:vk<=230?540-(vk-120)/110*60:480-Math.min(vk-230,90)/70*60,bcT=G.atcEB||G.bn===8?ebP:dem>0.02?(dem/2.7*360*air+(dem>0.02?25:0)):0;M.bc+=(bcT-M.bc)*Math.min(1,dt/(bcT>M.bc?0.6:1.9));   // 込めは速く、抜けはゆっくり
-    M.mr+=(M.comp?5.5:-0.35-Math.abs(bcT-M.bc)*0.004)*dt;if(M.mr<790)M.comp=true;if(M.mr>880)M.comp=false;
+    const ebP=vk<=120?540:vk<=230?540-(vk-120)/110*60:480-Math.min(vk-230,90)/70*60,bcT=G.atcEB||G.bn===8?(pB?pB.be:ebP):dem>0.02?(pB?Math.min(1,dem/pB.b)*(pB.bc-25)*air+25:dem/2.7*360*air+(dem>0.02?25:0)):0;M.bc+=(bcT-M.bc)*Math.min(1,dt/(bcT>M.bc?0.6:1.9));   // 込めは速く、抜けはゆっくり
+    M.mr+=(M.comp?5.5:-0.35-Math.abs(bcT-M.bc)*0.004)*dt;if(M.mr<(pB?800:790))M.comp=true;if(M.mr>(pB?900:880))M.comp=false;
     const pf=tr>0.02?tr/2.6:0,rf=dem>0.02&&air<0.9?Math.min(1,dem/2.7):0;
     M.kv+=((25.0-1.3*pf+0.9*rf)-M.kv)*Math.min(1,dt/0.6);M.dc+=((2.6-0.12*pf+0.1*rf)-M.dc)*Math.min(1,dt/0.5);
     M.inv+=(((pf||rf)?clamp(vk/115,0.04,1)*2.3:0)-M.inv)*Math.min(1,dt/0.4);}
-  if(TOHOKU)G.effT+=(tr-G.effT)*Math.min(1,dt/0.5);else G.effT=rl(G.effT,lagged('trc',tr,0.8),70,110,dt);   // 東海道: 力行投入遅延0.8秒・ジャーク(Up 70/Down 110)
+  if(TOHOKU)G.effT+=(tr-G.effT)*Math.min(1,dt/0.5);else if(E5A&&!aN&&!G.auto&&!G.cruise)G.effT=rl(G.effT,lagged('trc',tr,tr>G.effT+.02?1:.1),10.8,20.9,dt);/* F81's data: 1 s to take power, .1 s to cut it, .25 s for the brake; 3 / 5.8 m/s3 */else G.effT=rl(G.effT,lagged('trc',tr,0.8),70,110,dt);   // 東海道: 力行投入遅延0.8秒・ジャーク(Up 70/Down 110)
   G.effB+=(bk-G.effB)*Math.min(1,dt/0.35);
   let a=G.effT-G.effB-rs-gr;
   if(G.v<=0&&a<=0){a=0;G.v=0;}
@@ -2179,7 +2190,7 @@ function cls268(key){let c=T268.C.get(key);if(c)return c;
   for(const z of Z1){const a=rev?-z.end:z.start,b=rev?-(z.start-TLEN-5):z.releaseAt;for(let i=Math.max(0,Math.ceil((a-x0)/h));i<n&&x0+i*h<b;i++)if(z.limit<L[i])L[i]=z.limit;}
   for(let i=0;i<n;i++){P[i]=L[i];Q[i]=L[i];}
   for(const z of Z1){const a=rev?-z.end:z.start,fl=fd268(F,z.limit);for(let i=Math.min(n-1,Math.ceil((a-x0)/h)-1);i>=0;i--){const p=fi268(F,fl+a-x0-i*h);if(p>=mx)break;if(p<P[i]){P[i]=p;Q[i]=z.limit;}}}
-  const ix=x=>{const i=((x-x0)/h)|0;return i<0?0:i>n-1?n-1:i;},[T,B]=y==='V'||y==='W'?[V8T,V8B]:y==='E'?[E8T,E8B]:E5A?[tracN,brakeOf]:[tracTok,brTok];
+  const ix=x=>{const i=((x-x0)/h)|0;return i<0?0:i>n-1?n-1:i;},[T,B]=y==='V'||y==='W'?[V8T,V8B]:y==='E'?[E8T,E8B]:E5A?[(n,v)=>pf8T(PF8.E5,n,v),n=>pf8B(PF8.E5,n)]:[tracTok,brTok];
   c={key,F,f,mx,T,B,f30:fd268(F,30),f70:fd268(F,ENTRY),l:x=>L[ix(x)],q:x=>Q[ix(x)],g:x=>GR[ix(x)],p:x=>{const q=(x-x0)/h;if(q<=0)return P[0];if(q>=n-1)return P[n-1];const i=q|0;return P[i]+(P[i+1]-P[i])*(q-i);}};
   T268.C.set(key,c);return c;}
 const ty268=y=>y==='V'||y==='W'||y==='E'?y:'N';
@@ -6574,9 +6585,9 @@ function e5oCp(S){const X=S.n7;if(!E5O.car[10])return;const want=X.mc?1:0;if(S.c
    Coupled (MINIK in index.src.html): a 17-car down やまびこ carries the つばさ (E8, all of them since E3 left regular service in 2025-12) IN FRONT, on the Sendai side of E5 car 10 (JR East Fukushima transfer leaflet 2025-07: <- Tokyo  cars 1..10 | 11..17  Sendai / Yamagata ->; car 17 leads down trains), as far as Fukushima. There the つばさ leaves first (timetable MINIT, e.g. 123: arr 8:44, つばさ 8:48, やまびこ 8:52) and runs ahead onto the Yamagata approach line; we hide it 700 m on.
    Steps: a mini-shinkansen car is narrower (half width 1.50 against the platform edge at about 1.80), so a step slides out under every door on the platform side while it stands with the doors open (user 2026-12-22).
    E3 and E4 are read only when asked (stored, not in the timetable). */
-const MINI=window.MINI={F:{E6:'car6/E6.glb',E8:'car8/E8.glb',E3:'car3/E3.glb',E7:'car7/E7.glb',E4:'car4/E4.glb'},M:{},st:{},Z1:null,v:[0,1,2,3,4,5].map(()=>new THREE.Vector3())};
+const MINI=window.MINI={F:{E6:'car6/E6.glb',E8:'car8/E8.bin',E3:'car3/E3.bin',E7:'car7/E7.bin',E4:'car4/E4.bin'}/* .bin = kit.js */,M:{},st:{},Z1:null,v:[0,1,2,3,4,5].map(()=>new THREE.Vector3())};
 function miniLoad(k){if(MINI.st[k])return MINI.st[k]===2;MINI.st[k]=1;
-  fetch(MINI.F[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject('no file')).then(ab=>miniParse(k,ab)).then(()=>{MINI.st[k]=2;}).catch(e=>{console.warn('mini',k,e);MINI.st[k]=3;});return false;}
+  fetch(MINI.F[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject('no file')).then(ab=>/\.bin$/.test(MINI.F[k])?kitParse(k,ab):miniParse(k,ab)).then(()=>{MINI.st[k]=2;}).catch(e=>{console.warn('mini',k,e);MINI.st[k]=3;});return false;}
 async function miniParse(k,ab){const u=new Uint8Array(ab),dv=new DataView(ab);if(dv.getUint32(0,true)!==0x46546C67)throw 'not glb';
   const n=dv.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(u.subarray(20,20+n))),b0=28+n;
   const acc=i=>{const a=g.accessors[i],v=g.bufferViews[a.bufferView],o=b0+(v.byteOffset||0)+(a.byteOffset||0),c={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],C=a.componentType===5126?Float32Array:a.componentType===5125?Uint32Array:a.componentType===5123?Uint16Array:Uint8Array;return new C(ab.slice(o,o+a.count*c*C.BYTES_PER_ELEMENT));};
@@ -6593,72 +6604,18 @@ async function miniParse(k,ab){const u=new Uint8Array(ab),dv=new DataView(ab);if
       for(const pr of g.meshes[c.mesh].primitives){const a=pr.attributes,ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(acc(a.POSITION),3));if(a.NORMAL!=null)ge.setAttribute('normal',new THREE.BufferAttribute(acc(a.NORMAL),3));if(a.TEXCOORD_0!=null)ge.setAttribute('uv',new THREE.BufferAttribute(acc(a.TEXCOORD_0),2));if(pr.indices!=null)ge.setIndex(new THREE.BufferAttribute(acc(pr.indices),1));ge.applyMatrix4(nm);
         const P=ge.attributes.position.array;for(let i=2;i<P.length;i+=3){if(P[i]<z0)z0=P[i];if(P[i]>z1)z1=P[i];}parts.push({ge,mat:mats[pr.material]||mats[0],tag,an:c.extras&&c.extras.anim||null});}}
     if(ZR){z0=ZR[0];z1=ZR[1];}   /* E6: the car's pitch from the data (noses reach beyond it) */const L=z1-z0,h=(z0+z1)/2;for(const q of parts){q.ge.translate(0,0,-h);q.ge.computeBoundingSphere();if(q.an&&!q.an.h){q.an={...q.an,p:[q.an.p[0],q.an.p[1],q.an.p[2]-h],h:1};}}cars.push({no,L,parts});}
-  cars.sort((a,b)=>a.no-b.no);if(MT.clover&&MT.clover.map){const put=im=>{const x=im.tagName==='CANVAS'?new THREE.CanvasTexture(im):new THREE.Texture(im);x.flipY=false;x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;x.needsUpdate=true;MT.clover.map=x;MT.clover.needsUpdate=true;};const gi=new Image();gi.onload=()=>put(gi);gi.onerror=()=>put(miniGreen());gi.src='car8/gmark.png';}   /* 2026-12-22 (user: use the E5's G mark): the green-car mark of the delivered E5 data (ginga81 Series-E5 signs/other/green_car.png, clover only, cropped); the drawn one only if it is missing */if(k==='E7'||k==='E8')try{e7Cut({k,cars,MT});}catch(e){console.warn(k+' doors',e);}if(k==='E6')try{e6Cut({cars});}catch(e){console.warn('E6 doors',e);}MINI.M[k]={cars,MT,deck:MINI.dkm};}
-/* 2026-12-22 (user: use the real G mark): the model's clover was four plain circles. The real Green Car mark (JNR 1969, colour 黄緑7号 = 87,181,68; photo on Wikimedia Commons, looked at only): four heart-shaped leaves (two lobes at the outer edge, a notch between) meeting at the centre, split by a white X, a thin green line round the whole at a small white gap. Drawn here, transparent around it */
-function miniGreen(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),G='rgb(87,181,68)',U=228;g.translate(256,256);g.scale(U,U);
-  /* each leaf = two lobes + a wedge to the centre, each part its own path (one path with mixed windings left holes) */
-  const parts=a=>{const co=Math.cos(a),si=Math.sin(a),P=(x,y)=>[x*co-y*si,x*si+y*co],o=[];for(const sx of [-1,1]){const q=P(sx*.23,.58);o.push(['c',q[0],q[1],.27]);}o.push(['t',P(0,0),P(-.47,.5),P(.47,.5),P(0,.62)]);return o;};
-  const draw=(w,col,fill)=>{g.strokeStyle=g.fillStyle=col;g.lineWidth=w;g.lineJoin='round';for(let i=0;i<4;i++)for(const q of parts(i*Math.PI/2)){g.beginPath();if(q[0]==='c')g.arc(q[1],q[2],q[3],0,Math.PI*2);else{g.moveTo(q[1][0],q[1][1]);g.lineTo(q[2][0],q[2][1]);g.lineTo(q[4][0],q[4][1]);g.lineTo(q[3][0],q[3][1]);g.closePath();}if(w)g.stroke();if(fill)g.fill();}};
-  draw(.19,G,true);draw(.105,'#fff',true);draw(0,G,true);
-  g.strokeStyle='#fff';g.lineWidth=.075;g.lineCap='round';g.beginPath();g.moveTo(-.47,-.47);g.lineTo(.47,.47);g.moveTo(-.47,.47);g.lineTo(.47,-.47);g.stroke();  return c;}
+  cars.sort((a,b)=>a.no-b.no);if(k==='E6')try{e6Cut({cars});}catch(e){console.warn('E6 doors',e);}MINI.M[k]={cars,MT,deck:MINI.dkm};}
 /* つばさ departure at Fukushima (s of the day) by the やまびこ number, down coupled trains (research/tsubasa_tt.json: JR East timetable, 2026-03 edition) */
 const MINIT={123:'08:48',127:'09:49',131:'10:45',133:'11:35',135:'12:35',137:'13:35',141:'15:35',143:'16:35',145:'17:35',149:'18:36',153:'19:36',157:'20:56',177:'11:22'};
 function miniTdep(L,cut){if(L&&L.type==='N'){const q=L.stops&&L.stops.find(x=>x.i===cut.i);if(q&&q.dep!=null)return q.dep-120;}   /* komachi: Morioka, 2 min before the hayabusa (JR East timetable, e.g. komachi 7 10:57 / hayabusa 7 10:59) */const n=((L&&L.name||'').match(/(\d+)号/)||[])[1],t=n&&MINIT[n];if(t){const a=t.split(':');return a[0]*3600+a[1]*60;}const q=L&&L.stops&&L.stops.find(x=>x.i===cut.i);return q&&q.dep!=null?q.dep-240:1e9;}
 /* doors (car-local z of the door centre, both sides) of each E8 car, from the door windows of the model */
-const MINIDZ={E8:{11:[1.89,-10.04],17:[-1.76,10.17],d:[9.01,-8.76]},E6:{11:[.4,-9.24],12:[1.8],17:[-.4,9.32],d:[8.3]}};
-/* 2026-12-22: E7 side doors that open. The model has the doors drawn on (a black and a cream plate laid over the shell; the shell bulges 8 mm more than the plates, so the upright seams were buried and only the corners showed).
-   e7Cut, once after loading, per car: the two plates go, a seam ring that follows the shell takes their place; for each side a second body geometry with both door openings cut out of the shell and the stripes, and the cut pieces + window + handle as leaves.
-   Leaf: 5 cm inward, then toward the saloon behind the shell (photos of 2026-12-22, looked at only). Deck behind it: white walls, dark brown frames, dark red floor, the far door gold brown (car 11 brown, Gran Class car 12 red); sizes inside are estimates. */
-const E7D={hw:.449,y0:1.012,y1:2.952,r:.098,o:.021,z:no=>no===1?[3.25,-11.51]:no===12?[11.63,-3.13]:[11.26,-11.01]};
+const MINIDZ={E8:{11:[.88],17:[-.88],12:[8.3],16:[8.3],d:[8.35]},E3:{11:[-5.61],17:[9.51],12:[8.2],16:[8.2],d:[8.28]},E6:{11:[.4,-9.24],12:[1.8],17:[-.4,9.32],d:[8.3]}};   /* E8 / E3: read again from the model when it is loaded (kitParse) */
 function e7Out(hw,y0,y1,r,fine){const P=[],A=(cz,cy,a0)=>{for(let i=0;i<=6;i++){const a=a0+i*Math.PI/12;P.push([cz+Math.cos(a)*r,cy+Math.sin(a)*r]);}},L=()=>{if(!fine)return;const n=24;return n;};
   A(hw-r,y1-r,0);A(-hw+r,y1-r,Math.PI/2);A(-hw+r,y0+r,Math.PI);A(hw-r,y0+r,Math.PI*1.5);if(!fine)return P;
   const Q=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],n=Math.abs(q[1]-p[1])>.5?24:1;for(let k=0;k<n;k++)Q.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n]);}return Q;}
-/* what differs per type: door centres, plates laid over the shell, how wide the deck is (X0 / X1), deck colours. E8 (photos of 2026-12-22, looked at only): light wood above, dark grey below, charcoal frames and side doors, red-brown floor */
-const E7K={E7:{z:E7D.z,pl:/^(cream|rubber)$/,ov:/^(cream|rubber|black|glass|steel|plates|smoke|led)$/,X0:1.5,X1:-1.48,xf:1.68,c:no=>({DK:[74,56,48],WH:[214,210,202],LO:null,FL:[92,52,46],CE:[120,108,100],DR:no===12?[98,30,30]:no===11?[112,82,62]:[158,122,78]})},
-  E8:{z:no=>MINIDZ.E8[no]||MINIDZ.E8.d,pl:/^(pearl|orange|rubber)$/,ov:/^(pearl|orange|rubber|black|glass|steel|plates|smoke|led)$/,X0:1.34,X1:-1.32,xf:1.5,c:()=>({DK:[62,60,68],WH:[204,190,164],LO:[84,80,88],FL:[104,58,50],CE:[116,92,74],DR:[184,164,134],SD:[74,74,84]})}};
-/* convex polygon V (vertices = number arrays, 0..2 = x y z) against the convex outline O (z y, counter-clockwise): pieces outside go to out, the inside is returned */
-function e7Clip(V,O,zc,out){let P=V;const N=O.length,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),o0=out.length;
-  for(let i=0;i<N;i++){const p=O[i],q=O[(i+1)%N],dz=q[0]-p[0],dy=q[1]-p[1],D=P.map(v=>dz*(v[1]-p[1])-dy*(v[2]-zc-p[0])),I=[],U=[];
-    for(let k=0;k<P.length;k++){const j=(k+1)%P.length,a=D[k],b=D[j];if(a>=0)I.push(P[k]);if(a<=0)U.push(P[k]);if((a>0&&b<0)||(a<0&&b>0)){const m=mix(P[k],P[j],a/(a-b));I.push(m);U.push(m);}}
-    if(I.length<3){out.length=o0;out.push(V);return null;}if(U.length>2&&D.some(d=>d<-1e-9))out.push(U);P=I;}return P;}
-function e7Cut(M){const O=e7Out(E7D.hw,E7D.y0,E7D.y1,E7D.r),Fi=e7Out(E7D.hw,E7D.y0,E7D.y1,E7D.r,1),Fr=e7Out(E7D.hw-.007,E7D.y0+.007,E7D.y1-.007,E7D.r-.007,1)/* a little inside the cut, or its edge shows as a dotted light line */,Fo=e7Out(E7D.hw+E7D.o,E7D.y0-E7D.o,E7D.y1+E7D.o,E7D.r+E7D.o,1);
-  const rub=(()=>{const s=M.MT.rubber||M.MT.black,m=s.clone();m.onBeforeCompile=s.onBeforeCompile;m.customProgramCacheKey=s.customProgramCacheKey;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-4;if(typeof TRM!=='undefined')TRM.push(m);return m;})(),KD=E7K[M.k];MINI.dkm=MINI.dkm||new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
-  for(const c of M.cars){const Z=KD.z(c.no),lf={};for(const s of [-1,1])lf[s]=Z.map(()=>new Map());
-    for(const p of c.parts){const g=p.ge,at=g.attributes,ks=['position','normal','uv'].filter(k=>at[k]),W=ks.map(k=>at[k].itemSize),ix=g.index?g.index.array:Uint32Array.from({length:at.position.count},(_,i)=>i),X=at.position.array;
-      const over=KD.ov.test(p.tag),keep=[],op={'-1':null,'1':null},cl={'-1':[],'1':[]},drop={'-1':new Set(),'1':new Set()};let gone=false;
-      const V=i=>{const r=[];ks.forEach((k,j)=>{for(let q=0;q<W[j];q++)r.push(at[k].array[i*W[j]+q]);});return r;};
-      for(let i=0;i<ix.length;i+=3){const v=[ix[i],ix[i+1],ix[i+2]],x=v.map(q=>X[q*3]),y=v.map(q=>X[q*3+1]),z=v.map(q=>X[q*3+2]);let plate=false;const s=x[0]>1.2&&x[1]>1.2&&x[2]>1.2?1:x[0]<-1.2&&x[1]<-1.2&&x[2]<-1.2?-1:0;
-        if(s&&Math.max(...y)>E7D.y0-.03&&Math.min(...y)<E7D.y1+.03)for(let d=0;d<Z.length;d++){const zc=Z[d];if(Math.max(...z)<zc-.48||Math.min(...z)>zc+.48)continue;
-          if(over){const inn=[0,1,2].every(k=>Math.abs(z[k]-zc)<.478&&y[k]>.985&&y[k]<2.98);if(!inn)continue;
-            if(KD.pl.test(p.tag)&&[0,1,2].every(k=>Math.abs(z[k]-zc)>.4||y[k]<1.13||y[k]>2.83)){plate=true;break;}
-            if(Math.max(...y)<1.07)continue;drop[s].add(keep.length/3);const m=lf[s][d];if(!m.has(p.mat))m.set(p.mat,{ks,W,P:[]});m.get(p.mat).P.push(v.map(V));break;}
-          else{drop[s].add(keep.length/3);cl[s].push(v.map(V));break;}}
-        if(plate){gone=true;continue;}keep.push(...v);}
-      const mk=(idx,add)=>{const q=new THREE.BufferGeometry(),n0=at.position.count;let nv=0;for(const P of add)nv+=P.length;const I=idx.slice();let u=n0;for(const P of add){for(let k=1;k<P.length-1;k++)I.push(u,u+k,u+k+1);u+=P.length;}
-        let o=0;ks.forEach((k,j)=>{const w=W[j],A=at[k].array;if(!nv){q.setAttribute(k,at[k]);o+=w;return;}const B=new Float32Array((n0+nv)*w);B.set(A);let b=n0*w;for(const P of add)for(const v of P)for(let h=0;h<w;h++)B[b++]=v[o+h];q.setAttribute(k,new THREE.BufferAttribute(B,w));o+=w;});q.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));q.boundingSphere=g.boundingSphere;return q;};
-      for(const s of [-1,1]){if(!drop[s].size)continue;const add=[];for(const tri of cl[s]){let R=[tri];for(let d=0;d<Z.length;d++){const N=[];for(const P of R){const q=e7Clip(P,O,Z[d],N);if(q){const m=lf[s][d];if(!m.has(p.mat))m.set(p.mat,{ks,W,P:[],sh:p.tag==='shell'});m.get(p.mat).P.push(q);if(p.tag==='shell'){const e=m.pf||(m.pf=[]);for(const v of q)e.push([v[1],Math.abs(v[0]),v[2]]);}}}R=N;}add.push(...R);}
-        const I=[];for(let i=0;i<keep.length;i+=3)if(!drop[s].has(i/3))I.push(keep[i],keep[i+1],keep[i+2]);op[s]=mk(I,add);}
-      if(gone)p.ge=mk(keep,[]);if(op[1]||op[-1])p.go=op;}
-    /* leaves, seams, deck */
-    c.dr={};const sp=[],sn=[];for(const s of [-1,1]){const dp=[],dc=[],L=[];Z.forEach((zc,d)=>{const m=lf[s][d],pf=(m.pf||[[1,KD.xf,zc],[3,KD.xf,zc]]).sort((a,b)=>a[0]-b[0]),dir=zc>0?-1:1;
-        const xs=(y,z)=>{let a=pf[0],b=pf[pf.length-1];for(const q of pf){if(q[0]<=y)a=q;else{b=q;break;}}const t=b[0]-a[0]>1e-6?clamp((y-a[0])/(b[0]-a[0]),0,1):0;return a[1]+(b[1]-a[1])*t;};
-        const n=Fi.length;for(let i=0;i<n;i++){const j=(i+1)%n,q=[Fo[i],Fo[j],Fr[j],Fr[i]].map(w=>[s*(xs(w[1])+.005),w[1],zc+w[0]]);for(const k of [0,1,2,0,2,3]){sp.push(...q[k]);sn.push(s,0,0);}}
-        /* leaf */
-        const gs=[];for(const [mat,o] of m){const g=new THREE.BufferGeometry(),P=[];for(const q of o.P)for(let k=1;k<q.length-1;k++)P.push(q[0],q[k],q[k+1]);let u=0;o.ks.forEach((k,j)=>{const w=o.W[j],B=new Float32Array(P.length*w);P.forEach((v,i)=>{for(let h=0;h<w;h++)B[i*w+h]=v[u+h];});g.setAttribute(k,new THREE.BufferAttribute(B,w));u+=w;});gs.push([g,mat]);}
-        {const p=[],nn=[];for(let i=0;i<n;i++){const j=(i+1)%n,A=Fi[i],B=Fi[j],l=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nz=(B[1]-A[1])/l,ny=-(B[0]-A[0])/l,q=[[A,0],[B,0],[B,.04],[A,.04]].map(([w,e])=>[s*(xs(w[1])-e),w[1],zc+w[0]]);for(const k of [0,1,2,0,2,3]){p.push(...q[k]);nn.push(0,ny,nz);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));gs.push([g,M.MT.steel||M.MT.cream]);}
-        L.push({gs,dir});
-        /* deck: colours as seen on the screen */
-        const C=(r,g,b)=>[r,g,b].map(v=>Math.pow(v/255,2.2)),K=KD.c(c.no),DK=C(...K.DK),WH=C(...K.WH),FL=C(...K.FL),CE=C(...K.CE),DR=C(...K.DR),SD=C(...(K.SD||K.DR)),X0=KD.X0,X1=KD.X1,XS=KD.xf-.015,GL=C(196,208,216),LT=[1.5,1.42,1.28],YE=C(214,176,44),ME=C(150,152,154);
-        const Q=(p,k,f)=>{for(const i of [0,1,2,0,2,3]){const w=p[i],h=(f||1)*(.72+.28*clamp((w[0]+1.5)/3,0,1));dp.push(s*w[0],w[1],zc+dir*w[2]);dc.push(k[0]*h,k[1]*h,k[2]*h);}};
-        for(let i=0;i<n;i++){const j=(i+1)%n,A=Fi[i],B=Fi[j];Q([[xs(A[1]),A[1],dir*A[0]],[xs(B[1]),B[1],dir*B[0]],[X0,B[1],dir*B[0]],[X0,A[1],dir*A[0]]],DK,A[1]>2.8?.7:1);}
-        const ZW=.64,Y0=1.28,Y1=3.1,xo=xs(1.03);
-        Q([[xo-.012,Y0,-.449],[xo-.012,Y0,.449],[X0,Y0,.449],[X0,Y0,-.449]],ME);Q([[xo-.012,.98,-.449],[xo-.012,.98,.449],[xo-.012,Y0,.449],[xo-.012,Y0,-.449]],ME,.55);Q([[xo-.08,Y0+.002,-.449],[xo-.08,Y0+.002,.449],[xo-.15,Y0+.002,.449],[xo-.15,Y0+.002,-.449]],YE);
-        Q([[X0,Y0,-ZW],[X0,Y0,ZW],[X1,Y0,ZW],[X1,Y0,-ZW]],FL);Q([[X0,Y1,-ZW],[X0,Y1,ZW],[X1,Y1,ZW],[X1,Y1,-ZW]],CE);Q([[.35,Y1-.004,-.3],[.35,Y1-.004,.3],[.15,Y1-.004,.3],[.15,Y1-.004,-.3]],LT);
-        const zq=(z,x0,x1,y0,y1,k,f)=>Q([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],k,f),xq=(x,z0,z1,y0,y1,k,f)=>Q([[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]],k,f);
-        for(const e of [-1,1]){const z=e*ZW,i=v=>z-e*v;zq(z,X0,X1,Y0,Y1,WH,e>0?1:.94);if(K.LO)zq(i(.002),X0,X1,Y0,2.02,K.LOc=C(...K.LO));zq(i(.004),X0,X1,Y0,Y0+.1,DK);zq(i(.006),X0,X0-.12,Y0,Y1,DK);zq(i(.006),.56,-.56,Y0,3.02,DK);zq(i(.01),.45,-.45,Y0+.02,2.94,DR);zq(i(.014),.17,-.17,2.02,2.72,e>0?C(236,226,206):C(120,122,124));for(const x of [1.22,-1.2])zq(i(.05),Math.sign(x)*(Math.abs(x)+Math.abs(x>0?X0:X1)-1.5)+.016,Math.sign(x)*(Math.abs(x)+Math.abs(x>0?X0:X1)-1.5)-.016,1.95,2.75,C(236,236,234));}   /* the saloon side (+) has light behind its window */
-        xq(X1,-ZW,ZW,Y0,Y1,DK);xq(X1+.01,-.44,.44,Y0+.03,2.92,SD);xq(X1+.014,-.2,.2,2.1,2.74,GL);xq(X1+.016,-.44,.44,Y0+.03,Y0+.15,ME,.8);});
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(dc,3));c.dr[s]={L,dk:g};}
-    const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sg.setAttribute('normal',new THREE.Float32BufferAttribute(sn,3));sg.computeBoundingSphere();c.parts.push({ge:sg,mat:rub,tag:'seam',an:null});}}
+/* colours of the deck behind the doors (photos of 2026-12-22, looked at only; sizes inside are estimates). E7: white walls, dark brown frames, dark red floor, the saloon door gold brown (car 11 brown, Gran Class car 12 red). E8: light wood above, dark grey below, charcoal frames and side doors, red-brown floor. E3-2000 like the E8 (same refit colours assumed), E4 plain light grey: assumed */
+const E7K={E7:{c:no=>({DK:[74,56,48],WH:[214,210,202],LO:null,FL:[92,52,46],CE:[120,108,100],DR:no===12?[98,30,30]:no===11?[112,82,62]:[158,122,78]})},
+  E8:{c:()=>({DK:[62,60,68],WH:[204,190,164],LO:[84,80,88],FL:[104,58,50],CE:[116,92,74],DR:[184,164,134],SD:[74,74,84]})},E4:{c:()=>({DK:[96,98,102],WH:[206,206,202],LO:null,FL:[96,92,92],CE:[150,150,148],DR:[176,178,182]})}};E7K.E3=E7K.E8;
 /* E6: the delivered model has the whole deck and the door leaves as plates of their own (an outer and an inner face, 16 triangles each, set back in the frame). They only have to be taken out of the body and slid. Passenger doors only (the crew doors of cars 11 and 17 stay) */
 function e6Cut(M){for(const c of M.cars){const z0={11:-9.24,12:1.8,17:9.32}[c.no]||8.3,L={'1':[],'-1':[]};let w=0;for(const p of c.parts){if(p.tag!=='body')continue;const g=p.ge,a=g.attributes.position,ix=g.index?g.index.array:Uint32Array.from({length:a.count},(_,i)=>i),go={};
     for(const s of [1,-1]){const A=[],B=[];let y1=0,y0=9,za=9,zb=-9;for(let i=0;i<ix.length;i+=3){const v=[ix[i],ix[i+1],ix[i+2]];if(v.every(q=>{const x=a.getX(q)*s,y=a.getY(q);return x>1.26&&x<1.39&&y>1.29&&y<3.295&&Math.abs(a.getZ(q)-z0)<.52;})){A.push(...v);for(const q of v){const y=a.getY(q),z=a.getZ(q)-z0;y0=Math.min(y0,y);y1=Math.max(y1,y);za=Math.min(za,z);zb=Math.max(zb,z);}}else B.push(...v);}
@@ -6672,45 +6629,34 @@ function e7Door(c,e,sx,d){const C=c.src;if(!C.dr)return;const s=e>.001&&d<700?sx
     for(const k in c.dg){const on=+k===s;c.dg[k].dk.visible=on;if(!on)for(const l of c.dg[k].lf)l.g.visible=false;}}
   if(!s)return;const f=t=>t*t*(3-2*t),a=f(clamp(e/.15,0,1)),b=f(clamp((e-.12)/.88,0,1));for(const l of c.dg[s].lf){l.g.visible=e<.995;if(!l.g.visible)continue;l.g.matrix.makeTranslation(-s*l.i*a,0,l.dir*l.w*b);l.g.matrixWorldNeedsUpdate=true;}}
 /* one set of cars (own Object3D per set, geometry and materials shared) */
-function miniSet(S,k){S.mini=S.mini||{};if(S.mini[k])return S.mini[k];const M=MINI.M[k],o={k,cars:[],t:null};
+function miniSet(S,k){S.mini=S.mini||{};if(S.mini[k])return S.mini[k];const M=MINI.M[k];if(M.kit)return S.mini[k]=kitSet(S,k);const o={k,cars:[],t:null};
   MINI.stG=MINI.stG||new THREE.BoxGeometry(.34,.035,.95);const sm=M.MT.steel||M.MT.lower||M.cars[0].parts[0].mat,DZ=MINIDZ[k]||{d:[]};
   for(const c of M.cars){const gp=new THREE.Group();gp.matrixAutoUpdate=false;gp.visible=false;const lamps=[],steps=[],lp={},an={};for(const p of c.parts){const m=new THREE.Mesh(p.ge,p.mat);m.name=p.tag;m.userData.part=p;m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;
       if(p.an){let a=an[p.tag];if(!a){const g=new THREE.Group();g.matrixAutoUpdate=false;gp.add(g);a=an[p.tag]={g,an:p.an,k:p.tag.replace(/\d+$/,'')};}a.g.add(m);}else gp.add(m);if(/^lens_(day|tail)$/.test(p.tag))lamps.push(m);if(/^(head|tail)_o(n|ff)$/.test(p.tag))(lp[p.tag]=lp[p.tag]||[]).push(m);}
     for(const z of (Object.keys(an).some(t=>/^step\d*$/.test(t))?[]:(DZ[c.no]||DZ.d)))for(const sx of [-1,1]){   /* box steps only for models without their own */const m=new THREE.Mesh(MINI.stG,sm);m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;m.userData={z,sx};gp.add(m);steps.push(m);}
-    const A=Object.values(an),cc={gp,src:c,ds:0,dg:{},L:c.L,no:c.no,lamps,steps,lp,stA:A.filter(a=>a.k==='step'),cpA:A.filter(a=>a.k==='cp'||a.k==='bar')};if(c===M.cars[0]&&!cc.cpA.length&&typeof cpCut==='function')miniCp(M,cc);S.cars.add(gp);o.cars.push(cc);}S.mini[k]=o;return o;}
-/* 2026-12-22 (user: open the covers and couple): the coupling nose (car 11, +z) gets the same treatment as the E5's car 10 (cpCut in e5out.js): the tip beyond zc splits into two cover halves that swing out, gear in the opening */
-function miniCp(M,cc){if(!M.cut){let zt=-1e9;for(const c of M.cars[0].parts){c.ge.computeBoundingBox();zt=Math.max(zt,c.ge.boundingBox.max.z);}const zc=zt-CPL,P=[],cap=[];
-    for(const c of M.cars[0].parts){if(c.ge.boundingBox.max.z<=zc)continue;const a=c.ge.attributes,l=[{n:'position',a:a.position},{n:'normal',a:a.normal}];if(a.uv)l.push({n:'uv',a:a.uv});const r=cpCut(l,c.ge.index,zc);cap.push(...r.cap);
-      /* the side doors open in this version of the body too (car 11) */if(c.go){r.go={};for(const s of [-1,1]){const g=c.go[s];if(!g)continue;const X=g.attributes.position,ix=g.index.array,I=[];for(let i=0;i<ix.length;i+=3)if(X.getZ(ix[i])<=zc&&X.getZ(ix[i+1])<=zc&&X.getZ(ix[i+2])<=zc)I.push(ix[i],ix[i+1],ix[i+2]);const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));r.go[s]=q;}}P.push({c,r});}
-    M.cut={zc,P,cap:cpHull(cap)};}
-  const U=M.cut,mk=(at,mat,ix)=>{const g=new THREE.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);if(ix)g.setIndex(new THREE.BufferAttribute(ix,1));const m=new THREE.Mesh(g,mat);m.matrixAutoUpdate=false;m.frustumCulled=false;m.visible=false;return m;};
-  const hv=new THREE.Group(),Lg=new THREE.Group(),Rg=new THREE.Group(),org=[];for(const g of [hv,Lg,Rg]){g.matrixAutoUpdate=false;g.visible=false;cc.gp.add(g);}
-  for(const {c,r} of U.P){const m0=cc.gp.children.find(x=>x.isMesh&&x.geometry===c.ge);if(!m0)continue;org.push(m0);const a=m0.geometry.attributes,rest={position:a.position,normal:a.normal};if(a.uv)rest.uv=a.uv;
-    for(const m of [mk(rest,m0.material,r.keep),mk(r.seam,m0.material)]){m.visible=true;hv.add(m);if(r.go&&m.geometry.index){m.userData.part={ge:m.geometry,go:r.go};(cc.xm=cc.xm||[]).push(m);}}const l=mk(r.L,m0.material),q=mk(r.R,m0.material);l.visible=q.visible=true;Lg.add(l);Rg.add(q);}
-  const gear=cpGear(U.cap,U.zc,CPG/2);hv.add(gear);cc.cp={org,hv,Lg,Rg,hx:gear.userData.hx,zc:U.zc};}
-function miniHide(S){if(S.mini)for(const k in S.mini)for(const c of S.mini[k].cars)c.gp.visible=false;}
+    const A=Object.values(an),cc={gp,src:c,ds:0,dg:{},L:c.L,no:c.no,lamps,steps,lp,stA:A.filter(a=>a.k==='step'),cpA:A.filter(a=>a.k==='cp'||a.k==='bar')};S.cars.add(gp);o.cars.push(cc);}S.mini[k]=o;return o;}
+function miniHide(S,ex){if(S.mini)for(const k in S.mini)if(k!==ex){for(const c of S.mini[k].cars)c.gp.visible=false;if(S.mini[k].kit)kitHide(S.mini[k]);}}
 /* E5 car 10: its Aomori-end tip in the car frame (the E8's car 11 touches it) */
 function miniZ10(){if(MINI.Z10==null){let m=0;const p=E5O.car[10]&&E5O.car[10].o&&E5O.car[10].o.position.array;if(p)for(let i=2;i<p.length;i+=3)if(p[i]>m)m=p[i];if(!m)return 13.9;MINI.Z10=m;}return MINI.Z10;}
 /* put the E8 from s0 on (its car-11 end; q = +1 when s grows toward Aomori). Each car's +z (car 11's nose) looks back toward Tokyo.
    lamp11: 0 off (coupled) / 1 tail; car 17 leads with its head lamps. st: step out 0..1, sd = platform side as a world vector (or null) */
-function miniPlace(S,o,s0,f,q,lamp11,st,sd){const v=MINI.v,cp=camera.getWorldPosition(v[5]),zm=Math.tan(camera.fov*Math.PI/360)/.577,MT=MINI.M[o.k].MT;let u=0;
+function miniPlace(S,o,s0,f,q,lamp11,st,sd){const v=MINI.v,cp=camera.getWorldPosition(v[5]),zm=Math.tan(camera.fov*Math.PI/360)/.577,MT=MINI.M[o.k].MT;let u=0;if(o.kit)KIT.u.nt.value=Math.max(1-SKY.day,tunF);
   for(const c of o.cars){const sc=s0+q*(u+c.L/2),hb=Math.min(7.07,c.L/2-3);u+=c.L;
     n7At(sc+q*hb,f,v[0]);n7At(sc-q*hb,f,v[1]);v[2].subVectors(v[1],v[0]);const kz=clamp(v[2].length()/(2*hb),.96,1.05);v[2].normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
     v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);const mid=v[0].add(v[1]).multiplyScalar(.5);c.gp.matrix.makeBasis(v[3],v[4],v[2].multiplyScalar(kz)).setPosition(mid);c.gp.matrixWorldNeedsUpdate=true;
-    const d=mid.distanceTo(cp);c.gp.visible=d*zm<1100;for(const m of c.gp.children){m.castShadow=d<300;}
-    const le=c.no===o.cars[0].no?lamp11:c.no===o.cars[o.cars.length-1].no?(S.mRear?1:2):0;for(const m of c.lamps){m.visible=le>0;if(le)m.material=le===2?MT.day||m.material:MT.tail||m.material;}
+    const d=mid.distanceTo(cp);c.gp.visible=d*zm<1100;if(!o.kit)for(const m of c.gp.children){m.castShadow=d<300;}
+    const le=c.no===o.cars[0].no?lamp11:c.no===o.cars[o.cars.length-1].no?(S.mRear?1:2):0;if(o.kit){c.dz=d*zm;c.lel=le;if(c.gp.visible)kitCar(S,o,c,d,d*zm,le,st>0?st:0,typeof sd==='number'?sd:sd?Math.sign(v[3].dot(sd))||1:0,c===o.cars[0]?S.cpv||0:0);continue;}for(const m of c.lamps){m.visible=le>0;if(le)m.material=le===2?MT.day||m.material:MT.tail||m.material;}
     for(const k in c.lp){const on=k==='head_on'?le===2:k==='tail_on'?le===1:k==='head_off'?le!==2:le!==1;for(const m of c.lp[k])m.visible=on;}   /* E6: own on / off lamp parts */
     if(c.cpA.length){const cv=c===o.cars[0]?S.cpv||0:0;for(const a of c.cpA)miniAn(a,cv);}   /* E6: its own coupler covers swing open and the coupler comes out (car 11 only) */
-    if(c.cp){const cv=S.cpv||0,on=cv>.001;for(const m of c.cp.org)m.visible=!on;c.cp.hv.visible=on;c.cp.Lg.visible=c.cp.Rg.visible=on&&cv<.97;if(on){c.cp.hv.matrix.identity();cpHinge(c.cp.Lg.matrix,MINI.I4||(MINI.I4=new THREE.Matrix4()),1,c.cp.hx,c.cp.zc,cv);cpHinge(c.cp.Rg.matrix,MINI.I4,-1,c.cp.hx,c.cp.zc,cv);for(const g of [c.cp.hv,c.cp.Lg,c.cp.Rg])g.matrixWorldNeedsUpdate=true;}}
     const sx=typeof sd==='number'?sd:sd?Math.sign(v[3].dot(sd))||1:0,e=st>0?st*st*(3-2*st):0;   /* x of the car frame toward the platform */
     {const es=e;for(const a of c.stA){const on=es>0&&Math.sign(a.an.p[0])===sx&&d<400;miniAn(a,on?es:0);}}   /* E6: the model's folding steps */
     if(c.src.dr)e7Door(c,st>0?st:0,sx,d);
-    for(const m of c.steps){const on=e>0&&m.userData.sx===sx&&d<400;m.visible=on;if(on){m.matrix.makeTranslation(sx*(1.30+.30*e),1.152,m.userData.z);m.matrixWorldNeedsUpdate=true;}}}}
+    for(const m of c.steps){const on=e>0&&m.userData.sx===sx&&d<400;m.visible=on;if(on){m.matrix.makeTranslation(sx*(1.30+.30*e),1.152,m.userData.z);m.matrixWorldNeedsUpdate=true;}}}if(o.kit)kitAfter(S,o,s0,q,cp);}
 /* called from e5oPut: c = E5 middle on the line, X = S.n7 (X.po / X.psd = the doors of the frame before). Returns true while coupled */
 function miniPut(S,c,f,q,X){const L=S===OWN?SV:S.lab,m=MINIK(L);if(!m){miniHide(S);S.mpk=null;return false;}
   if(!miniLoad(m.k)||typeof E5O==='undefined'){miniHide(S);return false;}
   const o=miniSet(S,m.k),cut=ST.find(x=>x.key===m.at),tip=c+q*(25*4.5+miniZ10()+.25),v=S===OWN?G.v:X.v||0,td=miniTdep(L,cut),stop=SP17(cut,L);S.mRear=L.up?1:0;
-  if(L.up){if(!cut||c>cut.stopPos){miniHide(S);return false;}for(const k in S.mini)if(k!==m.k)for(const x of S.mini[k].cars)x.gp.visible=false;miniPlace(S,o,tip,f,q,0,0,null);return true;}   /* 2026-12-22 oncoming up train: the mini runs coupled behind car 10 south of where it joined (Morioka / Fukushima), car 17 shows its tail lamps */   /* where the E5 driver's seat stops while coupled */
+  if(L.up){if(!cut||c>cut.stopPos){miniHide(S);return false;}miniHide(S,m.k);miniPlace(S,o,tip,f,q,0,0,null);return true;}   /* 2026-12-22 oncoming up train: the mini runs coupled behind car 10 south of where it joined (Morioka / Fukushima), car 17 shows its tail lamps */   /* where the E5 driver's seat stops while coupled */
   const cS=S===OWN?stop-FO220()-OMID():stop-N7MID-q*E5SH,near=Math.abs(c-cS)<60;   /* c of the E5 when it stands at the stop (own: ownPlace gets G.s - FO220, e5oPut c = that - OMID; traffic: stopPos - N7MID, then - E5SH) */
   if(S.mpk&&(c-cS)*q<-90)S.mpk=null;   /* moved back before the split station by the menu: coupled again */
   if(!S.mpk&&(c-cS)*q>90){miniHide(S);return false;}   /* 2026-12-22: past the split station without having stopped there (moved by the menu, or first seen there): the mini has gone */
@@ -6723,7 +6669,7 @@ function miniPut(S,c,f,q,X){const L=S===OWN?SV:S.lab,m=MINIK(L);if(!m){miniHide(
   if(!S.mpk||G.time<ts){s0=tip;on=true;stp=near?Math.min(dl,clamp((ts-15-G.time)/2.5,0,1)):dl;}   /* coupled */
   else{const t=G.time-ts,dd=t<22?.32*t*t:.32*484+14*(t-22);if(dd<700&&G.time-ts<400){s0=S.mpk.s0+q*dd;lamp=1;}}   /* the E8 pulls away ahead */
   if(s0==null){miniHide(S);return false;}
-  for(const k in S.mini)if(k!==m.k)for(const x of S.mini[k].cars)x.gp.visible=false;
+  miniHide(S,m.k);
   miniPlace(S,o,s0,f,q,lamp,stp,dl?sdv:null);return on;}
 
 /* E5 cab after the uncoupling: only the mini pulling away ahead is drawn, not the E5 one sits in */
@@ -6754,10 +6700,123 @@ function miniAn(a,f){const g=a.g,A=a.an;if(a.f===f)return;a.f=f;const M=MINI.M4|
    While the model loads nothing is shown; if it cannot be read the E5 stays. */
 function e7Put(S,c,f,q,X){if(MINI.st.E7===3)return false;
   for(let no=1;no<=10;no++)for(const m of X.k[no])m.visible=false;for(const sp of X.sp)sp.visible=false;if(X.d)X.d.m.visible=false;if(X.d.m2)X.d.m2.visible=false;if(X.cp){X.cp.gear.visible=false;for(const m of X.cp.m)m.visible=false;}X.mc=false;S.cpv=0;
-  if(!miniLoad('E7')){miniHide(S);return true;}const o=miniSet(S,'E7');for(const k in S.mini)if(k!=='E7')for(const x of S.mini[k].cars)x.gp.visible=false;
+  if(!miniLoad('E7')){miniHide(S);return true;}const o=miniSet(S,'E7');miniHide(S,'E7');
   S.mRear=X.dn?0:1;let s0=c-q*(25*4.5+miniZ10());if(S===OWN&&X.dn){let L=0;for(const x of o.cars)L+=x.L;s0=c+q*(25*4.5+miniZ10()-L);}/* own down train: the nose of car 12 where the E5's would be (FO220 puts the driver there) */
   miniPlace(S,o,s0,f,q,X.dn?1:2,X.psd?X.po:0,X.psd||null);return true;}   /* the car's +z looks toward Tokyo, the E5's away from it: x (and so the door side) is the other way round, hence psd without the minus of miniPut */
 MINI.t=()=>({OWN,camera,G,scene,renderer,P,STK,UPS,UP,PK,wl:s=>waitList(s)});   /* test hook */
+
+/* ---- 2026-12-22: the exteriors handed over by the user (E3 / E4 / E7 / E8, raw/handoff_20261222), packed by tools/kit2app.py into carN/EN.bin. Every triangle of the models is there; only the packing is ours.
+   One set = groups per car (MINI's miniSet / miniPlace use them): near = all layers, further = a coarse copy ('f', beyond KIT.F m), far = a coarser one ('h', beyond KIT.H m; it is also the shadow caster near by).
+   Bogies and wheels are drawn as instances (wheels turn). Doors: the leaves are index ranges of the body, so a shut car is one call; an open side takes the version without its leaves + the sliding leaves + a deck box (sizes and colours of the deck: E7K, photos looked at only). */
+const KIT={F:120,H:400,D:75,I:105,B:230,u:{nt:{value:0},wv:{value:null}},W:.43,Qx:null};
+{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;KIT.u.wv.value=t;};im.src='car8/wave.jpg';const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.fillStyle='rgb(128,128,255)';g.fillRect(0,0,1,1);KIT.u.wv.value=new THREE.CanvasTexture(c);}
+/* palette material: t = glass, s = both sides, e = lamp gain. The values of a triangle's material come from a small picture (4 texels a row: colour + alpha / rough, metal, clearcoat, its roughness / glow + kind / wave) */
+function kitMat(tex,o){const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,metalness:0,clearcoat:1,clearcoatRoughness:.1,emissive:0x000000,envMap:typeof ENVT!=='undefined'?ENVT:null,envMapIntensity:1.1,side:o.s?THREE.DoubleSide:THREE.FrontSide});
+  if(o.t){m.transparent=true;m.depthWrite=false;}
+  m.onBeforeCompile=sh=>{if(typeof stPatch==='function')stPatch(sh);Object.assign(sh.uniforms,{kPal:{value:tex},kNt:KIT.u.nt,kWv:KIT.u.wv,kE:{value:o.e==null?1:o.e}});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','attribute vec4 aM;uniform highp sampler2D kPal;flat varying vec4 vK0,vK1,vK2;flat varying float vKw;varying vec3 vKs,vKt;varying vec2 vKu;\n#include <common>')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n{int r=int(aM.x+.5);vK0=texelFetch(kPal,ivec2(0,r),0);vK1=texelFetch(kPal,ivec2(1,r),0);vK2=texelFetch(kPal,ivec2(2,r),0);vKw=texelFetch(kPal,ivec2(3,r),0).x;vKs=aM.yzw/255.;vec3 lp=position*'+KIT.q+';vKu=vec2(lp.x,abs(lp.z)-lp.y)/6.;vKt=normalize(normalMatrix*vec3(1.,0.,0.));}');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','uniform float kNt,kE;uniform sampler2D kWv;flat varying vec4 vK0,vK1,vK2;flat varying float vKw;varying vec3 vKs,vKt;varying vec2 vKu;\n#include <common>')
+      .replace('#include <color_fragment>','diffuseColor.rgb=vK0.rgb*vKs;diffuseColor.a=vK0.a;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vK1.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vK1.y;')
+      .replace('#include <clearcoat_normal_fragment_maps>','if(vKw>0.){vec2 w=(texture2D(kWv,vKu).xy*2.-1.)*vKw;vec3 T=normalize(vKt),B=normalize(cross(clearcoatNormal,T)+1e-5);clearcoatNormal=normalize(clearcoatNormal+T*w.x+B*w.y);}')
+      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vK2.rgb*kE;if(vK2.w>.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.86)*kNt*(vK2.w>1.5?.05:.62);')
+      .replace('#include <lights_physical_fragment>',THREE.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;','material.clearcoat = vK1.z;').replace('material.clearcoatRoughness = clearcoatRoughness;','material.clearcoatRoughness = vK1.w;'))
+      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(vK2.w>.5){reflectedLight.directDiffuse*=.22;reflectedLight.directSpecular*=.1;reflectedLight.indirectDiffuse*=.7;}');
+    if(o.t)sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n{vec3 sp=reflectedLight.directSpecular+reflectedLight.indirectSpecular;float l=clamp(max(sp.r,max(sp.g,sp.b)),0.,1.);gl_FragColor.a=diffuseColor.a+(1.-diffuseColor.a)*l;}');};
+  m.customProgramCacheKey=()=>'kit1'+(o.t?'t':'');if(typeof TRM!=='undefined')TRM.push(m);return m;}
+const kitIdle=()=>new Promise(r=>setTimeout(r,0));
+async function kitParse(k,ab){const R=new Uint8Array(await new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),hl=new DataView(R.buffer).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(R.subarray(4,4+hl))),q=KIT.q=H.q;let o=4+hl;
+  const wrap=v=>((v+32768)&65535)-32768;
+  const dec=l=>{const n=l.nv,m=l.ni,P=new Int32Array(n*3),N=new Int8Array(n*4),M=new Uint8Array(n*4),uv=l.uv?new Float32Array(n*2):null;
+    for(let c=0;c<3;c++){const a=o,b=o+n,of=l.o[c];let v=0;for(let i=0;i<n;i++){const z=R[a+i]|R[b+i]<<8;v+=(z>>>1)^-(z&1);P[i*3+c]=of+wrap(v-40000-of);}o+=2*n;}
+    for(let c=0;c<3;c++){let v=0;for(let i=0;i<n;i++){v=v+R[o+i]&255;N[i*4+c]=v-128;}o+=n;}
+    {let v=0;for(let i=0;i<n;i++){v=v+R[o+n+i]&255;M[i*4]=R[o+i];M[i*4+2]=v;M[i*4+1]=v+R[o+2*n+i];M[i*4+3]=v+R[o+3*n+i];}o+=4*n;}
+    if(uv)for(let c=0;c<2;c++){let v=0;for(let i=0;i<n;i++){const z=R[o+i]|R[o+n+i]<<8;v+=(z>>>1)^-(z&1);uv[i*2+c]=(v&65535)/65535;}o+=2*n;}
+    const I=new Uint32Array(m);{let h=0;for(let i=0;i<m;i++){const v=h-(R[o+i]|R[o+m+i]<<8|R[o+2*m+i]<<16);I[i]=v;if(v===h)h++;}o+=3*m;}
+    return{n,P,N,M,uv,I};};
+  /* several layers of a unit as one buffer with one centre; rg = index range of each */
+  const join=(D,ks)=>{ks=ks.filter(x=>D[x]);if(!ks.length)return null;let n=0,m=0;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const x of ks){const P=D[x].P;n+=D[x].n;m+=D[x].I.length;for(let i=0;i<P.length;i++){const c=i%3,v=P[i];if(v<lo[c])lo[c]=v;if(v>hi[c])hi[c]=v;}}
+    const C=lo.map((v,i)=>Math.round((v+hi[i])/2)),p=new Int16Array(n*4),N=new Int8Array(n*4),M=new Uint8Array(n*4),I=new Uint32Array(m),uv=D[ks[0]].uv?new Float32Array(n*2):null,rg={};let a=0,b=0;
+    for(const x of ks){const L=D[x];for(let i=0;i<L.n;i++){const j=(a+i)*4;p[j]=L.P[i*3]-C[0];p[j+1]=L.P[i*3+1]-C[1];p[j+2]=L.P[i*3+2]-C[2];p[j+3]=1;}N.set(L.N,a*4);M.set(L.M,a*4);if(uv&&L.uv)uv.set(L.uv,a*2);for(let i=0;i<L.I.length;i++)I[b+i]=L.I[i]+a;rg[x]=[b,b+L.I.length];a+=L.n;b+=L.I.length;}
+    const A={position:new THREE.BufferAttribute(p,4),normal:new THREE.BufferAttribute(N,4,true),aM:new THREE.BufferAttribute(M,4)};if(uv)A.uv=new THREE.BufferAttribute(uv,2);
+    const r=Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2+1,geo=pick=>{const g=new THREE.BufferGeometry();for(const x in A)g.setAttribute(x,A[x]);let ix=I;if(pick){const L=ks.filter(pick);let c=0;for(const x of L)c+=rg[x][1]-rg[x][0];ix=new Uint32Array(c);c=0;for(const x of L){ix.set(I.subarray(rg[x][0],rg[x][1]),c);c+=rg[x][1]-rg[x][0];}}
+      g.setIndex(new THREE.BufferAttribute(ix,1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),r);return g;};
+    return{geo,rg,P:p,I,C,mx:new THREE.Matrix4().makeTranslation(C[0]*q,C[1]*q,C[2]*q).scale(new THREE.Vector3(q,q,q))};};
+  const U=[];for(const u of H.u){const D={};for(const x in u.l)D[x]=dec(u.l[x]);await kitIdle();const dk=Object.keys(D).filter(x=>/^L\d[+-]$/.test(x)),dg=Object.keys(D).filter(x=>/^L\d[+-]g$/.test(x)),V={dr:u.dr,n:u.n,L:{}};
+    for(const x in D){if(/^L\d/.test(x)||x==='p'||x==='g')continue;const J=join(D,[x]);V.L[x]={J,ge:J.geo()};}
+    for(const [x,ds] of [['p',dk],['g',dg]]){const J=join(D,[x,...ds]);if(!J)continue;const L=V.L[x]={J,ge:J.geo()};if(ds.length){L.go={};L.lf={};for(const s of ['+','-']){L.go[s]=J.geo(y=>y===x||y[2]!==s);u.dr.forEach((d,i)=>{const nm='L'+i+s+(x==='g'?'g':'');if(D[nm])(L.lf[s]=L.lf[s]||[])[i]=J.geo(y=>y===nm);});}}}
+    U.push(V);await kitIdle();}
+  const np=H.pal.length,T=new Float32Array(np*16);H.pal.forEach((p,i)=>T.set([...p.c,p.r,p.m,p.cc,p.cr,...p.e,p.f,p.w,0,0,0],i*16));const tex=new THREE.DataTexture(T,4,np,THREE.RGBAFormat,THREE.FloatType);tex.needsUpdate=true;
+  const MT={o:kitMat(tex,{}),s:kitMat(tex,{s:1}),g:kitMat(tex,{t:1}),on:kitMat(tex,{e:1}),off:kitMat(tex,{e:0}),tl:kitMat(tex,{e:60})};MT.dk=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.25,envMap:typeof ENVT!=='undefined'?ENVT:null});/* cab screens and labels seen from outside: dark, the delivered pictures are not used (user 2026-12-22: only our own screens) */MT.sh=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  const pi=n=>H.pal.findIndex(p=>p.n===n);if(pi('lampref')>=0){const p=H.pal[pi('lampref')];MT.ref=new THREE.MeshStandardMaterial({color:new THREE.Color(...p.c.slice(0,3)),roughness:p.r,metalness:p.m,envMap:typeof ENVT!=='undefined'?ENVT:null,emissive:0xffffff});if(typeof stPatch==='function'){MT.ref.onBeforeCompile=sh=>stPatch(sh);MT.ref.customProgramCacheKey=()=>'kitref';}TRM.push(MT.ref);MT.refE=p.e;
+    MT.ref.emissiveMap=await new Promise(r=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;r(t);};im.onerror=()=>r(null);im.src='car8/lampref.jpg';});}
+  /* cars, + the doors in the car frame: z of the centre, half width, height, profile (y -> half width of the shell) */
+  const cars=H.cars.map(c=>{const p=c.p.map(x=>({u:x.u,n:x.n,m:new THREE.Matrix4().fromArray(x.m)})),dr=[];for(const x of p)U[x.u].dr.forEach((d,i)=>{const e=x.m.elements,cx=(d.x[0]+d.x[1])/2;dr.push({p:x,i,z:e[2]*cx+e[14],hw:(d.x[1]-d.x[0])/2,y0:d.y[0]+e[13],y1:d.y[1]+e[13],pr:d.pr,sg:Math.sign(e[8])||1});});
+    return{no:c.no,L:c.L,num:c.num,far:c.far,p,dr,dk:{}};}).sort((a,b)=>a.no-b.no);
+  if(typeof MINIDZ!=='undefined'){const z=MINIDZ[k]=Object.assign({},MINIDZ[k]&&MINIDZ[k].o?{o:MINIDZ[k].o}:{});for(const c of cars)z[c.no]=c.dr.map(d=>d.z);z.d=z[cars[1].no];}
+  MINI.M[k]={k,kit:1,cars,U,MT,H,an:H.an,lp:H.lp};if(typeof kitMarks==='function')try{kitMarks(MINI.M[k]);}catch(e){console.warn('kit marks',k,e);}}
+/* ---- deck behind an open door (seen from outside), car frame, side s */
+function kitDeck(K,no,D,s){const dp=[],dc=[],C=c=>c.map(v=>Math.pow(v/255,2.2)),c0=K.c(no),DK=C(c0.DK),WH=C(c0.WH),FL=C(c0.FL),CE=C(c0.CE),DR=C(c0.DR),SD=C(c0.SD||c0.DR),GL=C([196,208,216]),LT=[1.5,1.42,1.28],YE=C([214,176,44]),ME=C([150,152,154]);
+  for(const d of D){const zc=d.z,dir=zc>0?-1:1,xs=y=>{const P=d.pr;let i=0;while(i<P.length-2&&P[i+1][0]<y)i++;const a=P[i],b=P[i+1],t=clamp((y-a[0])/((b[0]-a[0])||1),0,1);return a[1]+(b[1]-a[1])*t;},X0=Math.min(xs(d.y0),xs(d.y1))-.09,X1=-X0,Y0=d.y0+.012,Y1=d.y1+.1,ZW=Math.max(.64,d.hw+.2),O=e7Out(d.hw-.004,d.y0+.004,d.y1-.004,.1,1),n=O.length;
+    const Q=(p,k,f)=>{for(const i of [0,1,2,0,2,3]){const w=p[i],h=(f||1)*(.72+.28*clamp((w[0]+1.5)/3,0,1));dp.push(s*w[0],w[1],zc+dir*w[2]);dc.push(k[0]*h,k[1]*h,k[2]*h);}};
+    for(let i=0;i<n;i++){const A=O[i],B=O[(i+1)%n];Q([[xs(A[1])-.004,A[1],dir*A[0]],[xs(B[1])-.004,B[1],dir*B[0]],[X0,B[1],dir*B[0]],[X0,A[1],dir*A[0]]],A[1]<d.y0+.02?ME:DK,A[1]>d.y1-.15?.7:1);}
+    const xo=xs(d.y0+.02);Q([[xo-.07,Y0+.004,-d.hw],[xo-.07,Y0+.004,d.hw],[xo-.13,Y0+.004,d.hw],[xo-.13,Y0+.004,-d.hw]],YE);
+    Q([[X0+.2,Y0,-ZW],[X0+.2,Y0,ZW],[X1,Y0,ZW],[X1,Y0,-ZW]],FL);Q([[X0,Y1,-ZW],[X0,Y1,ZW],[X1,Y1,ZW],[X1,Y1,-ZW]],CE);Q([[.35,Y1-.004,-.3],[.35,Y1-.004,.3],[.15,Y1-.004,.3],[.15,Y1-.004,-.3]],LT);
+    const zq=(z,x0,x1,y0,y1,k,f)=>Q([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],k,f),xq=(x,z0,z1,y0,y1,k,f)=>Q([[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]],k,f),W=X0-.14;
+    for(const e of [-1,1]){const z=e*ZW,i=v=>z-e*v;zq(z,X0,X1,Y0,Y1,WH,e>0?1:.94);if(c0.LO)zq(i(.002),X0,X1,Y0,Y0+.74,C(c0.LO));zq(i(.004),X0,X1,Y0,Y0+.1,DK);zq(i(.006),X0,X0-.12,Y0,Y1,DK);zq(i(.006),.56,-.56,Y0,Y0+1.74,DK);zq(i(.01),.45,-.45,Y0+.02,Y0+1.66,DR);zq(i(.014),.17,-.17,Y0+.74,Y0+1.44,e>0?C([236,226,206]):C([120,122,124]));for(const x of [W,-W])zq(i(.05),x+.016,x-.016,Y0+.67,Y0+1.47,C([236,236,234]));}
+    /* the wall beside the opening, inside (seen at an angle) and the far door */
+    for(const e of [-1,1])xq(X0,e*(d.hw-.004),e*ZW,Y0,Y1,DK,.9);xq(X1,-ZW,ZW,Y0,Y1,DK);xq(X1+.01,-d.hw,d.hw,Y0+.03,d.y1,SD);xq(X1+.014,-.2,.2,Y0+.82,Y0+1.46,GL);xq(X1+.016,-d.hw,d.hw,Y0+.03,Y0+.15,ME,.8);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(dc,3));g.computeBoundingSphere();return g;}
+/* the thickness of a leaf (4 cm), car frame, side s */
+function kitEdge(d,s){const O=e7Out(d.hw-.012,d.y0+.012,d.y1-.012,.095,1),n=O.length,p=[],c=[],xs=y=>{const P=d.pr;let i=0;while(i<P.length-2&&P[i+1][0]<y)i++;const a=P[i],b=P[i+1],t=clamp((y-a[0])/((b[0]-a[0])||1),0,1);return a[1]+(b[1]-a[1])*t;};
+  for(let i=0;i<n;i++){const A=O[i],B=O[(i+1)%n],q=[[A,.006],[B,.006],[B,.045],[A,.045]].map(([w,e])=>[s*(xs(w[1])-e),w[1],d.z+w[0]]);for(const k of [0,1,2,0,2,3]){p.push(...q[k]);const v=.32+.16*Math.abs(A[1]-B[1]>0?1:0);c.push(v,v,v*1.03);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeBoundingSphere();return g;}
+/* ---- one set */
+const KNL={p:'o',d:'o',i:'o',s:'s',e:'s',g:'g',scr:'dk',lab:'dk'};
+function kitSet(S,k){const M=MINI.M[k],o={k,kit:1,M,cars:[],bg:[]};MINI.dkm=MINI.dkm||new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const mesh=(ge,mat,to,n)=>{const m=new THREE.Mesh(ge,mat);m.name=n||'';m.matrixAutoUpdate=false;m.receiveShadow=true;to.add(m);return m;},cnt={};
+  for(const c of M.cars){const gp=new THREE.Group(),nr=new THREE.Group();for(const g of [gp,nr])g.matrixAutoUpdate=false;gp.visible=false;gp.add(nr);const cc={gp,nr,src:c,no:c.no,L:c.L,ds:0,dg:{},ly:{p:[],d:[],e:[],i:[],s:[],g:[]},lamp:[],tail:[],ref:[],led:null,cv:[],lod:-1};
+    for(const p of c.p){const u=M.U[p.u];if(/^(bogie|wheelset)/.test(p.n)){const b=p.n.startsWith('b')?'b':'w';for(const x in u.L){const id=p.u+x;(cnt[id]=cnt[id]||{u,x,b,at:[]}).at.push({c:cc,m:p.m.clone().multiply(u.L[x].J.mx),r:p.m,j:u.L[x].J.mx});}continue;}
+      let to=nr;const an=/^(coupler|cover_[LR])$/.test(p.n)&&c===M.cars[0]&&M.an[p.n];if(an){to=new THREE.Group();to.matrixAutoUpdate=false;nr.add(to);cc.cv.push({g:to,n:p.n,a:an,m:p.m});if(p.n==='coupler')to.visible=false;}
+      for(const x in u.L){const L=u.L[x],mat=x==='lamp'?M.MT.off:x==='tail'?M.MT.off:x==='ref'?M.MT.ref:x==='led'?null:M.MT[KNL[x]||'o'];if(x==='led'){cc.led={L,m:p.m.clone().multiply(L.J.mx)};continue;}
+        const m=mesh(L.ge,mat,to,x);m.matrix.copy(an?L.J.mx:p.m.clone().multiply(L.J.mx));m.userData.L=L;m.userData.sg=Math.sign(p.m.elements[8])||1;if(x==='g')m.renderOrder=3;if(x==='i'||x==='g'||x==='d'||x==='e')m.castShadow=false;
+        (cc.ly[x]||cc[x]||cc.ly.p).push(m);}}
+    const fu=M.U[c.far];for(const x of ['f','h']){cc[x]=mesh(fu.L[x].ge,M.MT.o,gp,x);cc[x].matrix.copy(fu.L[x].J.mx);cc[x].visible=false;}cc.sh=mesh(fu.L.h.ge,M.MT.sh,gp,'sh');cc.sh.matrix.copy(fu.L.h.J.mx);cc.sh.castShadow=true;cc.sh.receiveShadow=false;
+    /* step (mini-shinkansen): a plate that comes out of the box under the door */
+    cc.steps=[];if(k==='E8'||k==='E3')for(const d of c.dr)for(const sx of [-1,1]){MINI.stG2=MINI.stG2||new THREE.BoxGeometry(.36,.035,1.3);const m=new THREE.Mesh(MINI.stG2,MINI.stM||(MINI.stM=(()=>{const q=new THREE.MeshStandardMaterial({color:0x8d9296,roughness:.5,metalness:.35,envMap:typeof ENVT!=='undefined'?ENVT:null});if(typeof stPatch==='function'){q.onBeforeCompile=sh=>stPatch(sh);q.customProgramCacheKey=()=>'kitstep';}TRM.push(q);return q;})()));m.matrixAutoUpdate=false;m.visible=false;m.userData={z:d.z,sx};nr.add(m);cc.steps.push(m);}
+    if(typeof kitDress==='function')kitDress(S,o,cc,nr);
+    S.cars.add(gp);o.cars.push(cc);}
+  for(const id in cnt){const b=cnt[id],m=new THREE.InstancedMesh(b.u.L[b.x].ge,M.MT.o,b.at.length);m.frustumCulled=false;m.count=0;m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.name='bg'+b.x;S.cars.add(m);o.bg.push({m,at:b.at,w:b.b==='w'});}
+  /* glow of the lamps, two per end */
+  o.sp=[];let gt=null;for(const n of NOSES)if(!gt&&n.children[0]&&n.children[0].material)gt=n.children[0].material.map;const lp=M.lp,ys=lp.reduce((a,p)=>a+p[1],0)/lp.length,xs=lp.reduce((a,p)=>a+p[0],0)/lp.length,zs=lp.reduce((a,p)=>a+Math.abs(p[2]),0)/lp.length;o.lp=[xs,ys,zs];
+  for(let i=0;i<4;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xfff4d6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,transparent:true}));s.visible=false;S.cars.add(s);o.sp.push(s);}
+  return o;}
+function kitHide(o){for(const b of o.bg){b.m.count=0;b.m.visible=false;}for(const s of o.sp)s.visible=false;}
+/* one car: d = distance, dz = distance x zoom, le = 2 head / 1 tail / 0 off, st = doors 0..1, sx = platform side in the car frame, cv = coupler cover 0..1 */
+function kitCar(S,o,c,d,dz,le,st,sx,cv){const T=o.M.MT,lod=dz<KIT.F?0:dz<KIT.H?1:2;c.nr.visible=lod===0;c.f.visible=lod===1;c.h.visible=lod===2;c.sh.visible=lod===0&&d<300;c.f.castShadow=lod===1&&d<300;
+  if(lod)return;for(const m of c.ly.d)m.visible=dz<KIT.D;for(const m of c.ly.e)m.visible=dz<KIT.D;for(const m of c.ly.i)m.visible=dz<KIT.I;
+  if(c.le!==le){c.le=le;for(const m of c.lamp)m.material=le===2?T.on:T.off;for(const m of c.tail)m.material=le===1?T.tl:T.off;}
+  if(c.ref.length)for(const m of c.ref){m.onBeforeRender=()=>{const v=le===2?1:0;T.ref.emissive.setRGB(T.refE[0]*v,T.refE[1]*v,T.refE[2]*v);T.ref.uniformsNeedUpdate=true;};}
+  /* doors */
+  const s=st>.001?sx:0;if(s!==c.ds){c.ds=s;for(const x of ['p','g'])for(const m of c.ly[x]){const L=m.userData.L;if(L.go)m.geometry=s?L.go[s*m.userData.sg>0?'+':'-']:L.ge;}
+    if(s&&!c.dg[s]){const D=c.src.dr,K=E7K[o.k]||E7K.E7,q=c.dg[s]={lf:[]},mk=(g,mt,to,mx)=>{const m=new THREE.Mesh(g,mt);m.matrixAutoUpdate=false;if(mx)m.matrix.copy(mx);m.receiveShadow=true;to.add(m);return m;};c.src.dk[s]=c.src.dk[s]||kitDeck(K,c.no,D,s);q.dk=mk(c.src.dk[s],MINI.dkm,c.nr);
+      for(const e of D){const g=new THREE.Group();g.matrixAutoUpdate=false;c.nr.add(g);const u=o.M.U[e.p.u],sd=s*e.sg>0?'+':'-';for(const x of ['p','g']){const L=u.L[x],y=L&&L.lf&&L.lf[sd]&&L.lf[sd][e.i];if(y){const m=mk(y,x==='g'?T.g:T.o,g,e.p.m.clone().multiply(L.J.mx));if(x==='g')m.renderOrder=3;}}mk(kitEdge(e,s),MINI.dkm,g);q.lf.push({g,dir:e.z>0?-1:1,w:e.hw*2+.03});}}
+    for(const k in c.dg){const on=+k===s;c.dg[k].dk.visible=on;for(const l of c.dg[k].lf)l.g.visible=on;}}
+  if(s){const f=t=>t*t*(3-2*t),a=f(clamp(st/.15,0,1)),b=f(clamp((st-.12)/.88,0,1));for(const l of c.dg[s].lf){l.g.visible=st<.995;l.g.matrix.makeTranslation(-s*.055*a,0,l.dir*l.w*b);l.g.matrixWorldNeedsUpdate=true;}}
+  {const e=st>0?st*st*(3-2*st):0;for(const m of c.steps){const on=e>0&&m.userData.sx===sx;m.visible=on;if(on){m.matrix.makeTranslation(sx*(1.27+.33*e),1.205,m.userData.z);m.matrixWorldNeedsUpdate=true;}}}
+  if(c.cv.length&&c.cvv!==cv){c.cvv=cv;for(const a of c.cv)kitAn(a,cv);}
+  if(c.upd)c.upd(S,o,c,d);}
+/* keyframes of the model (covers, coupler), f 0..1 of the opening */
+function kitAn(a,f){const V=KIT.V||(KIT.V=[new THREE.Vector3(),new THREE.Quaternion(),new THREE.Quaternion(),new THREE.Vector3(1,1,1),new THREE.Matrix4(),new THREE.Matrix4()]),A=a.a,at=(K,n)=>{const T=K.t,t=T[0]+(T[T.length-1]-T[0])*f;let i=0;while(i<T.length-2&&T[i+1]<t)i++;const u=clamp((t-T[i])/((T[i+1]-T[i])||1),0,1);return K.v[i].map((v,j)=>v+(K.v[i+1][j]-v)*u);};
+  if(!a.b){/* car frame of the node's parent = part matrix x (rest)^-1 */const t=A.t?A.t.v[0]:[0,0,0],r=A.r?A.r.v[0]:[0,0,0,1];a.b=a.m.clone().multiply(V[4].compose(V[0].fromArray(t),V[1].fromArray(r),V[3]).invert());}
+  const t=A.t?at(A.t):[0,0,0];if(a.n==='coupler'){a.g.visible=f>.02;/* two couplers meet in the middle of the .25 m between the tips */t[0]=Math.max(t[0],-.125);}V[1].fromArray(A.r?at(A.r):[0,0,0,1]).normalize();a.g.matrix.copy(a.b).multiply(V[5].compose(V[0].fromArray(t),V[1],V[3]));a.g.matrixWorldNeedsUpdate=true;}
+/* after all cars are placed: bogies near the camera, lamp glow */
+function kitAfter(S,o,s0,q,cp){const M4=KIT.M4||(KIT.M4=[new THREE.Matrix4(),new THREE.Matrix4()]);
+  for(const b of o.bg){let n=0;for(const a of b.at){const c=a.c;if(!c.gp.visible||c.dz>KIT.B)continue;if(b.w){const an=(s0*q*(Math.sign(a.r.elements[2])||1)/KIT.W)%(Math.PI*2);/* car +z looks back along the running direction q */M4[1].copy(a.r).multiply(M4[0].makeRotationZ(an)).multiply(a.j).premultiply(c.gp.matrix);}else M4[1].multiplyMatrices(c.gp.matrix,a.m);b.m.setMatrixAt(n++,M4[1]);}
+    b.m.count=n;b.m.visible=n>0;if(n)b.m.instanceMatrix.needsUpdate=true;}
+  const v=MINI.v[0],w=MINI.v[1],nt=KIT.u.nt.value;for(let i=0;i<4;i++){const s=o.sp[i],c=i<2?o.cars[0]:o.cars[o.cars.length-1],z=i<2?1:-1;if(!c.gp.visible||!(c.lel>0)){s.visible=false;continue;}
+    const hd=c.lel===2;s.position.set((i&1?1:-1)*o.lp[2],o.lp[1],z*(c.L/2-o.lp[0])).applyMatrix4(c.gp.matrix);w.set(0,.15,z).transformDirection(c.gp.matrix);v.subVectors(cp,s.position).normalize();const fa=clamp(v.dot(w)*3-.3,0,1);s.position.addScaledVector(v,.25);s.visible=fa>.01;if(!s.visible)continue;s.material.color.setHex(hd?0xfff4d6:0xff1a10);s.material.blending=hd?THREE.AdditiveBlending:THREE.NormalBlending;s.material.opacity=fa*(hd?lerp(.35,1,nt):.5);s.scale.setScalar(hd?.55:.3);}}
+MINI.KIT=KIT;   /* test hook */
 
 /* ---- E5 saloon interiors (Tohoku app, E5A only; 2026-12-22). Parts from tools/e5int.py -> car5/int.json + int_ao.jpg + int_seats.jpg (same binary layout as car/cars.json).
    Everything is placed in the E5 car frame (+z = Aomori end, +x = west, y from the rail) inside E5I.G, which sits in paxG turned so that pax = car x i7Sg() (down: turned 180 deg).
