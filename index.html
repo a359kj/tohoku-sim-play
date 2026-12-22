@@ -884,8 +884,8 @@ L.covered=(c,g)=>{if(!act()||!L.on.lod2||B2.st!=='ok')return false;const n=g.len
 let mat2=null;
 function b2Mat(){const H=L.H,m=new THREE.MeshLambertMaterial({vertexColors:true});m.customProgramCacheKey=()=>'lk198';m.onBeforeCompile=L.b2Patch;return m;}
 L.b2Patch=sh=>{const H=L.H,S=H.skyU;Object.assign(sh.uniforms,H.rmReflU,U,{lkSun:S.sunDir,rmSkT:S.top,rmSkH:S.hor,rmSkD:S.sunDir,rmSkC:S.sunCol,rmNt:H.RM.U.rmNt||(H.RM.U.rmNt={value:0})});
-  sh.vertexShader='attribute vec4 aW;attribute vec4 aF;varying vec4 vLkF;varying vec3 vLkW;attribute vec3 aE;varying vec2 vLkB;varying float vLkH;varying vec3 vLkN;varying vec3 vLkQ;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLkH=position.y-aE.x;vLkB=aE.yz;vLkN=normal;vLkQ=position;vLkF=aF;vLkW=aW.rgb;');
-  sh.fragmentShader=H.rmCityShader+L.glsl+L.march+`varying vec2 vLkB;varying float vLkH;varying vec3 vLkN;varying vec3 vLkQ;uniform vec3 rmSkT,rmSkH,rmSkD,rmSkC;uniform float rmNt;varying vec4 vLkF;varying vec3 vLkW;vec3 lkEm;float lkG,lkN;vec2 lkWi;
+  sh.vertexShader='varying float vLkK;attribute vec4 aW;attribute vec4 aF;varying vec4 vLkF;varying vec3 vLkW;attribute vec3 aE;varying vec2 vLkB;varying float vLkH;varying vec3 vLkN;varying vec3 vLkQ;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLkH=position.y-aE.x;vLkB=aE.yz;vLkN=normal;vLkQ=position;vLkF=aF;vLkW=aW.rgb;vLkK=aW.a;');
+  sh.fragmentShader=H.rmCityShader+L.glsl+L.march+`varying float vLkK;varying vec2 vLkB;varying float vLkH;varying vec3 vLkN;varying vec3 vLkQ;uniform vec3 rmSkT,rmSkH,rmSkD,rmSkC;uniform float rmNt;varying vec4 vLkF;varying vec3 vLkW;vec3 lkEm;float lkG,lkN;vec2 lkWi;
 float lkC(float t,float a,float b,float w){vec2 v=vec2(t-.5*w,t+.5*w),f=floor(v),r=clamp(fract(v)-a,0.,b-a);return clamp(((f.y-f.x)*(b-a)+r.y-r.x)/w,0.,1.);}   /* share of the pixel (width w) inside the stripe a..b of a pattern of period 1 */
 float lkH2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 `+sh.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\nfloat lkL(vec2 u){return sqrt(dot(texture2D(map,u).rgb,vec3(.3,.59,.11)));}').replace('#include <color_fragment>',`#include <color_fragment>
@@ -914,6 +914,7 @@ float lkH2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   /* walls in the shade of the aerial pictures are dark and blue (Tokyo most): balance them with the mean colour of the surroundings (about 2 m) */
   vec3 cm=textureLod(map,vMapUv,4.5).rgb*vColor*2.55*vec3(1.13,1.03,1.14);float lm=max(dot(cm,vec3(.3,.59,.11)),.01),bl0=smoothstep(.0,.35,(cm.b-cm.r)/lm);
   c*=mix(vec3(1.),clamp(vec3(lm)/max(cm,vec3(.004)),.6,1.7),bl0*mix(.35,.8,lkW));c*=mix(1.,clamp(.235/lm,.8,2.3),lkW*.7);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.22);{float mx=max(c.r,max(c.g,c.b)),s0=(mx-min(c.r,min(c.g,c.b)))/max(mx,.02);c=mix(vec3(l),c,mix(1.,min(1.,(.5+max(s0-.5,0.)*.3)/max(s0,.5)),mix(1.,.35,lkW)));}c*=pow(max(l,.004)/.2,.16);   /* the aerial pictures are hazy: a little contrast and colour back */
+  c=mix(c,vec3(.215,.212,.205)*(.92+.16*lkH2(floor(vLkQ.xz/3.))),step(.5,vLkK));   /* v284: black picture = no picture */
   float lr=mix(1.,clamp(.235/lm,.8,2.3),.7)*lm;lkG=0.;   /* v198 (user: glassy patches like stains all over the walls): a dark spot of the picture is not glass any more; only drawn windows reflect */
   c=mix(c,c*vec3(.62,.74,.84),lkG*.75);c*=mix(.62,1.,smoothstep(-.2,3.2,vLkH));
   /* close to the line the pictures (about 10 cm a pixel) are soft: fine grain of plaster / roof felt */
@@ -941,11 +942,11 @@ float lkH2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1);vec3 gr=sign(dt)*(dh.x*R1+dh.y*R2);vec3 n2=normalize(max(abs(dt),1e-6)*normal-gr);normal=normalize(mix(normal,n2,.85));}}
  if(lkG>.01){vec3 V=normalize(vViewPosition);vec2 id=floor(vec2(lkS/1.5,vLkQ.y/1.75));vec2 tl=(vec2(lkH2(id+3.),lkH2(id.yx+9.))-.5)*.035*(1.-smoothstep(60.,240.,lkD));vec3 N0=normalize(mix(normalize(vNormal),normal,.25));if(dot(N0,V)<0.)N0=-N0;
   vec3 R=normalize((vec4(reflect(-V,N0),0.)*viewMatrix).xyz);R=normalize(R+vec3(tl.x,tl.y,tl.x));float cv=clamp(dot(N0,V),0.,1.),fr=mix(.2,1.,pow(1.-cv,3.6)),ry=R.y;
-  vec3 skT=pow(rmSkT,vec3(2.2)),skH=pow(rmSkH,vec3(2.2)),env=ry>0.?mix(skH,skT,smoothstep(.0,.7,ry)):skH*(.3+.2*smoothstep(-.4,0.,ry));env=lkSky(env,R);
+  vec3 skT=pow(rmSkT,vec3(2.2)),skH=mix(pow(rmSkH,vec3(2.2)),skT*1.7,.7*(1.-smoothstep(-.6,.35,dot(normalize(R.xz+1e-4),normalize(rmSkD.xz+1e-4))))*clamp(4.*rmNt*(1.-rmNt),0.,1.)),env=ry>0.?mix(skH,skT,smoothstep(.0,.7,ry)):skH*(.3+.2*smoothstep(-.4,0.,ry));env=lkSky(env,R);
   vec3 wp=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec4 ht=lkD<560.?rmGlassCity(wp,R,normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz),skH,rmNt):vec4(0.);env=mix(env,ht.rgb,ht.a*(1.-smoothstep(390.,560.,lkD)));
   env+=pow(rmSkC,vec3(2.2))*pow(max(dot(R,rmSkD),0.),300.)*3.6*(1.-rmNt)*(1.-rmWet*.87)*(1.-ht.a);
   lkEm=env*fr*lkG*1.25;
-  vec2 wi=lkWi;float on=step(.58,lkH2(wi+floor(vLkN.xz*7.)));lkEm+=mix(vec3(1.,.72,.42),vec3(.9,.95,1.),step(.5,lkH2(wi.yx)))*on*lkG*.42*rmNt;}
+  vec2 wi=lkWi;float dk=smoothstep(.25,1.,rmNt),on=step(1.-.42*dk,lkH2(wi+floor(vLkN.xz*7.)))*mix(.55,1.,dk);   /* v284: the darker, the more windows are lit (night as before); at sunrise all buildings had the same 42 % */lkEm+=mix(vec3(1.,.72,.42),vec3(.9,.95,1.),step(.5,lkH2(wi.yx)))*on*lkG*.42*rmNt;}
  lkEm+=diffuseColor.rgb*(.03*(1.-rmNt)+.02*rmNt);`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lkEm;')
   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=lkSh*(1.-.7*lkG);reflectedLight.indirectDiffuse*=(1.-.4*lkG)*mix(vec3(1.),vec3(2.15,1.98,1.74),lkW*(1.-rmNt)*(1.-.5*rmWet));');};
@@ -998,8 +999,8 @@ function* b2Build(c,q,pt,sR){const H=L.H,wl=wallOf(q),AW=new Uint8Array(q.nv*4),
     H.rmWarp((ws?34.4:LAT0)+cz/KZ,ws?133+(cx+1.2e6)/KXS:LON0+cx/KX,W,sR);const cc=W.c,sn=W.s,tx=W.x-c.ox,tz=W.z-c.oz,hr=Math.abs(Math.sin(cx*12.9898+cz*78.233)*43758.5453),hs=Math.floor((hr-Math.floor(hr))*255)/256;
     for(let i=v0;i<v0+vn;i++){const a=q.o1+i*20,x=d.getInt16(a,true)/50,z=-d.getInt16(a+2,true)/50,h=d.getUint16(a+4,true)/50,nx=d.getInt8(a+12),ny=d.getInt8(a+13),nz=d.getInt8(a+14);
       P[i*3]=tx+x*cc-z*sn;P[i*3+1]=y+(h<.06?-1.6:h);P[i*3+2]=tz+x*sn+z*cc;N[i*4]=Math.round(nx*cc-nz*sn);N[i*4+1]=ny;N[i*4+2]=Math.round(nx*sn+nz*cc);UV[i*2]=d.getUint16(a+8,true);UV[i*2+1]=d.getUint16(a+10,true);C[i*3]=d.getUint8(a+16);C[i*3+1]=d.getUint8(a+17);C[i*3+2]=d.getUint8(a+18);E[i*3]=y;E[i*3+1]=d.getFloat32(o+12,true);E[i*3+2]=hs;}
-    {const h=d.getFloat32(o+12,true),dm=d.getFloat32(o+16,true),r1=hs2(cx,cz),gl=wl?wl[b*4+3]/255:0;let st=-1,fh=3,col=null;if(wl&&wl[b*4]+wl[b*4+1]+wl[b*4+2]>0){st=h<9.5?0:gl>.55||(h>60&&gl>.35)?4:r1<.38&&h<75?1:r1<.62?3:2;col=wallCol(wl,b*4);fh=st?(h-1.1)/Math.max(1,Math.round((h-1.1)/ST_FH[st])):2.85;}
-      for(let i=v0;i<v0+vn;i++){AF[i*4]=fh;AF[i*4+1]=st;if(col)for(let k=0;k<3;k++)AW[i*4+k]=Math.round(Math.sqrt(col[k])*255);}const pf=PFR[q.fn]&&PFR[q.fn][b];if(pf)RF.push([b,pf,y]);if(pf!==1&&pf!==2&&col)BI.push([b,tx,tz,y,h,st,fh,r1,dm,col]);}}
+    {const h=d.getFloat32(o+12,true),dm=d.getFloat32(o+16,true),r1=hs2(cx,cz),blk=wl&&Math.max(wl[b*4],wl[b*4+1],wl[b*4+2])<24,gl=wl&&!blk?wl[b*4+3]/255:0;let st=-1,fh=3,col=null;if(wl){   /* v284: about 140 buildings (Chiyoda, Chuo) have an all-black picture in the PLATEAU data: plain light walls instead of black ones */st=h<9.5?0:gl>.55||(h>60&&gl>.35)?4:r1<.38&&h<75?1:r1<.62?3:2;col=blk?[[.40,.385,.355],[.34,.335,.325],[.44,.42,.39],[.30,.27,.235]][Math.floor(r1*39.9)%4].map(v=>v*(.85+.3*(r1*7%1))):wallCol(wl,b*4);fh=st?(h-1.1)/Math.max(1,Math.round((h-1.1)/ST_FH[st])):2.85;}
+      for(let i=v0;i<v0+vn;i++){AF[i*4]=fh;AF[i*4+1]=st;if(blk)AW[i*4+3]=255;if(col)for(let k=0;k<3;k++)AW[i*4+k]=Math.round(Math.sqrt(col[k])*255);}const pf=PFR[q.fn]&&PFR[q.fn][b];if(pf)RF.push([b,pf,y]);if(pf!==1&&pf!==2&&col)BI.push([b,tx,tz,y,h,st,fh,r1,dm,col]);}}
   const I=nv>65535?new Uint32Array(q.ni):new Uint16Array(q.ni);for(let b=0;b<q.nb;b++){const o=32+b*36,v0=d.getUint32(o+20,true),i0=d.getUint32(o+28,true),ni=d.getUint32(o+32,true);for(let i=0;i<ni;i++)I[i0+i]=v0+d.getUint16(q.o2+(i0+i)*2,true);}
   for(let b=0;b<q.nb;b++){const o=32+b*36;if(b2OnTrk(H,P,N,I,d.getUint32(o+28,true),d.getUint32(o+32,true),d.getUint32(o+20,true),d.getUint32(o+24,true),c)){const i0=d.getUint32(o+28,true),ni=d.getUint32(o+32,true);for(let i=0;i<ni;i++)I[i0+i]=0;const k=BI.findIndex(v=>v[0]===b);if(k>=0)BI.splice(k,1);(B2.off=B2.off||[]).push([q.fn,b,+d.getFloat32(o+12,true).toFixed(1)]);}}
   for(const [b,md,y] of RF){const o=32+b*36;b2Roof(D,md,P,N,C,I,E,AF,d.getUint32(o+28,true),d.getUint32(o+32,true),d.getUint32(o+20,true),d.getUint32(o+24,true),y,q.fn.endsWith('04101'));}
@@ -10005,12 +10006,12 @@ col=mix(col,base*mix(.74,1.12,step(.5,h2)),rail);
  diffuseColor.rgb*=1.-.14*win*step(.5,st);
  float reveal=smoothstep(.0,.14,min(f.x,1.-f.x))*smoothstep(.0,.13,1.-f.y);
  diffuseColor.rgb*=1.-win*(1.-reveal)*.46*fa;
- rmEm=diffuseColor.rgb*(.073*(1.-rmNt)+.016*rmNt)+(mix(vec3(1.,.69,.38),vec3(.85,.94,1.),step(.56,r2)*step(.5,st))*mix(lit*(st<.5?.1:st<2.5?.4:.05),win*step(mix(r,rmH(vec2(id.y+7.,h2*64.+floor(id.x*.33))),.38*step(.5,st)),lit)*(.49+.43*r2)*roomGlow,fp)+col*sign*1.6*fp)*rmNt*(.35+.65*fa);
+ float dawnK=smoothstep(.25,1.,rmNt);lit*=dawnK;rmEm=diffuseColor.rgb*(.073*(1.-rmNt)+.016*rmNt)+(mix(vec3(1.,.69,.38),vec3(.85,.94,1.),step(.56,r2)*step(.5,st))*mix(lit*(st<.5?.1:st<2.5?.4:.05),win*step(mix(r,rmH(vec2(id.y+7.,h2*64.+floor(id.x*.33))),.38*step(.5,st)),lit)*(.49+.43*r2)*roomGlow*mix(.55,1.,dawnK),fp)+col*sign*1.6*fp)*rmNt*(.35+.65*fa);
  /* v172 (user: glass and shadows like the Astra Sapporo shots): the glass reflects the sky (time of day from skyU), a skyline of the buildings opposite near the horizon and the sun; Fresnel, each pane tilted a little so a curtain wall is not one mirror */
  {float wg=tx>.5?win:mix(wgF,win,fa);wg*=1.-min(1.,rail)*fa;if(wg>.001){vec3 Nv=normalize(vNormal),Vv=normalize(vViewPosition);if(dot(Nv,Vv)<0.)Nv=-Nv;vec3 Rw=normalize((vec4(reflect(-Vv,Nv),0.)*viewMatrix).xyz);
   vec2 pt=vec2(rmH(id+h2*13.),rmH(id.yx+h1*7.))-.5;Rw=normalize(Rw+vec3(pt.x,pt.y*.6,pt.y)*(office?.006:.034)*fa);
   float cv=clamp(dot(Nv,Vv),0.,1.),fr=mix(st>1.5&&st<2.5?.16:.09,1.,pow(1.-cv,4.)),ry=Rw.y,az=atan(Rw.z,Rw.x);
-  vec3 skT=pow(rmSkT,vec3(2.2)),skH=pow(rmSkH,vec3(2.2)),env=ry>0.?mix(skH,skT,smoothstep(.0,.7,ry)):skH*(.3+.2*smoothstep(-.4,0.,ry));
+  vec3 skT=pow(rmSkT,vec3(2.2)),skH=mix(pow(rmSkH,vec3(2.2)),skT*1.7,.7*(1.-smoothstep(-.6,.35,dot(normalize(Rw.xz+1e-4),normalize(rmSkD.xz+1e-4))))*clamp(4.*rmNt*(1.-rmNt),0.,1.)),env=ry>0.?mix(skH,skT,smoothstep(.0,.7,ry)):skH*(.3+.2*smoothstep(-.4,0.,ry));
   vec3 world=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
   vec4 hit=dd<560.?rmGlassCity(world,Rw,normalize((vec4(Nv,0.)*viewMatrix).xyz),skH,rmNt):vec4(0.);
   float sk=hit.a*(1.-smoothstep(390.,560.,dd));
