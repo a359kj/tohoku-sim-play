@@ -4610,12 +4610,12 @@ function pax235Step(dt){const p=LOOK.pos,m=Math.min(1,Math.hypot(WALK.f,WALK.r))
   if(WK.seat){if(m>.5&&performance.now()-WK.t>1100)stand235();return;}
   const on=i7On(),y=LOOK.yaw,V=1.9,s0=Math.sin(y),c0=Math.cos(y),a=1-Math.exp(-dt/(m>0?.14:.09));
   let tx=(-s0*WALK.f+c0*WALK.r)*V,tz=(-c0*WALK.f-s0*WALK.r)*V;if(m>0)LOOK.anim=0;const R3=on&&m>0?room243Lane(p,tx,tz):null;if(R3){tx=R3[0];tz=R3[1];}
-  if(on&&m>0&&!R3){const c=lane235(p.z,tz),sp=Math.hypot(tx,tz);if(c!=null&&Math.abs(tz)>.34*sp){tz=Math.sign(tz)*Math.max(Math.abs(tz),.94*sp);tx=clamp((c-p.x)*4,-.9,.9)*Math.min(1,sp);}}   /* along the aisle: full speed whatever the exact direction, gently to its middle */
+  const e5=!on&&E5A&&E5I.on&&!!E5I.L;if((on||e5)&&m>0&&!R3){const c=e5?e5iLane(p.z,tz):lane235(p.z,tz),sp=Math.hypot(tx,tz);if(c!=null&&Math.abs(tz)>.34*sp){tz=Math.sign(tz)*Math.max(Math.abs(tz),.94*sp);tx=clamp((c-p.x)*4,-.9,.9)*Math.min(1,sp);}}   /* along the aisle: full speed whatever the exact direction, gently to its middle */
   WK.vx+=(tx-WK.vx)*a;WK.vz+=(tz-WK.vz)*a;p.y+=(H-p.y)*(1-Math.exp(-dt*6));
   const sp=Math.hypot(WK.vx,WK.vz);if(m===0&&sp<.015){WK.vx=WK.vz=0;return;}
   const ok=(x,z)=>paxOK(x,z)&&!(on&&solid235(x,z)),n=Math.max(1,Math.ceil(sp*dt/.03)),h=dt/n;
-  for(let i=0;i<n;i++){const x=p.x,z=p.z,nx=x+WK.vx*h,nz=z+WK.vz*h;if(!ok(x,z)||ok(nx,nz)){p.x=nx;p.z=nz;if(!ok(nx,nz)){const c=on&&!R3?lane235(nz,WK.vz):null;p.x+=((c==null?0:c)-nx)*Math.min(1,h*5);}}else if(ok(x,nz)){p.z=nz;WK.vx*=.6;}else if(ok(nx,z)){p.x=nx;WK.vz*=.6;}else{WK.vx*=.5;WK.vz*=.5;}}
-  if(Math.abs(p.x)>1.8&&(on||Math.abs(Math.abs(p.z)-11.3)<.45)){WK.vx=WK.vz=0;paxExit();}}
+  for(let i=0;i<n;i++){const x=p.x,z=p.z,nx=x+WK.vx*h,nz=z+WK.vz*h;if(!ok(x,z)||ok(nx,nz)){p.x=nx;p.z=nz;if(!ok(nx,nz)){const c=on&&!R3?lane235(nz,WK.vz):e5?e5iLane(nz,WK.vz):null;p.x+=((c==null?0:c)-nx)*Math.min(1,h*5);}}else if(ok(x,nz)){p.z=nz;WK.vx*=.6;}else if(ok(nx,z)){p.x=nx;WK.vz*=.6;}else{WK.vx*=.5;WK.vz*=.5;}}
+  if(Math.abs(p.x)>1.8&&(on||e5||Math.abs(Math.abs(p.z)-11.3)<.45)){WK.vx=WK.vz=0;paxExit();}}
 /* buttons: sit down / stand up / next seat */
 function ui235(){let B=WK.box;if(!B){const st=document.createElement('style');st.textContent='#sit235{position:absolute;left:calc(var(--hcw,0px) + 172px);bottom:150px;z-index:5;display:flex;gap:8px}#sit235[hidden]{display:none}#sit235 button{background:#0b0d10c8;color:#fff;border:1px solid #ffffff55;border-radius:12px;padding:0 18px;min-height:52px;font-size:17px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
     B=WK.box=document.createElement('div');B.id='sit235';B.hidden=true;B.innerHTML='<button data-a="s"></button><button data-a="n">となりの席</button>';$('view').appendChild(B);B.addEventListener('pointerdown',e=>e.stopPropagation());B.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='n')move235();else if(WK.seat)stand235();else sit235(near235());WK.key='';});}
@@ -6357,12 +6357,27 @@ function e5oTip(p,sg){const P=p.position,N=p.normal,I=p.ix.array;let zt=-1e9;for
     a.fromBufferAttribute(P,v[0]);b.fromBufferAttribute(P,v[1]).sub(a);c.fromBufferAttribute(P,v[2]).sub(a);const w=b.cross(c).length();if(w<1e-9)continue;T.push(v);for(const i of v){const k=key(i);let l=K.get(k);if(!l)K.set(k,l=[]);l.push([n,w]);}}
   const O=new Map();for(const v of T)for(const i of v){if(O.has(i))continue;const x=N.getX(i),y=N.getY(i),z=N.getZ(i);let X=0,Y=0,Z=0;for(const [n,w] of K.get(key(i)))if(n[0]*x+n[1]*y+n[2]*z>.2){X+=n[0]*w;Y+=n[1]*w;Z+=n[2]*w;}const l=Math.hypot(X,Y,Z);if(l>0)O.set(i,[X/l,Y/l,Z/l]);}
   for(const [i,n] of O)N.setXYZ(i,n[0],n[1],n[2]);E5O.tip=(E5O.tip||0)+T.length;}
+/* 2026-12-22, after loading: (1) side doors slide the way the delivered .animated files say (cars 2/4/6/8: both toward the saloon, 9: toward the saloon; the converter had them the other way and the open leaf stuck out into the gap between the cars);
+   (2) the car ends were open: from the platform one looked past the hood into the deck. A black end wall in the body section closes them (texel = black camera hole of the header picture, layer 26). */
+const E5SEC=[[.45,1.53],[.8,1.595],[1.0,1.645],[1.2,1.665],[1.8,1.665],[2.4,1.638],[3.0,1.606],[3.2,1.585],[3.355,1.55],[3.403,1.5],[3.456,1.4],[3.522,1.2],[3.588,.8],[3.625,.4],[3.642,.02]];
+function e5oFix(p,no){const D=p.aD,Z=p.position;if(no%2===0&&no<9||no===9)for(let i=0;i<D.count;i++){const d=D.getX(i);if(d)D.setX(i,Math.abs(d)*(no===9||Z.getZ(i)>0?-1:1));}
+  /* (4) hairline cracks between the shut door leaf and the body (the deck shone through as dots): the leaf reaches 5 mm behind the body at both edges */
+  {const A=p.aA,K=[];for(let i=0;i<D.count;i++)if(D.getX(i)&&A.getZ(i)===0){const z=Z.getZ(i),r=Z.getX(i)>0;let q=K.find(q=>q.r===r&&Math.abs(q.z-z)<1.3);if(!q){K.push(q=[]);q.r=r;q.z=z;}q.push(i);}
+    for(const k in K){let lo=1e9,hi=-1e9;for(const i of K[k]){const z=Z.getZ(i);lo=Math.min(lo,z);hi=Math.max(hi,z);}if(hi-lo<.5||hi-lo>1.6)continue;/* the jamb of the deck stood 2 mm in front of the leaf */for(let i=0;i<D.count;i++){const z=Z.getZ(i),x=Z.getX(i);if(!D.getX(i)&&A.getZ(i)===1&&x>0===K[k].r&&Math.abs(x)>1.57&&(Math.abs(z-lo)<.012||Math.abs(z-hi)<.012))Z.setX(i,x-Math.sign(x)*.012);}for(const i of K[k]){const z=Z.getZ(i);if(z-lo<.003)Z.setZ(i,z-.005);else if(hi-z<.003)Z.setZ(i,z+.005);}}}
+  /* (3) gangway hood = z -12.75..-12.25 of the cars 2-10: a joint line on it stuck out .5 m to both sides over the bodies; car 1 had a second hood in the same place as the one of car 2 */
+  {const I0=p.ix.array,A=p.aA,J=[];for(let t=0;t<I0.length;t+=3){const v=[I0[t],I0[t+1],I0[t+2]],z=v.map(i=>Z.getZ(i)),c0=A.getZ(v[0])===0;if(no===1&&c0&&Math.min(...z)>12.24&&Math.max(...z)>12.26)continue;
+    if(no!==1&&c0&&A.getX(v[0])===2&&Math.min(...z)<-12.76)for(const i of v)Z.setZ(i,Math.max(-12.75,Math.min(-12.25,Z.getZ(i))));J.push(...v);}p.ix=new THREE.BufferAttribute(new Uint32Array(J),1);}
+  const ends=no===1?[[12.252,1]]:no===10?[[-12.42,-1]]:[[12.252,1],[-12.42,-1]],m=E5SEC.length,add=ends.length*m*2,n0=Z.count,ix=[],na={};
+  for(const k of ['position','normal','aU','aA','aD']){const b=p[k],q=new b.array.constructor(b.array.length+add*b.itemSize);q.set(b.array);na[k]=new THREE.BufferAttribute(q,b.itemSize,b.normalized);}
+  let j=n0;for(const [z,s] of ends){const b=j;for(const [y,x] of E5SEC)for(const e of [-1,1]){na.position.setXYZ(j,e*x*(z<-12.3?.98:1),y-(z<-12.3?.04:0),z);na.normal.setXYZ(j,0,0,s);na.aU.setXY(j,.13,.36);na.aA.setXYZW(j,26,0,1,255);j++;}
+    for(let i=0;i<m-1;i++){const a=b+i*2;if(s>0)ix.push(a,a+1,a+3,a,a+3,a+2);else ix.push(a,a+3,a+1,a,a+2,a+3);}}
+  Object.assign(p,na);p.nCap=n0;const I=new Uint32Array(p.ix.count+ix.length);I.set(p.ix.array);I.set(ix,p.ix.count);p.ix=new THREE.BufferAttribute(I,1);}
 async function e5oLoad(){
   const h=await (await fetch('car5/e5o.json')).json(),s=atob(h.b64),z=new Uint8Array(s.length);for(let i=0;i<s.length;i++)z[i]=s.charCodeAt(i);h.b64=null;
   const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   for(const c of h.cars){const g={};for(const k of ['o','b']){const q=c[k],w=new Int16Array(buf,q.p,q.nv*3),f=new Float32Array(q.nv*3);for(let i=0;i<f.length;i++)f[i]=w[i]/2000;
       g[k]={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(q.n,q.n+q.nv*6)),3,true),aU:new THREE.BufferAttribute(new Uint16Array(buf.slice(q.u,q.u+q.nv*4)),2,true),
-        aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}E5O.car[c.no]=g;if(c.no===1||c.no===10)e5oTip(g.o,c.no===10?1:-1);}
+        aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}e5oFix(g.o,c.no);E5O.car[c.no]=g;if(c.no===1||c.no===10)e5oTip(g.o,c.no===10?1:-1);}
   const N=1024,D=new Uint8Array(N*N*4*h.layers),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true});
   /* 2026-12-22: Image.decode() answers once per drawn frame (58 pictures = minutes on a slow device); bitmaps do not wait for frames, 3 layers read ahead */
   const pre={},get=f=>pre[f]||(pre[f]=fetch('car5/'+f).then(r=>r.blob()).then(q=>createImageBitmap(q))),pic=async f=>{const im=await get(f);delete pre[f];x.drawImage(im,0,0);im.close();return x.getImageData(0,0,N,N).data;};
@@ -6371,17 +6386,21 @@ async function e5oLoad(){
   E5O.u.uNt=N7.u.uNt;const mk=b=>{const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.34,metalness:0,clearcoat:.8,clearcoatRoughness:.16,envMap:ENVT,envMapIntensity:1.25});if(b){m.transparent=true;m.premultipliedAlpha=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-8;}
     m.onBeforeCompile=sh=>e5oPatch(sh,b);m.customProgramCacheKey=()=>'e5o'+(b?'b':'o');TRM.push(m);return m;};
   E5O.mo=mk(false);E5O.mb=mk(true);}
+/* deck floor of the model (layer 24, lower picture) is nearly black; photos of the E5 / H5 decks (Commons, looked at only) show a grey-brown speckled floor. Used outside and inside (e5int.js) */
+const E5FLR='if(LAY==24.&&UVY>.285)t5.rgb=mix(vec3(dot(t5.rgb,vec3(.333))),t5.rgb,.6)*5.;';
 /* class of a face (aA.z): 0 paint, 1 self-lit, 2 the panels behind the window openings, 3 lamps and signs, 4 added light */
 function e5oPatch(sh,b){stPatch(sh);Object.assign(sh.uniforms,E5O.u);
   sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
 attribute vec2 aU,aD;attribute vec4 aA,aSt;attribute float aSg;varying vec2 vU5;varying vec3 vA5;`).replace('#include <begin_vertex>',`#include <begin_vertex>
-vU5=aU;vA5=aA.xzw;{float s=aA.y;bool op=aSt.x>.02,L=op&&aSt.y>0.,R=op&&aSt.y<0.;
+vU5=aU;vA5=aA.xzw;if(transformed.z<-12.2501)transformed.z=-12.25+(transformed.z+12.25)*(1.+2.*(aSg-floor(aSg+.5)));   /* gangway hood: as long as the gap to the next car (e5oGap) */ {float s=aA.y;bool op=aSt.x>.02,L=op&&aSt.y>0.,R=op&&aSt.y<0.;
 bool see=s<.5||(s<1.5?aSt.z>.5:s<2.5?aSt.z<-.5:s<3.5?L:s<4.5?!L:s<5.5?R:s<6.5?!R:s<7.5?aSt.w>.5:s<8.5?aSt.w<.5:s<13.5?abs(aSg-s)<.5:abs(aSt.z)<.5);
 if(!see)transformed=vec3(0.,1.,0.);else if(aD.x!=0.&&aD.y*aSt.y>0.)transformed.z+=aD.x*.001*aSt.x;}`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 uniform mediump sampler2DArray uT;uniform float uNt;varying vec2 vU5;varying vec3 vA5;`)
     .replace('#include <color_fragment>',`vec4 t5=texture(uT,vec3(vU5,floor(vA5.x+.5)));t5.a*=vA5.z/255.;float c5=floor(vA5.y+.5);if(c5<.5){float y5=dot(t5.rgb,vec3(.21,.72,.07));vec3 q5=mix(vec3(y5),t5.rgb,.86);q5.b*=1.-.16*clamp((q5.g-q5.r)*4.,0.,1.);t5.rgb=min(q5*1.3,vec3(1.05));}${b?'':'if(t5.a<.5)discard;'}
+${E5FLR.replace(/LAY/g,'floor(vA5.x+.5)').replace(/UVY/g,'vU5.y')}
 bool w5=c5==2.;diffuseColor=vec4(c5==4.?vec3(0.):w5?t5.rgb*.035:t5.rgb,${b?'t5.a':'1.'});`)
+    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(c5==1.){material.roughness=1.;material.specularColor=vec3(0.);material.specularF90=0.;\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat=0.;\n#endif\n}')   /* 2026-12-22: the deck seen through the open door mirrored the sky (navy floor) */
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=w5?.05:roughness;')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=c5==2.?t5.rgb*vec3(1.,.93,.8)*mix(.012,.75,uNt):c5==3.?t5.rgb*mix(1.5,2.2,uNt):c5==1.?t5.rgb*mix(.35,.6,uNt):c5<.5?t5.rgb*.1*(1.-uNt):vec3(0.);')
     .replace('#include <premultiplied_alpha_fragment>',b?'if(c5==4.)gl_FragColor=vec4(t5.rgb*t5.rgb*mix(.25,.8,uNt),0.);else gl_FragColor.rgb*=gl_FragColor.a;':'');}
@@ -6400,15 +6419,16 @@ function e5oInit(S){const X=S.n7={k:[],M:[],o:0,sd:0,dn:true,sp:[],c:null,t:0,v:
 /* c = middle of the 16-car slot (own train: of the 10 cars), f = lateral, dn = runs the way s grows */
 function e5oPut(S,c,f,dn){if(!S.n7)e5oInit(S);const X=S.n7,v=E5O.v,q=UPD?-1:1;X.dn=UPD?!dn:dn;X.po=X.o;X.psd=X.sd;X.o=0;X.sd=0;if(S!==OWN)c-=q*E5SH;for(const n of [S.nose,S.tail,S.head,S.cars.userData.tail])if(n&&n.geometry!==N7.E){n.geometry=N7.E;for(const p of n.children)p.visible=false;}if((S===OWN?SV&&SV.e7:S.lab&&S.lab.e7)&&typeof e7Put==='function'&&e7Put(S,c,f,q,X)){if(S===OWN)X.v=G.v;return true;}if(X.d)X.d.m.visible=true;   /* E7 trains (mini.js) */
   if(S===OWN)X.v=G.v;else{const t=G.time;if(X.c!=null&&t>X.t){const w=Math.abs(c-X.c)/(t-X.t);if(w<120)X.v=w;}if(X.c==null||t!==X.t){X.c=c;X.t=t;}}
-  for(let no=1;no<=10;no++){const sc=c+q*25*(no-5.5);n7At(sc-q*8.75,f,v[0]);n7At(sc+q*8.75,f,v[1]);v[2].subVectors(v[1],v[0]).normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
-    v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);v[5].addVectors(v[0],v[1]).multiplyScalar(.5);X.M[no].makeBasis(v[3],v[4],v[2]).setPosition(v[5]);}
+  for(let no=1;no<=10;no++){const sc=c+q*25*(no-5.5);n7At(sc-q*8.75,f,v[0]);n7At(sc+q*8.75,f,v[1]);v[2].subVectors(v[1],v[0]);const kz=clamp(v[2].length()/17.5,.96,1.05);v[2].normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
+    v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);v[5].addVectors(v[0],v[1]).multiplyScalar(.5);X.M[no].makeBasis(v[3],v[4],v[2].multiplyScalar(kz)).setPosition(v[5]);}   /* kz: a track beside the line is up to 2 % longer or shorter in a curve; the cars are stretched with it (doors stay at the marks of the platform, no gaps between the cars) */
+  for(let no=2;no<=10;no++){const a=X.M[no].elements,b=X.M[no-1].elements;let l=0,k=0;for(let i=0;i<3;i++){l+=(a[12+i]-12.25*a[8+i]-b[12+i]-12.25*b[8+i])*a[8+i];k+=a[8+i]*a[8+i];}l/=k;(X.gp||(X.gp=[]))[no]=clamp(l-.5,-.4,.45);}   /* what is left of the gap between the cars: the hood is exactly as long */
   X.mc=typeof miniPut==='function'&&miniPut(S,c,f,q,X);N7.u.uNt.value=Math.max(1-SKY.day,tunF);e5oFill(S);e5oDest(S);return true;}
 function e5oFill(S){if((S===OWN?SV&&SV.e7:S.lab&&S.lab.e7)&&typeof MINI!=='undefined'&&MINI.st.E7!==3)return;   /* 2026-12-22: an E7 stands in this set (e7Put); doorsSet came here and drew the E5 cars of the set, never placed, at the camera */
   const X=S.n7,cp=camera.getWorldPosition(E5O.v[0]),p=E5O.v[1],L=S===OWN?SV:S.lab||{},on=X.v<16.6,en=Math.floor(performance.now()/5000)%2,zm=Math.tan(camera.fov*Math.PI/360)/.577;
   E5O.F.setFromProjectionMatrix(E5O.m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(let no=1;no<=10;no++){const M=X.M[no],e=M.elements;p.set(e[12],e[13]+2,e[14]);const d=p.distanceTo(cp);let see=true;if(!PIP.on)for(const a of E5O.F.planes)if(a.distanceToPoint(p)<-24){see=false;break;}   /* planes of the frame before: 9 m of margin */
     const h=no===10?(X.mc?0:X.dn?1:-1):no===1?(X.dn?-1:1):0,pu=no===(X.dn?3:7)?1:0,fr=posCls(L.type||'N',no,L.cars,L.ser)==='自由席',sg=on?(fr?11:9)+en:13,sh=d<420;
-    X.k[no].forEach((m,i)=>{m.visible=(see||!i&&sh&&d<160)&&(!i||d*zm<900);m.castShadow=!i&&sh;if(!m.visible)return;m.setMatrixAt(0,M);m.instanceMatrix.needsUpdate=true;const a=m.geometry.attributes;a.aSt.setXYZW(0,X.o,-X.sd,h,pu);a.aSt.needsUpdate=true;a.aSg.setX(0,sg);a.aSg.needsUpdate=true;});}
+    X.k[no].forEach((m,i)=>{m.visible=(see||!i&&sh&&d<160)&&(!i||d*zm<900);m.castShadow=!i&&sh;if(!m.visible)return;m.setMatrixAt(0,M);m.instanceMatrix.needsUpdate=true;const a=m.geometry.attributes;a.aSt.setXYZW(0,X.o,-X.sd,h,pu);a.aSt.needsUpdate=true;a.aSg.setX(0,sg+(X.gp&&X.gp[no]||0));a.aSg.needsUpdate=true;});}
   const d=E5O.v[1],nn=E5O.v[2];for(let i=0;i<4;i++){const no=i<2?1:10,sp=X.sp[i],z=no===10?1:-1,hd=(no===10)===X.dn;sp.position.set((i&1?1:-1)*(hd?.1:.15),2.57,z*7.02).applyMatrix4(X.M[no]);nn.set(0,.25,z).transformDirection(X.M[no]);d.subVectors(cp,sp.position).normalize();
     const fa=no===10&&X.mc?0:clamp(d.dot(nn)*3-.3,0,1);sp.position.addScaledVector(d,.2);sp.visible=fa>.01;sp.material.color.setHex(hd?0xfff4d6:0xff1a10);sp.material.blending=hd?THREE.AdditiveBlending:THREE.NormalBlending;sp.material.opacity=fa*(hd?lerp(.45,1,N7.u.uNt.value):.55);sp.scale.setScalar(hd?.5:.3);}e5oCp(S);}
 /* side displays, 2026-12-22 (user gave ameblo.jp/nakarapi/entry-11077504711 as reference; photos looked at only): full-colour LED of about 168 x 48 dots in a black box. Left 72 dots = green field with the train name and only the number under it (green for every train name), right = destination in white, under it the class: green 'reserved', blue 'non-reserved', the green clover (Green car) or the gold emblem (Gran Class) at the right end. Pictures one after another: Japanese, English, 'next stop' (amber + white), then the stops running through (seconds and running speed estimated). Dark over 60 km/h as before. */
@@ -6558,8 +6578,8 @@ function miniZ10(){if(MINI.Z10==null){let m=0;const p=E5O.car[10]&&E5O.car[10].o
    lamp11: 0 off (coupled) / 1 tail; car 17 leads with its head lamps. st: step out 0..1, sd = platform side as a world vector (or null) */
 function miniPlace(S,o,s0,f,q,lamp11,st,sd){const v=MINI.v,cp=camera.getWorldPosition(v[5]),zm=Math.tan(camera.fov*Math.PI/360)/.577,MT=MINI.M[o.k].MT;let u=0;
   for(const c of o.cars){const sc=s0+q*(u+c.L/2),hb=Math.min(7.07,c.L/2-3);u+=c.L;
-    n7At(sc+q*hb,f,v[0]);n7At(sc-q*hb,f,v[1]);v[2].subVectors(v[1],v[0]).normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
-    v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);const mid=v[0].add(v[1]).multiplyScalar(.5);c.gp.matrix.makeBasis(v[3],v[4],v[2]).setPosition(mid);c.gp.matrixWorldNeedsUpdate=true;
+    n7At(sc+q*hb,f,v[0]);n7At(sc-q*hb,f,v[1]);v[2].subVectors(v[1],v[0]);const kz=clamp(v[2].length()/(2*hb),.96,1.05);v[2].normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
+    v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);const mid=v[0].add(v[1]).multiplyScalar(.5);c.gp.matrix.makeBasis(v[3],v[4],v[2].multiplyScalar(kz)).setPosition(mid);c.gp.matrixWorldNeedsUpdate=true;
     const d=mid.distanceTo(cp);c.gp.visible=d*zm<1100;for(const m of c.gp.children){m.castShadow=d<300;}
     const le=c.no===o.cars[0].no?lamp11:c.no===o.cars[o.cars.length-1].no?(S.mRear?1:2):0;for(const m of c.lamps){m.visible=le>0;if(le)m.material=le===2?MT.day||m.material:MT.tail||m.material;}
     for(const k in c.lp){const on=k==='head_on'?le===2:k==='tail_on'?le===1:k==='head_off'?le!==2:le!==1;for(const m of c.lp[k])m.visible=on;}   /* E6: own on / off lamp parts */
@@ -6637,7 +6657,7 @@ const E5LAY=(()=>{const std={c:'s',w:[E5W2R,E5W2L],sal:[-10.55,10.55],z:[['d',-1
     6:std,7:odd,8:std,
     9:{c:'g',w:[E5W9,E5W9],sal:[-10.15,6.30],z:[['g',-12.485],['c',-12.45,-10.22],['c',6.37,7.98],['x',8.015],['d',8.05,9.80,8.782],['x',9.835],['c',9.87,12.45],['g',12.485]]},
     10:{c:'k',w:[E5W10,E5W10],sal:[-9.90,-1.00],z:[['g',-12.485],['c',-12.45,-9.97],['d',-.93,.37,-.28],['s',.405]]}};})();
-const E5K={s:{off:.25,pv:.145,ax:[.06,.39],row:'e5_row_s'},g:{off:.30,pv:.10,ax:[-.14,.14],row:'e5_row_g'},k:{off:.35,pv:.12,ax:[-.62,-.10],row:'e5_row_k'}};   /* off = window centre - foot of the backrest, pv = middle of the seat from the foot, ax = aisle (walker centre, car x) */
+const E5K={s:{off:.25,pv:.145,ax:[.06,.39],row:'e5_row_s'},g:{off:.30,pv:.10,ax:[-.14,.14],row:'e5_row_g'},k:{off:.21,pv:.12,ax:[-.62,-.10],row:'e5_row_k'}};   /* off = window centre - foot of the backrest, pv = middle of the seat from the foot, ax = aisle (walker centre, car x) */
 const e5Cls=no=>(E5LAY[no]||E5LAY[2]).c,e5Rows=no=>{const L=E5LAY[no]||E5LAY[2],k=E5K[L.c],w=L.w[0].length>=L.w[1].length?L.w[0]:L.w[1];return w.map(z=>+(z-k.off).toFixed(3));};
 /* seat (eye) and aisle positions for walk235: car z of the row's cushion for the travel direction */
 const e5SeatZ=(no,R)=>UPD?R+2*E5K[e5Cls(no)].pv+.02:R-.02;
@@ -6656,8 +6676,71 @@ function e5iLoad(){if(E5I.st)return;E5I.st='load';
     E5I.mL=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide});
     E5I.mG=new THREE.MeshBasicMaterial({color:0xa8c8cc,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide});
     E5I.st='ok';}).catch(e=>{console.warn('e5int',e);E5I.st='none';});}
+/* ---- decks, 2026-12-22 (user: the deck looks good from the platform but turns odd once inside): inside, the deck is now made of the outside model's own deck faces (door surrounds, header with the emergency-cock label, ceiling with the two lamps, floor, door leaves; same picture array E5O.u.uT), so nothing changes when you step in. Our decks are longer than its 1.03 m: the rest is filled with the same wood / ceiling / floor pictures,
+   and its end walls (one picture each with a painted door) are drawn on our cross walls with a real doorway cut out. Saloon and gangway doors: grey-brown leaf with a tall narrow window as in photos (Commons E523-1 LED, H525-404 deck; looked at only). Passages: wood walls like the H525-404 / E514-17 deck photos. */
+const E5DK={m:null,Y0:1.282,Y1:3.24,YL:2.955};
+function e5dkMat(){if(E5DK.m)return E5DK.m;const m=inDoor(selfLit(new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}),.62),0),f=m.onBeforeCompile;
+  m.onBeforeCompile=(sh,r)=>{f(sh,r);sh.uniforms.uT=E5O.u.uT;sh.vertexShader='attribute vec3 aL;varying vec3 vL5;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vL5=aL;');
+    sh.fragmentShader='uniform mediump sampler2DArray uT;varying vec3 vL5;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 t5=texture(uT,vec3(vL5.xy,floor(vL5.z+.5)));if(t5.a<.5)discard;'+E5FLR.replace(/LAY/g,'floor(vL5.z+.5)').replace(/UVY/g,'vL5.y')+'diffuseColor.rgb*=t5.rgb;');};m.customProgramCacheKey=()=>'e5dk1';return E5DK.m=m;}
+const e5dkReady=no=>typeof E5O!=='undefined'&&!!E5O.u.uT.value&&!!E5O.car[no]&&!!E5O.car[no].o;
+/* a growing geometry: q = quad (4 corners, 4 uv, layer), g = finished BufferGeometry */
+function e5dkGeo(){const P=[],N=[],L=[],I=[];const o={P,N,L,I,v(p,n,u,v,l){P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2]);L.push(u,v,l);return P.length/3-1;},
+    q(c,uv,l,n){const i=c.map((p,k)=>o.v(p,n,uv[k][0],uv[k][1],l));I.push(i[0],i[1],i[2],i[0],i[2],i[3]);},
+    /* rectangle in a plane: fixed axis ax at w, the other two from (s0,t0) to (s1,t1); uv rect [u0,v0,u1,v1] with u along s, v along t */
+    r(ax,w,s0,t0,s1,t1,uv,l,n){const p=(s,t)=>ax===0?[w,t,s]:ax===1?[s,w,t]:[s,t,w];o.q([p(s0,t0),p(s1,t0),p(s1,t1),p(s0,t1)],[[uv[0],uv[1]],[uv[2],uv[1]],[uv[2],uv[3]],[uv[0],uv[3]]],l,n);},
+    g(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aL',new THREE.Float32BufferAttribute(L,3));g.setIndex(I);return g;}};return o;}
+/* what the outside model has round the door at z = d: faces of the deck (not its end walls), the two leaves with their slide, its z range, and the end-wall pictures [toward -z end, toward +z end] = {l layer, uL, uR at x -+1.45, v0 top, v1 foot} */
+function e5dkSrc(no,d){const c=E5O.car[no].o,P=c.position,A=c.aA,U=c.aU,D=c.aD,N=c.normal,I=c.ix.array,R={t:[],lf:{},z0:1e9,z1:-1e9,h0:1e9,h1:-1e9,w:[null,null],hw:.34};
+  for(let k=0;k<I.length;k+=3){const v=[I[k],I[k+1],I[k+2]];if(A.getZ(v[0])!==1||v[0]>=c.nCap)continue;const z=v.map(i=>P.getZ(i)),zc=(z[0]+z[1]+z[2])/3;if(Math.abs(zc-d)>.8||Math.min(...v.map(i=>P.getY(i)))<1.25)continue;
+    const dx=D.getX(v[0]);if(dx){const s=P.getX(v[0])>0?1:-1;(R.lf[s]||(R.lf[s]={t:[],m:dx/1000})).t.push(v);continue;}
+    if(Math.max(...z)-Math.min(...z)<.003&&v.every(i=>Math.abs(P.getX(i))<1.46)&&(zc<d-.45||zc>d+.45)){const e=zc>d?1:0,w=R.w[e]||(R.w[e]={l:A.getX(v[0]),z:zc,uL:.017,uR:.515,v0:.017,v1:.515});for(const i of v){const x=P.getX(i),y=P.getY(i);if(y>3.23&&Math.abs(x+1.45)<.01)w.uL=U.getX(i);if(y>3.23&&Math.abs(x-1.45)<.01)w.uR=U.getX(i);}continue;}
+    R.t.push(v);const hd=v.every(i=>P.getY(i)>3.05)&&v.some(i=>P.getY(i)>3.11);for(const q of z){R.z0=Math.min(R.z0,q);R.z1=Math.max(R.z1,q);if(hd){R.h0=Math.min(R.h0,q);R.h1=Math.max(R.h1,q);}}}
+  const lf=R.lf[1]||R.lf[-1];if(lf){let a=1e9,b=-1e9;for(const v of lf.t)for(const i of v){a=Math.min(a,P.getZ(i));b=Math.max(b,P.getZ(i));}R.hw=(b-a)/2;}return R;}
+function e5dkCopy(G,no,T,mir){const c=E5O.car[no].o,P=c.position,A=c.aA,U=c.aU,N=c.normal,m=new Map();for(const v of T){const w=v.map(i=>{let q=m.get(i);if(q===undefined){const s=mir?-1:1,y=P.getY(i);m.set(i,q=G.v([s*P.getX(i),y<1.305?E5DK.Y0:y,P.getZ(i)],[s*N.getX(i),N.getY(i),N.getZ(i)],U.getX(i),U.getY(i),A.getX(i)));}return q;});if(mir)G.I.push(w[0],w[2],w[1]);else G.I.push(w[0],w[1],w[2]);}}
+/* end wall picture on a cross wall at z (n = way it faces): hole hx wide each side up to yT; the picture's lintel (over 2.955 m) is squeezed or stretched to start at yT */
+function e5dkUV(W,yT){const S=E5DK,vh=(S.Y1-S.YL)/1.94*(W.v1-W.v0);return{u:x=>W.uL+(W.uR-W.uL)*(x+1.45)/2.9,v:y=>y>=yT?W.v0+(S.Y1-y)/(S.Y1-yT)*vh:W.v0+vh+(yT-y)/(yT-1.28)*(W.v1-W.v0-vh),iv:v=>yT-(v-W.v0-vh)/(W.v1-W.v0-vh)*(yT-1.28)};}
+function e5dkWall(G,W,z,n,yT,hx,xm){const M=e5dkUV(W,yT),e=1e-4,q=(x0,x1,y0,y1)=>G.r(2,z,x0,y1,x1,y0,[M.u(x0),M.v(y1),M.u(x1),M.v(y0)],W.l,[0,0,n]),X=xm||.54,h=hx||0;
+  q(-X,X,yT,E5DK.Y1);q(-X,-h,1.28,yT-e);q(h,X,1.28,yT-e);
+  if(!xm)for(const [x0,x1] of [[-1.45,-X],[X,1.45]]){G.r(2,z,x0,E5DK.Y1,x1,1.355,[M.u(x0),.116,M.u(x1),.488],W.l,[0,0,n]);G.r(2,z,x0,1.355,x1,1.28,[M.u(x0),.49,M.u(x1),.512],W.l,[0,0,n]);}   /* beside the doorway wood and post run up to the ceiling (the picture is black there, behind the model's header) */
+  if(h){const sal=h>.44,zb=z-n*(sal?.03:.078);for(const s of [-1,1])G.r(0,s*h,z,yT,zb,1.28,[M.u(s*(h+.02)),M.v(yT-.1),M.u(s*(h+.03)),M.v(1.3)],W.l,[-s,0,0]);
+    if(!sal){G.r(1,yT,-h,z,h,zb,[M.u(-h),M.v(yT-.1),M.u(h),M.v(yT-.12)],W.l,[0,-1,0]);G.r(1,1.2835,-h,z,h,zb,[.18,.4,.35,.42],24,[0,1,0]);}}}
+/* door leaf (middle of its thickness at z 0, foot at the floor): grey panel of the end-wall picture; win = with the tall window cut out */
+const E5W9P={l:9,uL:.017,uR:.515,v0:.017,v1:.515};
+function e5dkLeaf(w,h1,win){const G=e5dkGeo(),M=e5dkUV(E5W9P,h1),t=.015,y0=1.283,e=1e-4;
+  if(!win){for(const n of [-1,1])G.r(2,n*t,-w,h1,w,y0,[.203,.10,.229,.40],9,[0,0,n]);}
+  else{const x0=-.151,x1=.146,ya=M.iv(.398),yb=M.iv(.123),X=[-w,x0,x1,w],Y=[h1-e,yb,ya,y0];for(const n of [-1,1])for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(i===1&&j===1)continue;G.r(2,n*t,X[i],Y[j],X[i+1],Y[j+1],[M.u(X[i]),M.v(Y[j]),M.u(X[i+1]),M.v(Y[j+1])],9,[0,0,n]);}
+    const K=[.2365,.2,.2368,.21];for(const [x,n] of [[x0,1],[x1,-1]])G.r(0,x,-t,yb,t,ya,K,9,[n,0,0]);for(const [y,n] of [[ya,1],[yb,-1]])G.r(1,y,x0,-t,x1,t,K,9,[0,n,0]);G.win=[x0,x1,ya,yb];}
+  for(const s of [-1,1])G.r(0,s*w,-t,h1,t,y0,[.203,.10,.206,.40],9,[s,0,0]);G.r(1,h1,-w,-t,w,t,[.203,.10,.206,.12],9,[0,1,0]);return G;}
+function e5dkLeafC(l){const G=e5dkGeo(),h1=3.18,w=.47,M=e5dkUV(Object.assign({},E5W9P,{l}),h1),t=.015,y0=1.283,pl=l===8?[.19,.11,.236,.40]:[.19,.24,.215,.40];
+  G.r(2,-t,-w,h1,w,y0,[M.u(w),M.v(h1-1e-4),M.u(-w),M.v(y0)],l,[0,0,-1]);G.r(2,t,-w,h1,0,y0,pl,l,[0,0,1]);G.r(2,t,0,h1,w,y0,[pl[2],pl[1],pl[0],pl[3]],l,[0,0,1]);for(const s of [-1,1])G.r(0,s*w,-t,h1,t,y0,[pl[0],pl[1],pl[0]+.002,pl[3]],l,[s,0,0]);const m=new THREE.Mesh(G.g(),e5dkMat());m.frustumCulled=false;return m;}   /* -z face = deck side */
+function e5dkLeafMesh(w,h1,win){const G=e5dkLeaf(w,h1,win),m=new THREE.Mesh(G.g(),e5dkMat());m.frustumCulled=false;if(G.win){const [a,b,c,d]=G.win,g=new THREE.Mesh(new THREE.PlaneGeometry(b-a,d-c),E5I.mG);g.position.set((a+b)/2,(c+d)/2,0);g.renderOrder=5;g.frustumCulled=false;m.add(g);}return m;}
+const E5DKP={s:{w:9,c:26,cu:[.27,.04,.33,.25]},g:{w:8,c:25,cu:[.27,.32,.33,.52]},k:{w:3,c:24,cu:[.27,.04,.33,.25]}};   /* wood picture, ceiling picture and a plain part of it */
+/* plain deck between z u..v in the profile of the model's deck */
+function e5dkFill(G,K,u,v,hl,part){if(v-u<.004)return;const w=K.w,l=v-u,pr=[[1.56,3.056],[1.223,3.056],[1.132,3.099],[1.056,3.191],[1.027,3.24]],pv=[.548,.525,.457,.357,.297],o=hl===25?.281:0;   /* header band of the ceiling picture: the plain part between the camera and the label */
+  for(const s of [-1,1]){const du=.115*Math.min(1,l/.70);if(!part){G.r(0,s*1.45,u,3.06,v,1.355,[.02,.118,.02+du,.47],w,[-s,0,0]);G.r(0,s*1.45,u,1.355,v,1.28,[.02,.49,.02+du,.51],w,[-s,0,0]);}
+    else for(let i=0;i<4;i++){const [xa,ya]=pr[i],[xb,yb]=pr[i+1],nx=yb-ya,ny=xa-xb,q=Math.hypot(nx,ny)||1;G.q([[s*xa,ya,u],[s*xa,ya,v],[s*xb,yb,v],[s*xb,yb,u]],[[.22,pv[i]+o],[.34,pv[i]+o],[.34,pv[i+1]+o],[.22,pv[i+1]+o]],hl,[-s*nx/q,-ny/q,0]);}}
+  if(part){const o2=K.c===25?.281:0,ue=K.c===25?.345:.385,vb=.05+o2+Math.min(.19,.26*l);G.r(1,3.24,-1.027,u,0,v,[.25,.05+o2,ue,vb],K.c,[0,-1,0]);G.r(1,3.24,0,u,1.027,v,[ue,.05+o2,.25,vb],K.c,[0,-1,0]);}else G.r(1,E5DK.Y0,-1.45,u,1.45,v,[.05,.34,.48,.34+.2*Math.min(1,l)],24,[0,1,0]);}
+/* passage a..b, walls at x -+.5 */
+function e5dkPass(G,K,a,b){const n=Math.max(1,Math.round((b-a)/.7)),st=(b-a)/n,w=K.w;for(const s of [-1,1]){for(let i=0;i<n;i++){const z=a+i*st,f=(i+(s>0?1:0))%2,u0=f?.135:.02,u1=f?.02:.135;G.r(0,s*.5,z,3.24,z+st,1.355,[u0,.118,u1,.47],w,[-s,0,0]);}
+    G.r(0,s*.5,a,1.355,b,1.28,[.02,.49,.13,.51],w,[-s,0,0]);
+    if(b-a>1.2){const c=(a+b)/2,h=.39,x=s*.496,yt=3.13,q=(z0,z1,y0,y1)=>G.r(0,s*.4945,z0,y1,z1,y0,w===9?[.147,.3,.1475,.31]:[.2365,.2,.2368,.21],9,[-s,0,0]);G.r(0,x,c-h,yt,c+h,1.36,[.03,.125,.128,.46],w,[-s,0,0]);q(c-h-.003,c-h+.003,1.30,yt);q(c+h-.003,c+h+.003,1.30,yt);q(c-h,c+h,yt-.003,yt+.003);
+      G.r(0,s*.49,c+h-.17,2.29,c+h-.08,2.14,s>0?[.359,.268,.324,.323]:[.324,.268,.359,.323],13,[-s,0,0]);}}   /* room door: a joint line round it and the lever plate */
+  G.r(1,E5DK.Y0,-.5,a,.5,b,[.18,.31,.35,.31+Math.min(.22,.1*(b-a))],24,[0,1,0]);
+  /* ceiling: the lamp part of the ceiling picture every 1.5 m, the strip beside the lamp in between */
+  {const o=K.c===25?.281:0,m=Math.max(1,Math.round((b-a)/1.5)),h=Math.min(.36,(b-a)/m/2);let z=a;for(let i=0;i<m;i++){const c=a+(i+.5)*(b-a)/m;G.r(1,3.24,-.5,z,.5,c-h,[.25,.05+o,o?.345:.385,.05+o+.24*(c-h-z)],K.c,[0,-1,0]);G.r(1,3.24,-.5,c-h,.5,c+h,[.022,.047+o,.138,.235+o],K.c,[0,-1,0]);z=c+h;}G.r(1,3.24,-.5,z,.5,b,[.25,.05+o,o?.345:.385,.05+o+.24*(b-z)],K.c,[0,-1,0]);}
+  const [zT,zA]=E5I.L.sal;for(const [z,n] of [[a,1],[b,-1]]){const sal=z>zA&&z-zA<.1||z<zT&&zT-z<.1;e5dkWall(G,Object.assign({},E5W9P,{l:w},n<0?{uL:.515,uR:.017}:{}),z+n*.004,n,sal?3.14:2.87,sal?.455:.42,.5);}}
+/* all decks and passages of the car: returns false when the outside model is not there yet (the plain parts are used then) */
+function e5dkBuild(no,one){if(!e5dkReady(no))return false;const L=E5I.L,K=E5DKP[L.c],G=e5dkGeo(),mt=e5dkMat(),[zT,zA]=L.sal;let hl=26;
+  for(const q of L.z){if(q[0]!=='d')continue;const [,a,b,d]=q,S=e5dkSrc(no,d);if(!S.t.length)return false;e5dkCopy(G,no,S.t);
+    const lays=S.t.map(v=>[E5O.car[no].o.aA.getX(v[0]),Math.min(...v.map(i=>E5O.car[no].o.position.getY(i)))]).filter(e=>e[1]>3&&e[1]<3.09).map(e=>e[0]);hl=lays.find(x=>x===25||x===26||x===23)??26;
+    {const h=hl===23?26:hl;e5dkFill(G,K,a,S.z0+.005,h);e5dkFill(G,K,S.z1-.005,b,h);e5dkFill(G,K,a,S.h0+.004,h,1);e5dkFill(G,K,S.h1-.004,b,h,1);}
+    for(const [e,z,n] of [[0,a,1],[1,b,-1]]){const W=S.w[e]||S.w[1-e]||E5W9P,sal=Math.abs(z-(z>zA?zA:zT))<.1&&(z>zA||z<zT),sol=L.z.some(p=>p[0]==='s'&&Math.abs(p[1]-z)<.06);e5dkWall(G,W,z+n*.004,n,sal?3.14:2.87,sol?0:sal?.455:.42);}
+    E5I.zn.push({k:'d',a,b,d,hw:S.hw});
+    for(const sx of [-1,1]){const own=S.lf[sx],lf=own||S.lf[-sx];if(!lf)continue;const g=e5dkGeo();e5dkCopy(g,no,lf.t,!own);{const C=E5O.car[no].o;let i0=lf.t[0][0],best=9;for(const v of lf.t)for(const i of v){const y=C.position.getY(i),e=Math.abs(y-1.6);if(e<best){best=e;i0=i;}}const u=C.aU.getX(i0),v=C.aU.getY(i0);for(const [z0,y0,z1,y1] of [[-S.hw,1.42,S.hw,1.28],[-S.hw-.03,3.10,-S.hw+.02,1.28],[S.hw-.02,3.10,S.hw+.03,1.28]])g.r(0,sx*1.612,d+z0,y0,d+z1,y1,[u,v,u+.001,v+.001],C.aA.getX(i0),[-sx,0,0]);}const m=new THREE.Mesh(g.g(),mt);m.frustumCulled=false;E5I.G.add(m);E5I.sd.push({lf:m,sx,d,mv:lf.m});}}
+  for(const q of L.z)if(q[0]==='c'){E5I.zn.push({k:'c',a:q[1],b:q[2]});e5dkPass(G,K,q[1],q[2]);}
+  const m=new THREE.Mesh(G.g(),mt);m.frustumCulled=false;E5I.G.add(m);return true;}
 /* one InstancedMesh per part and mirror (object scale sx, sz: a mirrored instance needs a mirrored object, or its faces turn inside out); x, z are the wanted car-frame translation */
-function e5iBuild(no){const G=E5I.G,P=E5I.P;for(const m of G.children.slice()){G.remove(m);if(m.isInstancedMesh)m.dispose();}E5I.lv=[];E5I.sd=[];E5I.no=no;E5I.up=UPD;G.rotation.y=UPD?0:Math.PI;
+function e5iBuild(no){const G=E5I.G,P=E5I.P;for(const m of G.children.slice()){G.remove(m);if(m.isInstancedMesh)m.dispose();}E5I.lv=[];E5I.sd=[];E5I.no=no;E5I.up=UPD;E5I.dk=e5dkReady(no);G.rotation.y=UPD?0:Math.PI;
   const L=E5I.L=E5LAY[no]||E5LAY[2],K=E5K[L.c],B=new Map(),_M=new THREE.Matrix4();
   const put=(n,x,y,z,sx,sz,cx,cy,cz)=>{sx=sx||1;sz=sz||1;if(!P[n])return;const k=n+'|'+sx+'|'+sz;let a=B.get(k);if(!a)B.set(k,a=[]);_M.makeScale(cx||1,cy||1,cz||1);_M.setPosition(x*sx,y,z*sz);a.push(_M.clone());};
   const one=(n,x,y,z,sx,sz,mat)=>{const d=P[n];if(!d)return null;const m=new THREE.Mesh(d.o,mat||E5I.mD);m.position.set(x,y,z);m.scale.set(sx||1,1,sz||1);m.frustumCulled=false;G.add(m);
@@ -6671,35 +6754,41 @@ function e5iBuild(no){const G=E5I.G,P=E5I.P;for(const m of G.children.slice()){G
   /* floor, ceiling, lights, end walls with their doors and displays */
   const sl=zA-zT,zm=(zA+zT)/2;put('e5_fl_'+c,0,0,zm,1,1,1,1,sl);for(const sx of [-1,1])put('e5_ce_'+c,0,0,zm,sx,1,1,1,sl);
   if(c==='k'){for(const r of R)put('e5_lt_k',0,0,r+(UPD?2*pv-.5:.5));}else for(const sx of [-1,1])put('e5_lt_s',0,0,zm,sx,1,1,1,sl-.3);
-  E5I.ends=[];for(const [i,z,sz] of [[0,zT,-1],[1,zA,1]]){put('e5_ew_'+c,0,0,z,1,sz);const lf=one(c==='s'?'e5_ed_s':'e5_ed_m',0,0,z+sz*.035,1,sz);E5I.ends.push({z,sz,lf});
+  E5I.ends=[];for(const [i,z,sz] of [[0,zT,-1],[1,zA,1]]){put('e5_ew_'+c,0,0,z,1,sz);let lf;if(E5I.dk){lf=c==='s'?e5dkLeafMesh(.47,3.18,true):e5dkLeafC(c==='g'?8:3);if(c!=='s'&&sz>0)lf.rotation.y=Math.PI;lf.position.z=z+sz*.035;G.add(lf);}else lf=one(c==='s'?'e5_ed_s':'e5_ed_m',0,0,z+sz*.035,1,sz);E5I.ends.push({z,sz,lf});
     const p=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.18),new THREE.MeshBasicMaterial({map:e5iLedTex(),toneMapped:false}));p.position.set(0,3.30,z-sz*.036);if(sz>0)p.rotation.y=Math.PI;p.frustumCulled=false;G.add(p);}
-  /* beyond the saloon */E5I.gw=[];E5I.zn=[];
+  /* beyond the saloon */E5I.gw=[];E5I.zn=[];const dk=E5I.dk&&e5dkBuild(no);
   for(const q of L.z){const k=q[0];
-    if(k==='d'){const [,a,b,d]=q;E5I.zn.push({k,a,b,d});const d0=d-.65,d1=d+.65;put('e5_dd',0,0,d);for(const [u,v] of [[a,Math.min(b,d0)],[Math.max(a,d1),b]])if(v-u>.005)put('e5_df',0,0,(u+v)/2,1,1,1,1,v-u);
+    if(dk&&(k==='d'||k==='c'))continue;if(k==='d'){const [,a,b,d]=q;E5I.zn.push({k,a,b,d});const d0=d-.65,d1=d+.65;put('e5_dd',0,0,d);for(const [u,v] of [[a,Math.min(b,d0)],[Math.max(a,d1),b]])if(v-u>.005)put('e5_df',0,0,(u+v)/2,1,1,1,1,v-u);
       for(const sx of [-1,1]){const lf=one('e5_sd',sx*1.57,0,d,sx,1);E5I.sd.push({lf,sx,d,dir:Math.sign(d-zm)||1});}}
     else if(k==='c'){const [,a,b]=q;E5I.zn.push({k,a,b});put('e5_co',0,0,(a+b)/2,1,1,1,1,b-a);if(b-a>1.2)for(const sx of [-1,1])put('e5_wcd',0,0,(a+b)/2,sx,1);}
-    else if(k==='x'||k==='s'){put(k==='x'?'e5_dx':'e5_dxc',0,0,q[1]);E5I.zn.push({k:'w',z:q[1],open:k==='x'});}
-    else if(k==='g'){const z=q[1],sz=Math.sign(z);put('e5_dx',0,0,z);put('e5_gw',0,0,z,1,sz);const lf=one('e5_gd',0,0,z,1,1);E5I.gw.push({z,sz,lf});E5I.zn.push({k:'w',z,g:sz});}}
+    else if(k==='x'||k==='s'){if(!(dk&&k==='s'))put(k==='x'?'e5_dx':'e5_dxc',0,0,q[1]);E5I.zn.push({k:'w',z:q[1],open:k==='x'});}
+    else if(k==='g'){const z=q[1],sz=Math.sign(z);put('e5_dx',0,0,z);put('e5_gw',0,0,z,1,sz);let lf;if(dk){lf=e5dkLeafMesh(.475,2.92,true);lf.position.z=z;G.add(lf);const G2=e5dkGeo(),M2=e5dkUV(E5W9P,2.95);G2.r(2,0,-.5,2.95,.5,1.283,[M2.u(-.5),M2.v(2.949),M2.u(.5),M2.v(1.283)],9,[0,0,-sz]);const fd=new THREE.Mesh(G2.g(),e5dkMat());fd.frustumCulled=false;fd.position.z=z+sz*.59;G.add(fd);/* the next car's door, painted window and all */}else lf=one('e5_gd',0,0,z,1,1);E5I.gw.push({z,sz,lf});E5I.zn.push({k:'w',z,g:sz});}}
   for(const [k,a] of B){const [n,sx,sz]=k.split('|'),d=P[n],mat=n.startsWith('e5_row')?E5I.mS:n.startsWith('e5_lt')?E5I.mL:E5I.mD;const m=new THREE.InstancedMesh(d.o,mat,a.length);a.forEach((M,i)=>m.setMatrixAt(i,M));m.scale.set(+sx,1,+sz);m.frustumCulled=false;G.add(m);
     if(d.a){const g=new THREE.InstancedMesh(d.a,E5I.mG,a.length);a.forEach((M,i)=>g.setMatrixAt(i,M));g.scale.copy(m.scale);g.renderOrder=5;g.frustumCulled=false;G.add(g);}}
   E5I.ledK='';}
 /* called every frame in the passenger view: true = the E5 interior is shown (the old stand-in is not updated then) */
 function e5iSync(){if(!E5A)return false;if(E5I.st!=='ok'){if(!E5I.st)e5iLoad();return false;}
   if(!E5I.on){E5I.on=true;e5iRows();const o=E5I.old=new THREE.Group();o.visible=false;for(const c of paxG.children.slice()){paxG.remove(c);o.add(c);}paxG.add(o);E5I.G=new THREE.Group();paxG.add(E5I.G);}
-  const no=clamp(cNo213(),1,10);if(no!==E5I.no||UPD!==E5I.up)e5iBuild(no);e5iLed(performance.now());return true;}
+  const no=clamp(cNo213(),1,10);if(no!==E5I.no||UPD!==E5I.up||!E5I.dk&&e5dkReady(no))e5iBuild(no);e5iLed(performance.now());return true;}
 /* walk area (pax frame in, car frame inside) */
 function e5iOK(x,z){const L=E5I.L;if(!L)return false;const sg=UPD?1:-1,cx=x*sg,cz=z*sg,ax=Math.abs(cx),[zT,zA]=L.sal,K=E5K[L.c],M=.12;
   if(cz>zT+M&&cz<zA-M){const rr=e5Rows(E5I.no),a=rr[0]-.38,b=rr[rr.length-1]+(L.c==='k'?.78:.66);return cz>a&&cz<b?cx>=K.ax[0]&&cx<=K.ax[1]:ax<=1.25;}
   for(const [i,zw,sz] of [[0,zT,-1],[1,zA,1]]){const a=Math.min(zw-sz*M,zw+sz*(.07+M)),b=Math.max(zw-sz*M,zw+sz*(.07+M));if(cz>=a&&cz<=b)return ax<=.33&&E5I.eo[i]>.75;}
   for(const q of E5I.zn){if(q.k==='w'){if(Math.abs(cz-q.z)<=.035+M){if(ax>.33)return false;if(q.g){const nc=PAXCAR+(z<0?-1:1);return E5I.go[q.g<0?0:1]>.75&&nc>=0&&nc<ONC();}return !!q.open;}continue;}
-    if(cz>q.a+M&&cz<q.b-M){if(q.k==='c')return ax<=.33;if(ax<=1.30)return true;const sd=(PXD.side||0)*sg;return Math.abs(cz-q.d)<=.36&&Math.sign(cx)===sd&&OWND>.95&&ax<=2.3;}}
+    if(cz>q.a+M&&cz<q.b-M){if(q.k==='c')return ax<=.33;if(ax<=1.30)return true;const sd=(PXD.side||0)*sg;return Math.abs(cz-q.d)<=(q.hw?q.hw-.08:.36)&&Math.sign(cx)===sd&&OWND>.95&&ax<=2.3;}}
   for(const g of E5I.gw)if(cz*g.sz>Math.abs(g.z)+.035+M-.001&&cz*g.sz<13.1)return ax<=.33;
   return false;}
+/* 2026-12-22: the middle of the way for the walker (pax x), or null = free (deck). The aisle of the 3+2 and 1+2 cars is not in the middle of the car: coming through the end door at x 0 one stood against the first seat. Near the saloon doors a line that fits both the door and the aisle */
+function e5iLane(z,vz){const L=E5I.L;if(!L)return null;const sg=UPD?1:-1,cz=z*sg,v=vz*sg,[zT,zA]=L.sal,X=E5K[L.c].ax,m=(X[0]+X[1])/2,n=clamp(m,-.24,.24);
+  if(cz>zT-.2&&cz<zA+.2)return (Math.min(cz-zT,zA-cz)<.5?n:m)*sg;
+  if(cz<=zT&&v>0&&zT-cz<1.1||cz>=zA&&v<0&&cz-zA<1.1)return n*sg;
+  for(const q of E5I.zn)if(q.k==='d'&&cz>q.a&&cz<q.b)return (v>0?q.b-cz:cz-q.a)<.8?0:null;
+  return 0;}
 /* doors: saloon end doors and gangway doors slide open when you come near, side doors with the train's doors; through the gangway into the next car */
 function e5iDoors(dt){const p=LOOK.pos,sg=UPD?1:-1,cx=p.x*sg,cz=p.z*sg;
   (E5I.ends||[]).forEach((e,i)=>{const near=Math.abs(cz-e.z)<1.7&&Math.abs(cx)<.9;E5I.eo[i]=clamp(E5I.eo[i]+(near?1:-1)*dt/.9,0,1);if(e.lf)e.lf.position.x=.93*E5I.eo[i];});
   for(const g of E5I.gw||[]){const i=g.sz<0?0:1,nc=PAXCAR+g.sz*sg,ng=Math.abs(cz-g.z)<1.5&&Math.abs(cx)<.9&&nc>=0&&nc<ONC();E5I.go[i]=clamp(E5I.go[i]+(ng?1:-1)*dt/.9,0,1);if(g.lf)g.lf.position.x=-.92*E5I.go[i];}
-  const pl=Math.min(1,OWND/.3),sl=clamp((OWND-.3)/.7,0,1),sd=(PXD.side||0)*sg;for(const s of E5I.sd||[]){const o=s.sx===sd;s.lf.position.x=s.sx*(1.57+(o?.06*pl:0));s.lf.position.z=s.d+(o?s.dir*.8*sl:0);}
+  const pl=Math.min(1,OWND/.3),sl=clamp((OWND-.3)/.7,0,1),sd=(PXD.side||0)*sg;for(const s of E5I.sd||[]){const o=s.sx===sd;if(s.mv!=null){s.lf.position.z=o?s.mv*OWND:0;continue;}s.lf.position.x=s.sx*(1.57+(o?.06*pl:0));s.lf.position.z=s.d+(o?s.dir*.8*sl:0);}
   if(Math.abs(p.z)>12.5){const sz=p.z<0?-1:1,nc=PAXCAR+sz;if(nc>=0&&nc<ONC()){PAXCAR=nc;p.z-=sz*25;E5I.go[0]=E5I.go[1]=1;}}}
 /* side door z (pax frame) for boarding from the platform: k < 0 = front end */
 function e5iDoorZ(i,k){const d=ODR()[i]||[],z=d[k<0?0:1]??d[k<0?1:0];return z==null?null:-z;}
