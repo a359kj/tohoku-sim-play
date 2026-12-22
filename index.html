@@ -2751,7 +2751,7 @@ function buildChunk(ch,ci){
     }
     // 地面
     if(!ug){
-    const slA=deck?0:1.7*-ga,slB=deck?0:1.7*-gb,fa=bla-slA,fb=blb-slB,ra=bra+slA,rb=brb+slB;
+    /* 2026-12-22: in towns the bank is a steep concrete retaining wall, not a grass slope (bright grass stood beside Tokyo station) */const tw=s=>{const q=clamp((urbanAt(s)-.35)/.15,0,1);return q*q*(3-2*q);},twM=tw(sm),BNK=[0,1,2].map(i=>lerp(GRASS[i],C(0x9a9d98)[i],twM)),slA=deck?0:lerp(1.7,.06,tw(a.s))*-ga,slB=deck?0:lerp(1.7,.06,tw(b.s))*-gb,fa=bla-slA,fb=blb-slB,ra=bra+slA,rb=brb+slB;
     const wAll=!!brg,cL=wAll?WATER:gcol,wl=wAll?ga-1:ga,wlb=wAll?gb-1:gb;
     if(TLS.on||RM.on){}   /* v43: with Google 3D Tiles on, the wide ground, water and embankment grass are left out (the real scenery takes their place) */
     else if(sea&&!wAll){strip(a,b,-3000,ga-1.5,-90,ga-1.5,-3000,gb-1.5,-90,gb-1.5,SEAc,1);strip(a,b,-90,ga-1.5,-60,ga,-90,gb-1.5,-60,gb,C(0xcdbf99),1);strip(a,b,-60,ga,fa,ga,-60,gb,fb,gb,gcol,1);}
@@ -2762,7 +2762,7 @@ function buildChunk(ch,ci){
     else if(lake&&!wAll){strip(a,b,44,ga-1,2500,ga-1,44,gb-1,2500,gb-1,WATER,1);strip(a,b,ra,ga,44,ga-1,rb,gb,44,gb-1,gcol,.9);}
     else if(wAll||TOHOKU)strip(a,b,ra,wl,1500,wl,rb,wlb,1500,wlb,cL,1);
     else GB(a,b,k,1,ra,rb,ga,gb);
-    if(!deck){if(!(TLS.on||RM.on)){strip(a,b,fa,ga,bla,-.25,fb,gb,blb,-.25,GRASS,.92);strip(a,b,bra,-.25,ra,ga,brb,-.25,rb,gb,GRASS,.8);}
+    if(!deck){if(!(TLS.on||RM.on)){strip(a,b,fa,ga,bla,-.25,fb,gb,blb,-.25,BNK,.92);strip(a,b,bra,-.25,ra,ga,brb,-.25,rb,gb,BNK,.8);}
       if(RM.on&&!TOHOKU){if(!inSt){rmSide(a,b,-1,bla,blb,ga,gb,CUT[k],CUT[k+1],sm);rmSide(a,b,1,bra,brb,ga,gb,CUT[k],CUT[k+1],sm);}}   /* v175 */
       else if(!inSt){const nh=U0>.12?2.1:.95,NW=C(U0>.12?0xc3c9c8:0xaeb2ae),pa2=(Math.round(a.s/step)&1)?.93:1.02;   // 盛土: 市街地は防音壁、郊外は低い柵
         strip(a,b,bla+.12,-.25,bla+.12,nh,blb+.12,-.25,blb+.12,nh,NW,pa2);strip(a,b,bra-.12,-.25,bra-.12,nh,brb-.12,-.25,brb-.12,nh,NW,pa2*.84);
