@@ -7251,27 +7251,28 @@ function e5iLed(now){if(!E5I.ledC)return;const L=E5LD,{X0,Y0,P,C,R,K}=L,g=E5I.le
    ('2 号車 Car No.'); a small cube with the car number hangs beside it. Japanese / English alternate (6 s / 4 s, length assumed).
    Stations with these boards in the sources: Tokyo, Omiya, Fukushima, Sendai (r113 page, as of 2016) and Morioka (ja.wikipedia: platforms 11-14).
    Others are not built (not confirmed). One board per car position of a lone 10-car E5 at the stop mark (spacing 25 m), over the whole platform. */
-const JP=window.JP={ST:['tokyo','omiya','fukushima','sendai','morioka'],W:512,H:112,CW:2048,CH:2816,M:null,g:null,tx:null,st:null,B:[],key:''};
+const JP=window.JP={ST:['tokyo','omiya','fukushima','sendai','morioka'],W:512,H:154,CW:2048,CH:3648,CB:3240,M:null,g:null,tx:null,st:null,B:[],key:''};
 function jpLane(st){const c=st.cfg,out=[];for(const q of c.pl)for(const [e,sg] of [[q[0],1],[q[1],-1]]){if(!c.hasTrack(e))continue;out.push({e,sg,x:e-sg*1.75});}return out;}
 function jpBuild(st,ud){const c=st.cfg,k=st.km*1000,b=SPF(st),pos=[],uv=[],B=[];
   const quad=(a,bb,cc,d,u0,v0,u1,v1)=>{for(const p of [a,bb,cc,a,cc,d])pos.push(p[0],p[1],p[2]);uv.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);};
-  const BK=[2040/JP.CW,1-2808/JP.CH];   /* a black texel */
-  const y0=3.85,y1=4.45,W=1.0,T=.15;/* 2026-12-22 (user: far too thin): half depth of the box, was .06 */const SD=[2022/JP.CW,1-2808/JP.CH];let n=0,nc=0;
+
+  const y0=3.85,y1=4.45,W=1.0,T=.15;/* 2026-12-22 (user: far too thin): half depth of the box, was .06 */const SD=[2022/JP.CW,8/JP.CH],PO=[2006/JP.CW,8/JP.CH];/* texels: housing, posts */let n=0,nc=0;
   const v17=SVCS.find(v=>v.cars===17&&v.type==='N'&&v.stops.some(q=>q.i===st.i))||SVCS.find(v=>v.cars===17&&v.stops.some(q=>q.i===st.i)),SL=[];   /* 2026-12-22: one board over the middle of every car of a coupled train stopping here (17..11 shorter mini cars, then 10..1); else every 25 m of a lone E5 */
   JP.v0=v17||{cars:10};{const v17=JP.v0;let p=null,a=0;for(let s=k-245;s<=k+245;s+=.5){const c=jpCar(st,v17,s);if(c!==p){if(p!=null&&Math.abs((a+s)/2-k)<212)SL.push((a+s)/2);p=c;a=s;}}}if(!SL.length)for(let j=-20;j<=20;j++){const s=b-25*(j+.5);if(Math.abs(s-k)<=212)SL.push(s);}
   for(const ln of jpLane(st))for(const s of SL){if(n>=84)break;
     const f=mkFrame(s,ud.x,ud.y,ud.z),l=ln.e+ln.sg*1.3,lf=l+ln.sg*T,lb=l-ln.sg*T,cx0=(n%4)*JP.W,cy0=Math.floor(n/4)*JP.H,u0=cx0/JP.CW,u1=(cx0+JP.W)/JP.CW,vt=1-cy0/JP.CH,vb=1-(cy0+JP.H)/JP.CH;
     /* face toward the platform interior (+sg side): u runs so the text reads left to right for someone on the platform looking at the track */
     const a0=-W*ln.sg,a1=W*ln.sg;quad(P(f,lf,y0,a0),P(f,lf,y0,a1),P(f,lf,y1,a1),P(f,lf,y1,a0),u0,vb,u1,vt);
-    quad(P(f,lb,y0,a1),P(f,lb,y0,a0),P(f,lb,y1,a0),P(f,lb,y1,a1),BK[0],BK[1],BK[0],BK[1]);   /* back (track side): black */
-    for(const [p0,p1] of [[P(f,lf,y0,-W),P(f,lb,y0,-W)],[P(f,lf,y0,W),P(f,lb,y0,W)]]){const q0=[p0[0],p0[1]+(y1-y0),p0[2]],q1=[p1[0],p1[1]+(y1-y0),p1[2]];quad(p0,p1,q1,q0,SD[0],SD[1],SD[0],SD[1]);}
-    quad(P(f,lf,y1,-W),P(f,lb,y1,-W),P(f,lb,y1,W),P(f,lf,y1,W),BK[0],BK[1],BK[0],BK[1]);quad(P(f,lf,y0,W),P(f,lb,y0,W),P(f,lb,y0,-W),P(f,lf,y0,-W),SD[0],SD[1],SD[0],SD[1]);
-    const RY=stRoofY(st,l);for(const a of [-.7,.7])for(const dl of [-.012,.012])quad(P(f,l+dl,y1,a-.02),P(f,l+dl,y1,a+.02),P(f,l+dl,RY,a+.02),P(f,l+dl,RY,a-.02),BK[0],BK[1],BK[0],BK[1]);   /* two rods to the roof */
-    /* car-number cube beside the board (end toward Aomori), 0.34 m, number on the two faces along the track and on the platform face */
-    const ac=W+.32,h0=y0+.13,h1=h0+.34,cu=(nc%21)*96,cv=2368+Math.floor(nc/21)*96,U0=cu/JP.CW,U1=(cu+96)/JP.CW,V1=1-cv/JP.CH,V0=1-(cv+96)/JP.CH,lc0=l-.17,lc1=l+.17;
-    quad(P(f,lc0,h0,ac+.17),P(f,lc1,h0,ac+.17),P(f,lc1,h1,ac+.17),P(f,lc0,h1,ac+.17),U0,V0,U1,V1);quad(P(f,lc1,h0,ac-.17),P(f,lc0,h0,ac-.17),P(f,lc0,h1,ac-.17),P(f,lc1,h1,ac-.17),U0,V0,U1,V1);
-    const lp=ln.sg>0?lc1:lc0;quad(P(f,lp,h0,ac-.17*ln.sg),P(f,lp,h0,ac+.17*ln.sg),P(f,lp,h1,ac+.17*ln.sg),P(f,lp,h1,ac-.17*ln.sg),U0,V0,U1,V1);
-    quad(P(f,lc0,h1,ac-.17),P(f,lc1,h1,ac-.17),P(f,lc1,h1,ac+.17),P(f,lc0,h1,ac+.17),BK[0],BK[1],BK[0],BK[1]);quad(P(f,l,h1,ac-.01),P(f,l,h1,ac+.01),P(f,l,y1,ac+.01),P(f,l,y1,ac-.01),BK[0],BK[1],BK[0],BK[1]);
+    /* 2026-12-24 (user: the parts beside the board float, the side is off the box): every body is a closed box whose faces all look outward (one end, the top or the bottom was missing depending on the side of the platform).
+       As in the photos of the r113 page: two thick square posts from the roof, the car-number box joined to the right end of the board near its top, number on its outer end */
+    const box=(l0,l1,h0,h1,b0,b1,tex,skip)=>{const lo=Math.min(b0,b1),hi=Math.max(b0,b1),C=P(f,(l0+l1)/2,(h0+h1)/2,(lo+hi)/2),fc=(p,q,r,s,t)=>{const ax=q[0]-p[0],ay=q[1]-p[1],az=q[2]-p[2],bx=r[0]-p[0],by=r[1]-p[1],bz=r[2]-p[2],o=(ay*bz-az*by)*((p[0]+r[0])/2-C[0])+(az*bx-ax*bz)*((p[1]+r[1])/2-C[1])+(ax*by-ay*bx)*((p[2]+r[2])/2-C[2]);if(o>0)quad(p,q,r,s,t[0],t[1],t[0],t[1]);else quad(s,r,q,p,t[0],t[1],t[0],t[1]);};
+      if(skip!=='l1')fc(P(f,l1,h0,lo),P(f,l1,h0,hi),P(f,l1,h1,hi),P(f,l1,h1,lo),tex);if(skip!=='l0')fc(P(f,l0,h0,lo),P(f,l0,h0,hi),P(f,l0,h1,hi),P(f,l0,h1,lo),tex);
+      if(skip!=='a0')fc(P(f,l0,h0,lo),P(f,l1,h0,lo),P(f,l1,h1,lo),P(f,l0,h1,lo),tex);if(skip!=='a1')fc(P(f,l0,h0,hi),P(f,l1,h0,hi),P(f,l1,h1,hi),P(f,l0,h1,hi),tex);
+      fc(P(f,l0,h1,lo),P(f,l1,h1,lo),P(f,l1,h1,hi),P(f,l0,h1,hi),tex);fc(P(f,l0,h0,lo),P(f,l1,h0,lo),P(f,l1,h0,hi),P(f,l0,h0,hi),tex);};
+    const lm=Math.min(lf,lb),lM=Math.max(lf,lb);box(lm,lM,y0,y1,-W,W,SD,lf>lb?'l1':'l0');
+    const RY=stRoofY(st,l);for(const a of [-.45,.45])box(l-.05,l+.05,y1-.01,RY+.05,a-.05,a+.05,PO);
+    const S=.34,h1=y1-.05,h0=h1-S,cu=(nc%21)*96,cv=JP.CB+Math.floor(nc/21)*96,U0=cu/JP.CW,U1=(cu+96)/JP.CW,V1=1-cv/JP.CH,V0=1-(cv+96)/JP.CH,lc0=l-S/2,lc1=l+S/2,b0=ln.sg*(W-.005),b1=ln.sg*(W+S);
+    box(lc0,lc1,h0,h1,b0,b1,SD,ln.sg>0?'a1':'a0');if(ln.sg<0)quad(P(f,lc0,h0,b1),P(f,lc1,h0,b1),P(f,lc1,h1,b1),P(f,lc0,h1,b1),U0,V0,U1,V1);else quad(P(f,lc1,h0,b1),P(f,lc0,h0,b1),P(f,lc0,h1,b1),P(f,lc1,h1,b1),U0,V0,U1,V1);
     B.push({s,x:ln.x,cell:n,cube:nc});n++;nc++;}
   if(!JP.M){const cv=document.createElement('canvas');cv.width=JP.CW;cv.height=JP.CH;JP.g=cv.getContext('2d');JP.tx=new THREE.CanvasTexture(cv);JP.tx.colorSpace=THREE.SRGBColorSpace;JP.tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     JP.M=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:JP.tx,side:THREE.FrontSide,toneMapped:false}));JP.M.frustumCulled=false;scene.add(JP.M);}
@@ -7289,22 +7290,22 @@ function jpDraw(st){const c=st.cfg,now=G.time,en=Math.floor(performance.now()/10
   const LR=new Map();for(const b of JP.B)if(!LR.has(b.x))LR.set(b.x,rowsAt(b.x));
   const key=en+'|'+Object.keys(MINI.M).filter(k=>MINI.M[k].cars).join()+'|'+[...LR.values()].map(r=>r.map(z=>z[1].id||z[1].name).join(',')).join('|');if(key===JP.key)return;JP.key=key;
   const g=JP.g;g.fillStyle='#060707';g.fillRect(0,0,JP.CW,JP.CH);g.textBaseline='middle';
-  for(const b of JP.B){const x0=(b.cell%4)*JP.W,y0=Math.floor(b.cell/4)*JP.H,R=LR.get(b.x)||[];
-    g.fillStyle='#16181a';g.fillRect(x0,y0,JP.W,JP.H);g.fillStyle='#030303';g.fillRect(x0+6,y0+22,404,84);g.fillRect(x0+414,y0+6,92,100);   /* LED windows */
-    g.textAlign='left';g.fillStyle='#d8dadc';g.font='600 13px "Hiragino Sans","Noto Sans JP",sans-serif';g.fillText('乗車口案内',x0+10,y0+11);g.font='500 9px sans-serif';g.fillStyle='#a9adb0';g.fillText('Train Information',x0+80,y0+12,72);
-    g.font='500 9px "Hiragino Sans","Noto Sans JP",sans-serif';for(const [t,xx] of [['発時刻 Time',164],['行先 For',236],['記事 Remarks',334]])g.fillText(t,x0+xx,y0+12);
-    R.forEach((r,i)=>{const v=r[1],yc=y0+43+i*40,m=/^(\D+?)(\d+)号?/.exec(v.name||'')||[],ty=m[1]||v.name||'',nb=m[2]||'',h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),no=jpCar(st,v,b.s),
+  /* 2026-12-24: laid out after the front photo of the r113 page (544 x 165 there): heading in the middle, column titles, two rows without the train's number, one window for both car numbers. The cell has the board's proportions now (it was drawn 1.37 times too high) */
+  const FG='"Hiragino Sans","Noto Sans JP",sans-serif';
+  for(const b of JP.B){const x0=(b.cell%4)*JP.W,y0=Math.floor(b.cell/4)*JP.H,R=LR.get(b.x)||[],T=(s,x,y,px,c,w,mw,al,ff)=>{g.font=w+' '+px+'px '+(ff||FG);g.fillStyle=c;g.textAlign=al||'left';g.fillText(s,x0+x,y0+y,mw);};
+    g.fillStyle='#17191b';g.fillRect(x0,y0,JP.W,JP.H);g.fillStyle='#030303';g.fillRect(x0+52,y0+47,342,40);g.fillRect(x0+52,y0+97,342,40);g.fillRect(x0+402,y0+44,54,96);   /* LED windows */
+    T('乗車口案内',149,20,21,'#eceeef',600,106);T('Train Information',260,23,13,'#dfe2e3',500,104);
+    for(const [t,xx] of [['種　別',100],['時　刻',194],['行　先',278],['記　事',354]])T(t,xx,39,9.5,'#d5d8da',500,40,'center');
+    for(let i=0;i<2;i++){const yc=y0+67+i*50-y0;T(i?'次発':'先発',11,yc-7,17,'#e6e8ea',600,36);T(i?'2nd':'1st',12,yc+10,11,'#d5d8da',500);T('号車',461,yc-7,15,'#e6e8ea',600,34);T('Car No.',461,yc+8,9.5,'#d5d8da',500,40);}
+    R.forEach((r,i)=>{const v=r[1],yc=67+i*50,m=/^(\D+?)(\d+)号?/.exec(v.name||'')||[],ty=m[1]||v.name||'',h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),no=jpCar(st,v,b.s),
       cl=no==null?'':no>10&&MINIK(v)?no===11?'グリーン':'指定席':posCls(v.type||'N',no,v.cars,v.ser),dst=v.dest||'',de=ST.find(s=>s.name===dst)||{};
-      g.fillStyle='#c9cdd0';g.font='500 10px "Hiragino Sans","Noto Sans JP",sans-serif';g.fillText(i?'次発':'先発',x0+10,yc-7);g.font='500 9px sans-serif';g.fillText(i?'2nd':'1st',x0+11,yc+8);
-      g.font='400 28px '+FJ;g.fillStyle=JPTC[ty]||TYC[v.type]||'#e8e8e8';const tn=en?(JPTN[ty]||ty):ty;g.fillText(tn,x0+36,yc,en?86:80);g.fillStyle='#f2f2f2';g.font='400 20px '+FJ;g.fillText(nb,x0+120,yc+3,36);
-      g.font='400 28px '+FJ;g.fillText(h+':'+String(mi).padStart(2,'0'),x0+160,yc,70);g.fillText(en?(ro(de)||dst):dst,x0+236,yc,en?94:90);
+      T(en?(JPTN[ty]||ty):ty,55,yc+1,35,JPTC[ty]||TYC[v.type]||'#e8e8e8',400,94,'left',FJ);T(h+':'+String(mi).padStart(2,'0'),239,yc+1,36,'#f2eef6',400,86,'right',FJ);T(en?(ro(de)||dst):dst,241,yc+1,35,'#f2eef6',400,73,'left',FJ);
       const CL=cl==='自由席'?['自由席','Non-Res.','#5ce07a']:cl==='グリーン'?['グリーン','Green','#5ce07a']:cl==='グランクラス'?['グランクラス','GranClass','#e8c868']:cl?['指定席','Reserved','#ff6a3a']:['','',''];
-      g.fillStyle=CL[2];g.fillText(en?CL[1]:CL[0],x0+332,yc,74);
-      g.textAlign='right';g.fillStyle='#f4f4f4';g.font='400 40px '+FJ;if(no!=null)g.fillText(String(no),x0+470,yc+1);g.textAlign='left';g.font='500 10px "Hiragino Sans","Noto Sans JP",sans-serif';g.fillStyle='#c9cdd0';g.fillText('号車',x0+474,yc-8);g.font='500 8px sans-serif';g.fillText('Car No.',x0+472,yc+8);});
-    /* cube: car number at this spot of the first train on the board (coupled: 17..11 then 10..1); none listed = a lone E5 */
-    const cu=(b.cube%21)*96,cv=2368+Math.floor(b.cube/21)*96,cn=jpCar(st,R.length?R[0][1]:JP.v0,b.s);g.fillStyle='#0b0c0d';g.fillRect(cu,cv,96,96);g.strokeStyle='#5a5e62';g.lineWidth=3;g.strokeRect(cu+3,cv+3,90,90);
-    if(cn!=null){g.fillStyle='#f4f4f4';g.textAlign='center';g.font='700 62px "SimLcd","Hiragino Sans",sans-serif';g.fillText(String(cn),cu+48,cv+44);g.font='600 11px sans-serif';g.fillText('Car No.',cu+48,cv+82);}}
-  g.fillStyle='#000';g.fillRect(2032,2800,16,16);g.fillStyle='#24272b';g.fillRect(2016,2800,12,16);JP.tx.needsUpdate=true;}
+      T(en?CL[1]:CL[0],316,yc+1,35,CL[2],400,76,'left',FJ);if(no!=null)T(String(no),429,yc+2,46,'#f6f0fa',700,48,'center','"SimLcd","Hiragino Sans",sans-serif');});
+    /* box at the end: car number at this spot of the first train on the board (coupled: 17..11 then 10..1); none listed = a lone E5 */
+    const cu=(b.cube%21)*96,cv=JP.CB+Math.floor(b.cube/21)*96,cn=jpCar(st,R.length?R[0][1]:JP.v0,b.s);g.fillStyle='#4a5054';g.fillRect(cu,cv,96,96);g.fillStyle='#0b0c0d';g.fillRect(cu+4,cv+4,88,88);
+    if(cn!=null){g.fillStyle='#f6f0fa';g.textAlign='center';g.font='700 62px "SimLcd","Hiragino Sans",sans-serif';g.fillText(String(cn),cu+48,cv+41,80);g.font='600 13px '+FG;g.fillText('号車',cu+30,cv+80);g.font='500 10px '+FG;g.fillText('Car No.',cu+64,cv+81);}}
+  g.fillStyle='#24272b';g.fillRect(2016,JP.CH-16,12,16);g.fillStyle='#626a6e';g.fillRect(2000,JP.CH-16,12,16);JP.tx.needsUpdate=true;}
 function jpUpdate(st,ud,cx,cy,cz){if(!st||!st.cfg||!st.cfg.pl||!JP.ST.includes(st.key)||UPD&&st.key==='tokyo'/* 2026-12-22: shown for up trains too; not at Tokyo, where they end */){if(JP.M)JP.M.visible=false;return;}
   if(JP.st!==st)jpBuild(st,ud);JP.M.visible=true;JP.M.position.set(ud.x-cx,ud.y-cy,ud.z-cz);jpDraw(st);}
 /* called from render after updateBoards (posUpdate is not reached on the Tohoku stations) */
