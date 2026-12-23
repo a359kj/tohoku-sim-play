@@ -11788,6 +11788,10 @@ function buildAudio(ctx){
     E.othOne=function(i,k,rms){play(k,rms,OV[i].lp);};}
   if(!TOHOKU)E.buzz=()=>buzz186(ctx,sfx);
   if(!TOHOKU){const d0=E.depart;E.depart=function(){if(v5&&v5.on&&v5.k==='7'&&v5.B.leave){const b=gain(1);b.connect(sfx);depBus=b;play('leave',.06,b);}else d0();};}   /* v247 (user: the sound of the 700 when the door-closed lamp comes on is missing; it stops with the first notch): the 700 data's own pilot-lamp sound */
+  /* 2026-12-24 Tohoku app (user: the Tokaido / Sanyo sounds are not used here; no sound of its own near the pattern, no ping-pong after the doors have shut, only the one bell when the ATC indication changes): the bell is Ding.wav of the E5 data or nothing, no approach buzzer, no N700 door-lamp chime, no gate melody (the gate's rolling noise stays), no N700 door chime when the recordings are missing */
+  if(E5A){E.bell=E.bellUp=()=>{E.ding();};E.buzz=E.depart=E.gate=E.gateW=E.gateCloseW=()=>{};
+    E.gateClose=function(lev){const L=lev||1,t=ctx.currentTime+.05,s=burst(pink,t+.6,2.5),f=filt('bandpass',260,.8);s.connect(f);shot(f,t+.6,.05*L,.25,1.7,.18).connect(bus);};
+    const d1=E.door;E.door=function(cl,view){if(SB(cl?'doorcls':'dooropn')&&smp)d1(cl,view);else play(cl?'doorcls':'dooropn',view==='cab'?.1:.07,sfx);};}
   if(TOHOKU){ // E5系の運転台の音(どちらも録画の実測):
     // 現示が変わったとき = 高い2打音(2604.7Hz、0.42秒後から3433Hzがふくらむ)。運転の録画で、現示が上がったときにも下がったときにも鳴っていた音
     E.bell=E.bellUp=function(){const t=ctx.currentTime+.02;tone(2604.7,t,.15,.004,.46);tone(3433,t+.42,.085,.42,.3);};
