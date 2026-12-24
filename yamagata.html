@@ -9419,6 +9419,13 @@ window.__par29={trf:()=>TRF.list,evs:()=>({list:evList212,set:evSet212}),e5:()=>
    4 dead sections: power is cut when a notch is in
    Sources and what is estimated: w/ats/log.md, raw/research/atsp_eb.md. s = place in the direction of the page (as G.s) */
 
+/* the ATS-P bell (user 2026-12-24: the plain "chin" of the BVE E233 data on his PC): snd/atsp_bell.wav = ats_p_bell2.wav unchanged. Without the file the bell of the cab sounds as before */
+const ATSP30={raw:null,b:null,dec:0,n:0};
+setTimeout(async()=>{if(!ATS30)return;try{const r=await fetch('snd/atsp_bell.wav');if(!r.ok)throw r.status;ATSP30.raw=await r.arrayBuffer();}catch(x){console.warn('atsp_bell.wav',x);}},0);
+function atsp30Dec(){if(ATSP30.dec||!ATSP30.raw||!AC)return;ATSP30.dec=1;const ok=b=>{let p=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){const z=Math.abs(c[i]);if(z>p)p=z;}b.pk=p;ATSP30.b=b;},ng=x=>console.warn('atsp_bell.wav',x),q=AC.decodeAudioData(ATSP30.raw,ok,ng);if(q&&q.catch)q.catch(()=>{});}
+/* true = played here, the cab's own bell stays silent */
+function atsp30Bell(){if(G.sys!=='ATS'||!ATSP30.b||!LEV.start)return false;LEV.start(ATSP30.b,.3/ATSP30.b.pk);ATSP30.n++;return true;}
+
 /* ---- 1. curves ---- */
 /* curvature at s inside the curve c: from 1/R0 (0 = straight) over Lt0 to 1/R, over Lt1 to 1/R1 */
 function kap30(c,s){const n=c.s1-c.s0,k=1/c.R,a=c.R0?1/c.R0:0,b=c.R1?1/c.R1:0;let p=c.Lt0!=null?c.Lt0:c.Lt||0,q=c.Lt1!=null?c.Lt1:c.Lt||0;if(p+q>n){const z=n/(p+q);p*=z;q*=z;}
@@ -9518,7 +9525,7 @@ function pre30(dt){const E=G.eb30||(G.eb30={t:0,st:0}),b=bst30(),at=G.v<=.01&&!!
   if(E.st===2)c='e';else if(c==='e')c='';
   if(c!=='d'&&c!=='e'){c=at&&nd!==G.sys?'s':'';if(c&&G.pn>0&&G.door==='closed'&&G.time-S30.t0>5){S30.t0=G.time;FX.toast=(nd==='ATS'?'ATS-P':'ATC')+' に切り替えてください（Q）';}}
   G.cut30=c;}
-function post30(){if(FX.toast&&G.sys==='ATS'&&/^ATCブレーキ動作/.test(FX.toast))FX.toast=FX.toast.replace('ATCブレーキ動作','ATS-P ブレーキ動作');}
+function post30(){atsp30Dec();if(FX.toast&&G.sys==='ATS'&&/^ATCブレーキ動作/.test(FX.toast))FX.toast=FX.toast.replace('ATCブレーキ動作','ATS-P ブレーキ動作');}
 
 /* ---- 2. the signals as objects: a mast on the left with three lamps, from the top green, yellow, red ---- */
 function obj30(){const T=THREE,M=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{})),bl=M(0x15171a),gr=M(0x7d8487),wt=M(0xe9ebe8),
@@ -15303,7 +15310,7 @@ function mediaBless(){for(const a of [ANN.el,DOORSND.open,DOORSND.close,SP280]){
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(G.mode!=='title'||AC)initAudio();try{mediaBless();}catch(e){}},true));
 /* v231: standing on a platform (view 'on the platform') the sounds of the own cab are not heard */
 const pf231=()=>!TOHOKU&&curView()==='ext'&&!!LOOK.T&&!!LOOK.T.stn&&!!STW.st;
-const sfxBell=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bell();},sfxBellUp=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&(G.v>2||E5A&&r>20))AE.whoosh(.65,r,T);};
+const sfxBell=()=>{if(AE&&!pf231()&&!(typeof atsp30Bell==='function'&&atsp30Bell())&&!(E5A&&AE.ding&&AE.ding()))AE.bell();},sfxBellUp=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&(G.v>2||E5A&&r>20))AE.whoosh(.65,r,T);};
 /* v212 (user: the other trains should use the same brake sounds and so on, but not simply as loud): up to two other trains near the listener get the own train's recordings (motor, regeneration, rub before the stop, brake release, doors), by their own speed and acceleration.
    Level and treble fall with the distance to the nearest point of the train, again inside the cab / saloon, and at speed our own running noise covers them */
 const OTHS=[null,null],OTHM=new Map();
