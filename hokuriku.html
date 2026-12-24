@@ -2689,11 +2689,11 @@ function stg218(st,s0,s1,ox,oy,oz,C,X,hs,L8){if(X==null)X=sanLat();if(X==null)re
       else for(const [y,rx,ry,t] of [[.06,.066,.068,.034],[-.058,.078,.074,.036]])for(let i=0;i<20;i++){const g=j=>j/20*Math.PI*2,o=j=>[Math.cos(g(j))*rx,y+Math.sin(g(j))*ry],n=j=>[Math.cos(g(j))*(rx-t),y+Math.sin(g(j))*(ry-t)];face(-.011,o(i),o(i+1),n(i+1),n(i),BK);}
       for(const y of [-.2,.19])box(-.007,.007,H+y,H+y+.014,-.0085,-.0015,C(0xb9bdc1));
       const NR=SYS(st)&&!stRoofAt(st,s);if(NR)box(-.03,.03,1.25,H-.2,.006,.066,C(0xd8d9d4));const RY=NR?0:stRoofY(st,cx);for(let y=H+.27,i=0;y<RY;y+=.3,i++)box(-.008,.008,y,Math.min(RY,y+.3),-.008,.008,i%2?BK:RD);}}}
-const tube223=s=>{if(TOHOKU||!inR(TUN,s))return false;const d=stDiv(s);return !!d&&d[1]<.999&&!d[0].cfg.tr.length&&Math.abs(d[0].cfg.up-4.2)<.3;};
+const rnd225=st=>(ROUTE.train==='E6'||ROUTE.train==='E8')&&(st.cfg.extL||0)<=.1&&(st.cfg.extR||0)<=4.2;const tube223=s=>{if(TOHOKU||!inR(TUN,s))return false;const d=stDiv(s);return !!d&&d[1]<.999&&!d[0].cfg.tr.length&&Math.abs(d[0].cfg.up-4.2)<.3;};
 const eye223=v=>!TOHOKU&&STW.st&&curView()==='ext'&&LOOK.T&&LOOK.T.stn?STW.s:v;   /* v223: standing on a platform the light and the map go by the platform, not by the head of the own train (it is in the next tunnel at Shin-Kobe and Atami while the viewer stands in the daylight) */
 const eye274_=v=>TOHOKU?eye223(v):eye274(v),MOU223={k:'',l:[],w:{}};
-function mou223(){if(!TOHOKU){mou274();return;}const k=TUN.length+'|'+(TUN[0]||'')+'|'+RM.on;if(MOU223.k!==k){MOU223.k=k;MOU223.l=[];if(!TOHOKU)for(const t of TUN)for(const [s,d] of [[t[0],1],[t[1],-1]])if(tube223(s+d*3))MOU223.l.push({s,d});}
-  for(let i=0;i<2;i++){let m=null;const L=MOU223.l.filter(q=>Math.abs(q.s-G.s)<1500);m=L[i];const U=RM.U;if(!m){U.rmMh.value[i].set(0,0,0);continue;}
+function mou223(){if(!TOHOKU){mou274();return;}const k=TUN.length+'|'+(TUN[0]||'')+'|'+RM.on;if(MOU223.k!==k){MOU223.k=k;MOU223.l=[];if(!TOHOKU)for(const t of TUN)for(const [s,d] of [[t[0],1],[t[1],-1]])if(tube223(s+d*3)||ROUTE.train==='E6'||ROUTE.train==='E8')MOU223.l.push({s,d});}
+  for(let i=0;i<2;i++){let m=null;const L=MOU223.l.filter(q=>Math.abs(q.s-G.s)<1500).sort((a,b)=>Math.abs(a.s-G.s)-Math.abs(b.s-G.s));m=L[i];const U=RM.U;if(!m){U.rmMh.value[i].set(0,0,0);continue;}
     const w=MOU223.w[m.d]&&MOU223.w[m.d].find(x=>Math.abs(x-m.s)<26);pathAt(w===undefined?m.s:w);U.rmMo.value[i].set(_p.x-cam.x,_p.z-cam.z,m.d*Math.sin(_p.th),-m.d*Math.cos(_p.th));U.rmMh.value[i].set(_p.y-cam.y,m.d,both223(m.s)?2:hill223(m.d,m.s));}}
 const hill223=(d,s)=>SYA(s)&&(UPD?d<0:d>0)?(UPD?-1:1):0,both223=s=>!SYA(s);   /* Shin-Kobe, Kobe tunnel side: the hill stands on the mountain side of the track right in front of the wall */
 /* v223: flat concrete front wall of a tunnel mouth close to a station (photos of both ends of Shin-Kobe, looked at only: round arch in a plain upright wall wider and higher than the arch, the Rokko tunnel side dark and weathered, the Kobe tunnel side pale). d = side the open air is on along the track (-1 / 1). Sizes are estimates */
@@ -2839,14 +2839,15 @@ function buildChunk(ch,ci){
     for(const t of tracks)if(!t[3])quad(PC(a,t[0],t[0]-.02,5.3),PC(a,t[0],t[0]+.02,5.3),PC(b,t[1],t[1]+.02,5.3),PC(b,t[1],t[1]-.02,5.3),WIRE,tun?.45:1);
     const skOn=!!SKL&&sm>SKL.a&&sm<SKL.b&&!tun;
     if(skOn){skBuild(a,b,sm,v0,v1,ga,gb,RAIL,WIRE);}
-    const ug=!!(tun&&sd)&&!tn223;if(tn223){if(!inR(TUN,a.s-step/2))head223(P,quad,C,a,-1,UPD);if(!inR(TUN,b.s+step/2))head223(P,quad,C,b,1,!UPD);}
+    const ug=!!(tun&&sd)&&!tn223&&!rnd225(sd[0]);if(tn223){if(!inR(TUN,a.s-step/2))head223(P,quad,C,a,-1,UPD);if(!inR(TUN,b.s+step/2))head223(P,quad,C,b,1,!UPD);}
     if(ug){ // 地下駅: アーチではなく箱形の空間
       const UG=C(0x4a4f57),lt=(Math.round(a.s/25)*25===a.s)?1.5:1;
       strip(a,b,bla-.8,8.4,bra+.8,8.4,blb-.8,8.4,brb+.8,8.4,UG,.55*lt);
       strip(a,b,bla-.8,-.25,bla-.8,8.4,blb-.8,-.25,blb-.8,8.4,UG,.8);strip(a,b,bra+.8,-.25,bra+.8,8.4,brb+.8,-.25,brb+.8,8.4,UG,.7);
       /* 2026-12-24: the walls stand .8 m outside the floor (sky showed along their foot), and the box had no front wall where the round tube begins (sky round the tube) */strip(a,b,bla-.85,-.25,bla,-.25,blb-.85,-.25,blb,-.25,SLAB,.4);strip(a,b,bra,-.25,bra+.85,-.25,brb,-.25,brb+.85,-.25,SLAB,.4);
-      const ugAt=s=>inR(TUN,s)&&stDiv(s-step/2)&&stDiv(s+step/2),ugE=(f,l,r)=>{const Q=(p,q,u,v)=>{quad(p,q,u,v,UG,.62);quad(v,u,q,p,UG,.62);};Q(P(f,l-.85,-.25),P(f,-2.7,-.25),P(f,-2.7,8.4),P(f,l-.85,8.4));Q(P(f,6.9,-.25),P(f,r+.85,-.25),P(f,r+.85,8.4),P(f,6.9,8.4));for(let i=0;i<8;i++){const p=ARCH[i],q=ARCH[i+1];if(Math.abs(q[0]-p[0])>.01)Q(P(f,2.1+p[0],p[1]),P(f,2.1+q[0],q[1]),P(f,2.1+q[0],8.4),P(f,2.1+p[0],8.4));}};
+      const ugAt=s=>{const q=stDiv(s-step/2);return !!(inR(TUN,s)&&q&&stDiv(s+step/2)&&!rnd225(q[0]));},ugE=(f,l,r)=>{const Q=(p,q,u,v)=>{quad(p,q,u,v,UG,.62);quad(v,u,q,p,UG,.62);};Q(P(f,l-.85,-.25),P(f,-2.7,-.25),P(f,-2.7,8.4),P(f,l-.85,8.4));Q(P(f,6.9,-.25),P(f,r+.85,-.25),P(f,r+.85,8.4),P(f,6.9,8.4));for(let i=0;i<8;i++){const p=ARCH[i],q=ARCH[i+1];if(Math.abs(q[0]-p[0])>.01)Q(P(f,2.1+p[0],p[1]),P(f,2.1+q[0],q[1]),P(f,2.1+q[0],8.4),P(f,2.1+p[0],8.4));}};
       if(inR(TUN,a.s-step/2)&&!ugAt(a.s-step/2))ugE(a,bla,bra);if(inR(TUN,b.s+step/2)&&!ugAt(b.s+step/2))ugE(b,blb,brb);}
+    if(tun){const fd=Math.max(dA25,dB25,.25)+.05,FC=C(0x35383b),x0=ug?bla-.85:-2.72,x1=ug?bra+.85:6.92,y0=ug?blb-.85:-2.72,y1=ug?brb+.85:6.92;strip(a,b,x0,-fd,x1,-fd,y0,-fd,y1,-fd,FC,.6);strip(a,b,x0,-fd,x0,.02,y0,-fd,y0,.02,FC,.5);strip(a,b,x1,.02,x1,-fd,y1,.02,y1,-fd,FC,.5);}
     if(tun&&!ug){
       // トンネル覆工
       const lite=(Math.round(a.s/25)*25===a.s)?1.9:1,liteb=(Math.round(b.s/25)*25===b.s)?1.9:1,LIN=C(0x33373d);
@@ -5868,7 +5869,7 @@ function reflectPlatform(T,renderer,scene,root,point){
 if(SYD&&SYD.s22)for(const k in SYD.s22)for(const p of SYD.s22[k].platforms||[])if(p.room==null)p.room=1e9;   /* room null = no waiting room */
 const S22={D:SYD&&SYD.s22||{},g:null,st:null,lv:[],op:{},ht:new Map(),x:0,y:0,z:0};
 /* 2026-12-25 (user: the train stuck out of the platform at Tokyo although it stood at its mark): every formation was measured at every stop; where one reached past the platform end the platform is made longer. [from, to] m from the station, counted as going down, per platform index; a platform is never made shorter. Furniture stays where it was */
-const S22FIT={tokyo:[[-203.1,206],[-202.9,206]],fukushima:[[-202.9,202.1]],furukawa:[[-199,203.1],[-198.9,206.1]],ichinoseki:[0,[-203.5,206.1]],kitakami:[0,[-204.1,206.1]],koriyama:[[-199,206],[-202.3,202]],kurikomakogen:[0,[-204.3,206.1]],mizusawaesashi:[[-200.7,203.1],[-201,206.1]],morioka:[[-201.5,203.1]],shinhanamaki:[[-201.8,203.1],[-201.7,206.1]],utsunomiya:[[-205.4,206],[-203.1,206.1]],echizentakefu:[[-152.5,155.8],[-153.9,152.5]],nagano:[0,[-153.9,155.8]],shintakaoka:[[-152.5,155.8],[-153.9,152.5]],honjowaseda:[[-205,206.5]],kumagaya:[[-205,206.5]],niigata:[[-153.9,151.1]],takasaki:[[-200,206.5],[-203.8,202.2]],urasa:[[-205,206.5]]};
+const S22FIT={takahata:[[-80,80],[-80,80]],kaminoyamaonsen:[[-80,80],[-80,80]],sakuranbohigashine:[[-80,80],[-80,80]],tokyo:[[-203.1,206],[-202.9,206]],fukushima:[[-202.9,202.1]],furukawa:[[-199,203.1],[-198.9,206.1]],ichinoseki:[0,[-203.5,206.1]],kitakami:[0,[-204.1,206.1]],koriyama:[[-199,206],[-202.3,202]],kurikomakogen:[0,[-204.3,206.1]],mizusawaesashi:[[-200.7,203.1],[-201,206.1]],morioka:[[-201.5,203.1]],shinhanamaki:[[-201.8,203.1],[-201.7,206.1]],utsunomiya:[[-205.4,206],[-203.1,206.1]],echizentakefu:[[-152.5,155.8],[-153.9,152.5]],nagano:[0,[-153.9,155.8]],shintakaoka:[[-152.5,155.8],[-153.9,152.5]],honjowaseda:[[-205,206.5]],kumagaya:[[-205,206.5]],niigata:[[-153.9,151.1]],takasaki:[[-200,206.5],[-203.8,202.2]],urasa:[[-205,206.5]]};
 function s22Fit(k,d){d.fit=1;(S22FIT[k]||[]).forEach((r,i)=>{const p=r&&d.platforms&&d.platforms[i];if(!p)return;const z=p.localZ||0,a=Math.min(-z-p.length/2,r[0]),b=Math.max(-z+p.length/2,r[1]);if(b-a-p.length<.05)return;const nz=-(a+b)/2,dz=z-nz;p.localZ=nz;p.length=b-a;for(const f of p.fixtures||[])f.z+=dz;if(p.vending)p.vending=p.vending.map(v=>v+dz);if(p.benches)p.benches=p.benches.map(v=>v+dz);});}
 function s22Of(st){const d=st&&SAVE.sta22!==false&&S22.D[st.key]||null;if(d&&!d.fit)s22Fit(st.key,d);return d;}
 function s22Cross(st,q){const c=st.cfg,sg=UPD?-1:1,nu=(a,b)=>a-b,T=[0,c.up].concat(c.tr.map(t=>t[0])).map(x=>x*sg).sort(nu),PL=c.pl.map(p=>[p[0]*sg,p[1]*sg].sort(nu)).sort((a,b)=>a[0]-b[0]);
@@ -6885,7 +6886,7 @@ function e5Fix292(root,D){const T=THREE,N=D.n,me=n=>N[n]&&N[n].userData.m;
   {const x0=-.1694,x1=-.1415,y0=1.1306,y1=1.1480,z=-.8035,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x0,y0,z,x1,y0,z,x1,y1,z,x0,y1,z],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const o=new T.Group(),e=new T.Mesh(g,new T.MeshBasicMaterial());e.frustumCulled=false;o.add(e);o.userData.m=e;root.add(o);N.SCR_KMH=o;}}
 /* E6: speaker holes right of monitor 1 (photo e6_komachi_11): round, one picture */
 function e6Trim292(root,D){const T=THREE,sl=D.n.slot6_label;if(sl){sl.position.x+=.002;sl.position.z+=.0035;}/* 2026-12-25 user: speaker and card holder stuck out past the black face: all moved inward */for(const k of ['slot6','slot6_led']){const q=D.n[k];if(q)q.position.x-=.005;}const m=D.n.spk6&&D.n.spk6.userData.m;if(!m)return;const c=cvCpu(192,320),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,192,320);g.fillStyle='#fff';for(let j=0;j<11;j++)for(let i=0;i<7;i++){if(j%2&&i===6)continue;g.beginPath();g.arc(18+i*26+(j%2)*13,20+j*28,6.4,0,7);g.fill();}const t=new T.CanvasTexture(c);t.anisotropy=16;const P=m.geometry.attributes.position,V=[];for(let i=0;i<4;i++)V.push(P.getX(i)+.002,P.getY(i),P.getZ(i)+.0048);const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(V,3));const y=[0,1,2,3].map(i=>P.getY(i)),x=[0,1,2,3].map(i=>P.getX(i)),mx=(Math.min(...x)+Math.max(...x))/2,my=(Math.min(...y)+Math.max(...y))/2;b.setAttribute('uv',new T.Float32BufferAttribute([0,1,2,3].flatMap(i=>[x[i]>mx?1:0,y[i]>my?1:0]),2));b.setIndex(m.geometry.index?Array.from(m.geometry.index.array):[0,1,2,0,2,3]);const q=new T.MeshBasicMaterial({color:0x34363a,alphaMap:t,transparent:true,depthWrite:false,side:T.DoubleSide}),e=new T.Mesh(b,q);e.renderOrder=1;e.frustumCulled=false;e.name='spk292';root.add(e);}
-function e5F81H(root,D){if(D.e6)e6Trim292(root,D);D.t2=E5F81.t;if(D.t2)c234Parts(root,D);else{e5Fix292(root,D);e5Gauge292(root,D);e5Brake292(root,D);e5Levers292(root,D);e5Desk292(root,D);e5Wide292(root,D);e5Rear292(root,D);}const T=THREE,N=D.n,me=n=>N[n]&&N[n].userData.m,al=(a,b)=>{if(N[b])N[a]=N[b];};al('SCR_SPEED','DISPLAY_speed');al('SCR_MON1','DISPLAY_operation');al('SCR_MON2','DISPLAY_vehicle');al('GLASS_FRONT','WINDSCREEN_GLASS');
+function e5F81H(root,D){if(D.e6)e6Trim292(root,D);D.t2=E5F81.t;if(D.t2)c234Parts(root,D);else{e5Fix292(root,D);e5Gauge292(root,D);D.e7?e7Brake(root,D):e5Brake292(root,D);e5Levers292(root,D);e5Desk292(root,D);e5Wide292(root,D);e5Rear292(root,D);}const T=THREE,N=D.n,me=n=>N[n]&&N[n].userData.m,al=(a,b)=>{if(N[b])N[a]=N[b];};al('SCR_SPEED','DISPLAY_speed');al('SCR_MON1','DISPLAY_operation');al('SCR_MON2','DISPLAY_vehicle');al('GLASS_FRONT','WINDSCREEN_GLASS');
   const pic=(n,k,w,h,o)=>{const e=me(n);if(!e)return;const c=cvCpu(w,h),t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;D[k]=[c.getContext('2d'),cvLive(t),c];e.material=new T.MeshBasicMaterial(Object.assign({map:t,toneMapped:false,side:T.DoubleSide},o));e.castShadow=false;if(o&&o.transparent)e.renderOrder=4;return e.material;},cl={transparent:true,depthWrite:false};
   pic('STATUS_LAMPS','f8s',596,1048,cl);pic('WATCH_HANDS','f8w',416,416,cl);pic('SCR_ATC','f8a',200,120);pic('SCR_KMH','f8k2',220,136);
   /* dial and strip meters: lit by the cab like the rest, redrawn when the value moves */
@@ -7423,6 +7424,11 @@ function e5Wide292(root,D){const W=E5F81.wide;if(!W||D.e7)return;const T=THREE,N
   if(N.fwall&&N.fwall.userData.m)N.fwall.userData.m.geometry.translate(-C,0,-.003).scale(1.006,1,1).translate(C,0,0);/* a little wider: no slit in the corners */
   root.updateMatrixWorld(true);}
 
+/* 2026-12-25 (user: give the E7 the same brake lever as the E4): the E5-family lever of e5Brake292, stood on the E7 pivot (same moves as c234Parts). */
+function e7Brake(root,D){const T=THREE,N=D.n,pv=N.BRAKE_Pivot;if(!pv)return;root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),p=new T.Vector3().setFromMatrixPosition(inv.clone().multiply(pv.matrixWorld)),dB=new T.Vector3(p.x+.555,0,p.z+.455),g=pv.parent===root?pv:pv.parent;
+  for(const n of Object.keys(N))if(/^Brake /.test(n)){N[n].removeFromParent();delete N[n];}
+  for(const [n,x,z,a] of [['Brake smooth dome',0,0,0],['Brake elongated black grip',-.18,.08,-70],['Brake index mark',-.0165,-.097,-45],['Brake base ring',0,0,0],['Brake notch ring',0,0,0]]){const o=new T.Group(),q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute([x,0,z],3));o.rotation.y=a*Math.PI/180;o.userData.m=new T.Mesh(q);pv.add(o);N[n]=o;}
+  g.position.sub(dB);D.e7=false;try{e5Brake292(root,D);}finally{D.e7=true;}g.position.add(dB);for(const o of root.children)if(o.name==='brake292')o.position.add(dB);}
 /* 2026-12-24: the driver's cabs of the E2-1000, E4 and E3, made as those of the E5 / E6 / E7: F81's pictures thrown from the driver's eye on real surfaces (w/cab234/tools/cab234.py).
    Everything that differs by type stands here. cab4Build of e2.js sets C234.on to the type (CAB2T.<kind>.f81) while such a cab is built; e5Build asks c234Set, e5F81H asks c234Parts.
    Frame: metres, x right, y up from the floor, -z ahead, F81's eye at (0, 1.45, 0). pj, lp, key = pixels of F81's picture.
@@ -10032,7 +10038,7 @@ if(SYD&&(SYD.single||THA)){
       for(const a of [-3.1,3.1])for(let i=0;i<11;i++)b(g,at(L,-.4+i*.52,a),.36,.52,.36,i%2?0x20201e:0xe8b818);
       b(g,at(L,5.02,0),.34,.46,6.9,0x8f9396);for(const d of [-1,1]){b(g,at(L+d*.18,5.02,0),.02,.3,4.2,0x55585a);b(g,at(L+d*.195,5.02,0),.012,.05,4,0xe8b818);}
       for(const a of [-1.5,1.5])b(g,at(L,4.66,a),.22,.26,.34,0x2a2a2a);}
-    g.userData={o,arms,a:1};scene.add(g);return g;}
+    g.userData={o,arms,a:1};if(window.X30)X30.add(g,{sk:at,b,f,arms,lamp:xLamp,lo:sh(-1),hi:sh(1),portal:Math.abs((UPD?ROUTE.end-s:s-(typeof THA==='number'?THA:0))-2617)<15});scene.add(g);return g;}
   /* the Tazawako-line locals (2 cars, 701-5000, emu30.js), standing only: at a station with a second standard-gauge track, when the timetable (JR East, 2026-12; gen.json dntt / uptt) has a local there about the time our train passes or calls.
      Which track the local takes is an assumption. No local is run on the single line itself (no passing places are worked for them) and none on the narrow-gauge Ou line (no timetable in the data; 701-5000 is standard gauge) */
   const LOC={morioka:-23.6,shizukuishi:10.7,tazawako:12.5,omagari:-4.9}   /* none at Kakunodate: a standing Komachi already takes its other track */,AKL=new Map();
@@ -10049,11 +10055,11 @@ if(SYD&&(SYD.single||THA)){
       if(!a.S.cars.parent)scene.add(a.S.cars);const lat=LOC[k]*(UPD?-1:1)*(window.akRevOn&&k==='omagari'?-1:1),h=q.own?1:-1,L=a.lab&&a.lab.no===q.r[2]?a.lab:(a.lab={type:'F',name:'普通'+q.r[2]+'M',dest:q.r[3],no:q.r[2]});
       a.S.cars.visible=EMU.put(a.S,'701-5000',L,sc+h*20,h,lat);}}
   /* real map: the Komachi line is a ground-level line with level crossings: no Shinkansen walls, and no fence across a crossing (as on the Yamagata page) */
-  if(typeof rmBar==='function'&&typeof rmFence==='function'){rmBar=(o=>s=>shin29(s)?o(s):0)(rmBar);rmFence=(orig=>function(a,b,...r){for(const c of ROUTE.crossings||[])if(c.s>a.s-6&&c.s<b.s+6)return;return orig(a,b,...r);})(rmFence);}
+  if(typeof rmBar==='function'&&typeof rmFence==='function'){rmBar=(o=>s=>shin29(s)?o(s):0)(rmBar);rmFence=(orig=>function(a,b,...r){for(const c of ROUTE.crossings||[]){const x=UPD?LKM-c.s:c.s;if(x>a.s-6&&x<b.s+6)return;}return orig(a,b,...r);})(rmFence);}
   window.AKLOC={AKL,busy:akBusy,trf:()=>typeof TRF!=='undefined'?TRF.list.filter(X=>X.on&&X.s!=null).map(X=>[X.name,Math.round(X.s),X.lx]):'no TRF'};
   const _su=s22Update;s22Update=function(s,cx,cy,cz,dt){_su(s,cx,cy,cz,dt);const C=ROUTE.crossings||[];
-    for(let i=0;i<C.length;i++){const d=C[i].s-s,near=d>-700&&d<1200;let g=XG.get(i);if(!near){if(g){scene.remove(g);XG.delete(i);}continue;}if(!g){g=xBuild(C[i].s);XG.set(i,g);}
-      const u=g.userData,rel=(C[i].s-G.s)*(UPD?-1:1),shut=rel<450&&rel>-190&&!(G.v<.5&&rel>120);u.a=shut?Math.max(0,u.a-dt/3):Math.min(1,u.a+dt/3);
+    for(let i=0;i<C.length;i++){const xs=UPD?LKM-C[i].s:C[i].s,d=xs-s,near=d>-700&&d<1200;let g=XG.get(i);if(!near){if(g){scene.remove(g);XG.delete(i);}continue;}if(!g){g=xBuild(xs);XG.set(i,g);}
+      const u=g.userData,rel=(UPD?LKM-C[i].s:C[i].s)-G.s;X30.step(g,rel,dt);
       for(const m of u.arms){m.piv.quaternion.copy(m.q);m.piv.rotateX(-m.dir*u.a*1.45);}
       g.position.set(u.o.x-cx,u.o.y-cy,u.o.z-cz);}
     akMeet();akLocals();
@@ -10263,18 +10269,25 @@ if(SYD&&(SYD.single||THA)){
   window.akOnPf=(st,s,l)=>!aks30(st.key)||onPf(st,s,l);
   window.akStaff=(st,sp)=>!aks30(st.key)?null:[sp-4,sp-75,sp-146];
   const mo=ST.find(q=>q.key==='morioka');window.akNoStep=()=>!!mo&&(THA?G.s-mo.stopPos:Math.abs(G.s-mo.stopPos))>600;
-  /* stop target of the conventional line: a plate with a Z (user). Its drawing is an assumption (white plate, black letter) */
+  /* stop target of the conventional line: 'Z' (the E6 sets). After a photo of the real one at Ochizawa signal station, Tazawako line (Yahoo Chiebukuro q12287939617, looked at only):
+     a small square stood on its corner, vermilion rim, yellow band, pale face, thin black Z, on a slim grey support. Size by eye. Station platform mounting not seen in a photo: hung from a roof that is really drawn there, else on a post from the platform. The place of the plate is unchanged */
   let Z=null,zk='';const zDrop=()=>{if(!Z)return;scene.remove(Z);Z.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});Z=null;zk='';};
-  function zBuild(st,ud){zDrop();const c=st.cfg,E=c.pedge,sg=E<c.ox?-1:1,cx=E+sg*STOPL,s=SPF(st)+STOPM-FOE5+tg5Own(st).at,f=mkFrame(s,ud.x,ud.y,ud.z),H=STOPH,g=new THREE.Group();
-    const cv=document.createElement('canvas');cv.width=cv.height=128;const q=cv.getContext('2d');q.fillStyle='#f4f4ee';q.fillRect(0,0,128,128);q.strokeStyle='#111';q.lineWidth=8;q.strokeRect(4,4,120,120);q.fillStyle='#111';q.font='900 100px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Z',64,70);
-    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const F=new THREE.Vector3(f.dx,0,f.dz).normalize(),Y=new THREE.Vector3(0,1,0),N=F.clone().negate(),U=new THREE.Vector3().crossVectors(Y,N),R=new THREE.Matrix4().makeBasis(U,Y,N);
+  function zBuild(st,ud){zDrop();const c=st.cfg,E=c.pedge,sg=E<c.ox?-1:1,cx=E+sg*STOPL,s=SPF(st)+STOPM-FOE5+tg5Own(st).at,f=mkFrame(s,ud.x,ud.y,ud.z),H=STOPH,g=new THREE.Group(),SD=.44/* side of the plate */,HD=SD*Math.SQRT1_2;
+    const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d'),dia=(r,col)=>{q.fillStyle=col;q.beginPath();q.moveTo(128,128-r);q.lineTo(128+r,128);q.lineTo(128,128+r);q.lineTo(128-r,128);q.closePath();q.fill();};
+    dia(128,'#d8421f');dia(114,'#f6c21c');dia(94,'#f4f2e8');q.strokeStyle='#151515';q.lineWidth=13;q.lineJoin='miter';q.beginPath();q.moveTo(100,89);q.lineTo(154,89);q.lineTo(102,167);q.lineTo(158,167);q.stroke();
+    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;const F=new THREE.Vector3(f.dx,0,f.dz).normalize(),Y=new THREE.Vector3(0,1,0),N=F.clone().negate(),U=new THREE.Vector3().crossVectors(Y,N),R=new THREE.Matrix4().makeBasis(U,Y,N);
     const add=(geo,mat,y,d)=>{const m=new THREE.Mesh(geo,mat);m.quaternion.setFromRotationMatrix(R);m.position.set(f.x+f.nx*cx+F.x*d,f.y+y,f.z+f.nz*cx+F.z*d);m.frustumCulled=false;g.add(m);};
-    add(new THREE.PlaneGeometry(.55,.55),new THREE.MeshBasicMaterial({map:tx,color:0xd8d8d8}),H,-.02);
-    add(new THREE.BoxGeometry(.58,.58,.02),new THREE.MeshBasicMaterial({color:0x222426}),H,0);
-    const roof=stRoofAt(st,s),top=roof?stRoofY(st,cx):H,bot=roof?H:1.2;add(new THREE.BoxGeometry(.05,Math.max(.05,top-bot),.05),new THREE.MeshBasicMaterial({color:0x8a8d90}),(top+bot)/2,0);
-    scene.add(g);Z=g;}
+    const grey=c=>new THREE.MeshBasicMaterial({color:c});
+    add(new THREE.PlaneGeometry(HD*2,HD*2),new THREE.MeshBasicMaterial({map:tx,color:0xe0e0e0,transparent:true,alphaTest:.5,toneMapped:false}),H,-.008);   /* face, to the arriving train */
+    const bk=new THREE.BoxGeometry(SD,SD,.012);bk.rotateZ(Math.PI/4);add(bk,grey(0x6f7376),H,0);   /* the plate itself, grey back */
+    /* the support runs behind the plate and ends on what is really drawn over or under this spot */
+    const up=supRay(st,s,cx,H+HD,1);let a=H-HD*.5,b;
+    let fl=null;if(up!=null)b=up+.02;else{fl=supRay(st,s,cx,H-HD,-1);a=fl!=null?fl-.02:1.18;b=H+HD*.5;}
+    add(new THREE.BoxGeometry(.045,Math.max(.05,b-a),.045),grey(0x9a9ea1),(a+b)/2,.028);
+    for(const dy of [-.09,.09])add(new THREE.BoxGeometry(.1,.035,.03),grey(0x55595c),H+dy,.017);   /* two clamps between plate and support */
+    g.userData={a,b,roof:up!=null,fl};scene.add(g);Z=g;}
   const _tu=tg5Update;tg5Update=function(st,ud,cx,cy,cz){if(!st||!aks30(st.key)||!st.stop||!st.cfg||!st.cfg.pl){if(Z)zDrop();return _tu(st,ud,cx,cy,cz);}
-    _tu(null,ud,cx,cy,cz);const k=[st.key,st.cfg.pedge,SPF(st).toFixed(1),ud.x.toFixed(1),ud.z.toFixed(1),tg5Own(st).at.toFixed(1)].join();if(k!==zk){zBuild(st,ud);zk=k;}Z.position.set(ud.x-cx,ud.y-cy,ud.z-cz);};
+    _tu(null,ud,cx,cy,cz);const k=[st.key,st.cfg.pedge,SPF(st).toFixed(1),ud.x.toFixed(1),ud.z.toFixed(1),tg5Own(st).at.toFixed(1),supG(st)].join();if(k!==zk){zBuild(st,ud);zk=k;}Z.position.set(ud.x-cx,ud.y-cy,ud.z-cz);};
   window.akZ=()=>Z;
 }/* test hook: does the 148.65 m train stand fully along a platform, and is a platform closer to a track than half the car */
 if(SYD&&(SYD.single||THA))window.akFit=()=>ST.filter(st=>st.cfg&&st.cfg.pl&&aks30(st.key)).map(st=>{const q=s22Of(st);if(!q)return [st.key,'no sta22 data'];const cr=s22Cross(st,q),k=st.km*1000,head=SPF(st),tail=head-148.65,ox=st.cfg.ox||0,tr=[0,...(st.cfg.tr||[]).map(t=>t[0])],clash=[];let best=null;
@@ -10542,7 +10555,7 @@ function yXing(s,sd){const {o,g,R,at,b}=yKit(s),arms=[],ns=[...new Set(yNg(s).ma
     b(g,sk(L,y0+H,0),w,w*1.3,6.45,col);
     if(ty===1){b(g,sk(L,y0+H-.55,0),.14,.14,6.2,col);b(g,sk(L+e*.05,y0+H+.55,0),.1,.8,2.8,0xf2c21d);b(g,sk(L+e*.11,y0+H+.55,0),.02,.5,2.4,0x1c1c1c);
       for(const a of [-2.2,2.2])b(g,sk(L+e*.14,y0+H-.27,a),.2,.3,.3,0,xLamp[a<0?0:1]);}}
-  g.userData={o,arms,a:1,miss};scene.add(g);return g;}
+  g.userData={o,arms,a:1,miss};if(window.X30)X30.add(g,{sk,b,f:mkFrame(s,o.x,o.y,o.z),arms,lamp:xLamp,lo,hi,portal:!!ty});scene.add(g);return g;}
 /* the four point machines of the movable K crossing and their rods */
 function yDiamond(s){const {o,g,at,b}=yKit(s);for(const a of [-9,-4,4,9]){const e=a<0?-1:1,x=(yNg(s+a*(UPD?-1:1))[0]||{x:0}).x,l=Math.min(0,x)-1.55;b(g,at(l,.02,a),.9,.3,.55,0x6d7276);b(g,at(l+.9,.0,a),1.3,.06,.08,0x55585c);}
   g.userData={o,arms:[],a:1};scene.add(g);return g;}
@@ -10553,7 +10566,7 @@ const _su=s22Update;s22Update=function(s,cx,cy,cz,dt){_su(s,cx,cy,cz,dt);yLC=[cx
   const want=(key,x,make)=>{const d=x-s,near=d>-700&&d<1200;let g=XG.get(key);if(g&&(g.userData.rm!==RM.on||g.userData.miss&&performance.now()-g.userData.born>2500)){scene.remove(g);XG.delete(key);g=null;}if(!near){if(g){scene.remove(g);XG.delete(key);}return null;}if(!g){g=make();g.userData.rm=RM.on;g.userData.born=performance.now();XG.set(key,g);}g.position.set(g.userData.o.x-cx,g.userData.o.y-cy,g.userData.o.z-cz);return g;};
   /* route.json's crossings are not turned round by the engine for the up direction: LKM - s */
   for(let i=0;i<C.length;i++){const x=U?LKM-C[i].s:C[i].s,g=want(i,x,()=>yXing(x,Math.round(C[i].s)));if(!g)continue;
-    const u=g.userData,rel=x-G.s,shut=rel<450&&rel>-190&&!(G.v<.5&&rel>120);u.a=shut?Math.max(0,u.a-dt/3):Math.min(1,u.a+dt/3);for(const m of u.arms){m.piv.quaternion.copy(m.q);m.piv.rotateX(-m.dir*u.a*1.45);}}
+    const u=g.userData,rel=x-G.s;X30.step(g,rel,dt);for(const m of u.arms){m.piv.quaternion.copy(m.q);m.piv.rotateX(-m.dir*u.a*1.45);}}
   {const x=FL213(92189);want('dia',x,()=>yDiamond(x));}
   YTAIL.forEach((T,j)=>want('tail'+j,FL213(T[0][0]),()=>yTail(j)));YBUF.forEach((p,j)=>want('buf'+j,FL213(p[0]),()=>yBuffer(j)));
   const on=[...XG.values()].some(g=>g.userData.a<1),k=Math.floor(performance.now()/500)&1;xLamp[0].color.setHex(on&&k?0xff2a18:0x3a0d0a);xLamp[1].color.setHex(on&&!k?0xff2a18:0x3a0d0a);};
@@ -11495,6 +11508,95 @@ setTimeout(()=>{
   if(/^http/.test(location.protocol))fetch(T30GO.url,{method:'HEAD'}).then(r=>{T30GO.st=r.ok?1:0;}).catch(()=>{});
   go=(o=>function(){if(G.mode==='title'&&tha30Send())return;return o();})(go);},0);
 window.__t30={S:t30S,swap:tha30Swap,at:tha30At,mini:()=>MINI30,THA,T30GO,send:tha30Send,wide:tha30Wide};
+/* 2026-12-25 (user: the own train overlaps the platform): on the Akita / Yamagata pages no platform edge is nearer than 1.6 m to a track that is drawn and run on
+   (the car is 1.47 m wide to each side). Tracks: the main line, the loops of cfg.tr, and cfg.up where it is one of them (on a single line cfg.up is only a table default).
+   A platform a track ran through (Yonezawa going up) is moved off it, to at least 3.4 m width where the next track leaves room (estimate) */
+if(SYD&&(SYD.single||SYD.singles||typeof THA!=='undefined'&&THA))(()=>{const GAP=1.6,J=typeof THA!=='undefined'&&THA;   /* joined page: the Akita-line stations only */
+  for(const st of ST){const c=st.cfg;if(!c||!c.pl||J&&(st.key==='morioka'||!aks30(st.key)))continue;const tr=(c.tr||[]).map(t=>t[0]),T=[0,...tr];
+    c.pl=c.pl.map(p=>{let lo=Math.min(p[0],p[1]),hi=Math.max(p[0],p[1]);if(!T.some(t=>hi>t-1.55&&lo<t+1.55))return p;
+      let S=[[lo,hi]];for(const t of T){const n=[];for(const [a,b] of S){if(t+GAP<=a||t-GAP>=b){n.push([a,b]);continue;}if(t-GAP>a)n.push([a,t-GAP]);if(t+GAP<b)n.push([t+GAP,b]);}S=n;}
+      if(!S.length)return p;let [a,b]=S.sort((x,y)=>(y[1]-y[0])-(x[1]-x[0]))[0];
+      if(b-a<3){const W=Math.min(3.4,hi-lo),below=T.filter(t=>t<a).map(t=>t+GAP),above=T.filter(t=>t>b).map(t=>t-GAP);
+        if(T.some(t=>Math.abs(t-GAP-b)<.01))a=Math.max(b-W,...below);else b=Math.min(a+W,...above);}
+      return [+a.toFixed(2),+b.toFixed(2)];});}})();
+/* 2026-12-25 (user: the signalling of the conventional-line sections on the BVE basis, like the real train). Basis: the ATS-P of the E233-3000 data for BVE (read-me: the brake that ATS-P put in stays until the driver
+   puts in service brake or more and presses the reset key) and the beacon lists of the JR Utsunomiya line route for BVE (ground units about 600 / 180 / 85 / 30 m before a signal). No Tazawako / Ou line data exist in BVE:
+   the places come from the signals of this page. The unit at 1100 m is added so that 130 km/h can stop with the pattern of this page (estimate). No DLL is used. */
+if(ATS30){
+  const BC=[1100,600,180,85,30],auto=()=>!!(G.auto||G.ato>0);
+  /* the red signal is known to the train only from a ground unit: L = the stop place on board (distance along the line), null = no stop pattern */
+  const latch=rd=>{const now=rd==null?null:G.s+rd,p=S30.bp0;S30.bp0=G.s;let L=S30.L;
+    const passed=x=>x!=null&&BC.some(d=>{const b=x+20-d;return p!=null&&p<b&&G.s>=b&&G.s-p<200;});
+    if(G.v<.1||p==null||Math.abs(G.s-p)>=200)L=now;                                  /* standing, or put there by a jump: as the signal shows */
+    else if(passed(now)||passed(L)||rd!=null&&rd<=-20)L=now;                          /* a unit was passed (or the red signal itself) */
+    else if(L!=null&&G.s>=L+20-30&&(now==null||now>L+5))L=now;                        /* no unit left before the old stop place */
+    S30.L=L;return L==null?null:L-G.s;};
+  red30=(o=>function(){const rd=S30.force!=null?S30.force-G.s:o();   /* S30.force: tests only */
+    S30.rdSig=rd;return rd;})(red30);
+  /* the pattern that brakes follows the stop place on board; the driving guide follows the signal that is shown */
+  cur30=(o=>function(x,rd){const c=o(x,rd),L=S30.L,ld=L==null?null:L-G.s;if(ld===rd)return c;const b=o(x,ld);c.pr=b.pr;c.pt=b.pt;c.pk=b.pk;c.w=b.w;return c;})(cur30);
+  upd30=(o=>function(){const had=S30.brk,r=red30();latch(r);o();
+    S30.ready=0;if(had&&had!=='e'&&!S30.brk&&!auto()){S30.brk=had;S30.ready=1;G.atcBrake=true;G.atc.stopBrk=true;}})(upd30);
+  rst30=(o=>function(){o();S30.L=null;S30.bp0=null;S30.ready=0;})(rst30);
+  const reset=()=>{if(G.mode!=='run'||G.paused||G.sys!=='ATS'||!S30.brk||S30.brk==='e')return;if(AE&&AE.sw)AE.sw(true);
+    if(!S30.ready){FX.toast=S30.brk==='v'?'速度がパターンより下がってから ATS 復帰':'停車してブレーキを入れてから ATS 復帰';return;}
+    if(!(G.bn>0)){FX.toast='ブレーキを B1 以上にして ATS 復帰';return;}
+    S30.brk='';S30.ready=0;G.atcBrake=false;G.atc.stopBrk=false;};
+  atcConfirm=(o=>function(...a){if(ATS30&&G.sys==='ATS'&&S30.brk&&S30.brk!=='e'){reset();return;}return o.apply(this,a);})(atcConfirm);
+  let btn=null;
+  hud30=(o=>function(now){o(now);if(!btn){const st=document.createElement('style');st.textContent='#ops237 #b30f.need,#b30f.need{background:var(--warn);border-color:var(--warn);color:#231c00;opacity:1}';document.head.appendChild(st);
+        btn=document.createElement('button');btn.className='lamp';btn.id='b30f';btn.textContent='ATS復帰';btn.hidden=true;btn.addEventListener('click',reset);(OPS237.el||$('lamps')).appendChild(btn);}
+      const on=G.mode==='run'&&G.sys==='ATS'&&!!S30.brk&&S30.brk!=='e'&&!auto();if(btn.hidden===on)btn.hidden=!on;btn.classList.toggle('need',on&&!!S30.ready&&now%700<450);})(hud30);
+  /* the ground units between the rails */
+  let pool=null;
+  sigs30=(o=>function(s){o(s);if(!pool){const g=new THREE.BoxGeometry(.42,.07,.62),m=new THREE.MeshLambertMaterial({color:0xd9d6c4});pool=[];for(let i=0;i<14;i++){const q=new THREE.Mesh(g,m);q.visible=false;q.name='atsp unit';scene.add(q);pool.push(q);}}
+    let n=0;const L=sig30();
+    for(const q of L){const X=q.x==null?q.s:Math.min(q.s,q.x);if(X<s-60)continue;if(X>s+1500||n>=pool.length)break;
+      for(const d of BC){const x=X-d;if(x<s-40||x>s+600||n>=pool.length)continue;pathAt(x);const c=Math.cos(_p.th),z=Math.sin(_p.th),l=typeof plat==='function'?plat(x):0,o=pool[n++];o.position.set(_p.x+c*l-cam.x,_p.y-.13-cam.y,_p.z+z*l-cam.z);o.rotation.y=-_p.th;o.visible=true;}}
+    for(;n<pool.length;n++)pool[n].visible=false;})(sigs30);
+  window.__atsp30b={BC,reset,S30};
+}
+/* 2026-12-25 (user): level crossings of the conventional-line sections made more like the real ones. Added to the groups built by xBuild (sta_aki.js) and yXing (sta_yam.js).
+   Basis: the list of crossing equipment in the Tohoku transport bureau paper on mini-Shinkansen crossings (soumu.go.jp/kanku/tohoku: gates on the whole road width, bar about 80 cm high, red lamps, emergency button,
+   a beam or wire with a danger notice over the road under the wire) and the JTSB report RA2010-2-2 (warning, about 8 s, then the bars come down in about 6 s; bars down about 20 s before the train).
+   Sizes, colours of the boxes, the direction arrows and the sound of the bell are estimates / generic. */
+window.X30=(()=>{const MC=new Map(),mc=c=>{let m=MC.get(c);if(!m){m=new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear(),side:THREE.DoubleSide});MC.set(c,m);}return m;};
+  const TX=new Map(),txt=(t,fg,bg,w,h,px)=>{let m=TX.get(t);if(!m){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='800 '+px+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2,w-8);const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;m=new THREE.MeshLambertMaterial({map:x,emissive:0xffffff,emissiveMap:x,emissiveIntensity:.22});TX.set(t,m);}return m;};
+  /* a flat rectangle facing the side e (across the track), centre at (l,y,a) */
+  const plate=(g,sk,l,y,a,w,h,m,e)=>{const P=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(q=>sk(l,y+q[1],a-e*q[0])),G=new THREE.BufferGeometry().setFromPoints(P);G.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));G.setIndex([0,1,2,0,2,3]);G.computeVertexNormals();const q=new THREE.Mesh(G,m);q.frustumCulled=false;g.add(q);return q;};
+  const tri=(g,sk,l,y,a,d,m)=>{const G=new THREE.BufferGeometry().setFromPoints([sk(l,y+.12,a),sk(l,y-.12,a),sk(l,y,a+d*.26)]);G.computeVertexNormals();const q=new THREE.Mesh(G,m);q.frustumCulled=false;g.add(q);return q;};
+  const arrowOff=new THREE.MeshBasicMaterial({color:0x2a1206,side:THREE.DoubleSide});
+  function add(g,c){const {sk,b,lo,hi,f,arms,lamp}=c;
+    const lm=[0,1].map(()=>new THREE.MeshBasicMaterial({color:0x3a0d0a})),am=[0,1].map(()=>arrowOff.clone());
+    g.traverse(m=>{const i=lamp.indexOf(m.material);if(i>=0)m.material=lm[i];});
+    for(const q of arms){q.piv.position.y-=.2;}                                   /* bar about 80 cm over the road */
+    /* which way along the track is +s */
+    const d0=sk(0,0,1).sub(sk(0,0,0)),sg=d0.x*f.dx+d0.z*f.dz>0?1:-1;
+    for(const [e,s2,edge] of [[-1,1,lo],[1,-1,hi]]){const L=edge+e*3.4,A=s2*3;
+      /* direction indicator: the arrow of the way the coming train runs lights up */
+      b(g,sk(L+e*.12,1.78,A),.1,.34,.78,0x161616);
+      tri(g,sk,L+e*.18,1.78,A+.06,1,am[sg>0?1:0]);tri(g,sk,L+e*.18,1.78,A-.06,-1,am[sg>0?0:1]);
+      /* emergency button, beside the gate on the road side */
+      const B=L+e*.9,Ab=A+s2*.9;b(g,sk(B,.55,Ab),.09,1.1,.09,0x6d7276);b(g,sk(B,1.22,Ab),.22,.34,.3,0xf0c000);b(g,sk(B+e*.12,1.2,Ab),.04,.12,.12,0xd01810);
+      plate(g,sk,B+e*.04,1.58,Ab,.62,.2,txt('非常ボタン','#111','#f4d21c',256,80,44),e);
+      /* wire with the notice over the road, where there is no portal frame */
+      if(!c.portal){const W=edge+e*6.2,H=4.6;for(const a of [-3.2,3.2]){b(g,sk(W,H/2-.3,a),.12,H+.4,.12,0x8a9092);for(let i=0;i<4;i++)b(g,sk(W,.2+i*.5,a),.135,.25,.135,i%2?0x20201e:0xe0c020);}
+        b(g,sk(W,H,0),.03,.03,6.4,0x2a2c2e);for(let a=-2.4;a<2.5;a+=1.2)b(g,sk(W,H-.14,a),.015,.26,.05,a*a<2?0xe0c020:0xd03020);
+        plate(g,sk,W+e*.04,H-.36,0,1.5,.34,txt('高圧注意','#c01008','#f4f2ea',256,64,46),e);}}
+    g.userData.x={lm,am,t:0,first:true};}
+  /* bell: quiet synthesized strokes (no recording in the project), from the nearest ringing crossing */
+  let near=1e9,next=0,frame=0;
+  function ring(){const d=near;near=1e9;frame=0;if(typeof AC==='undefined'||!AC||SAVE.mute||G.mode!=='run'||G.paused||d>260)return;const now=performance.now();if(now<next)return;next=now+455;
+    const t=AC.currentTime+.01,v=.055*(SAVE.vol==null?1:SAVE.vol)*Math.max(0,1-d/260),o=AC.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(v,t+.006);o.gain.exponentialRampToValueAtTime(.001,t+.36);o.connect(AC.destination);
+    for(const [hz,k] of [[705,1],[1412,.35],[1930,.16]]){const s=AC.createOscillator(),q=AC.createGain();s.frequency.value=hz;q.gain.value=k;s.connect(q);q.connect(o);s.start(t);s.stop(t+.4);}}
+  function step(g,rel,dt){const u=g.userData,x=u.x;if(!x)return;const far=Math.max(700,G.v*36),warn=rel<far&&rel>-190&&!(G.v<.5&&rel>120);
+    if(x.first){x.first=false;if(warn&&rel<Math.max(250,G.v*22)){x.t=99;u.a=0;}}
+    x.t=warn?x.t+dt:0;
+    if(warn){if(x.t>8)u.a=Math.max(0,u.a-dt/6);}else u.a=Math.min(1,u.a+dt/4);
+    const lit=warn||u.a<.7,k=Math.floor(performance.now()/500)&1;x.lm[0].color.setHex(lit&&k?0xff2a18:0x3a0d0a);x.lm[1].color.setHex(lit&&!k?0xff2a18:0x3a0d0a);
+    const ap=rel>-20&&warn;x.am[1].color.setHex(ap&&G&&!UPD?0xff7a10:0x2a1206);x.am[0].color.setHex(ap&&UPD?0xff7a10:0x2a1206);
+    if(lit){near=Math.min(near,Math.abs(rel));if(!frame){frame=1;requestAnimationFrame(ring);}}}
+  return {add,step};})();
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
     if(!buf||!im||!cabG){CABM.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
@@ -13091,7 +13193,7 @@ function geoAt(s){const D=Math.PI/180,a=geoLL(s-60,_ga),b=geoLL(s+60,_gb),c=geoL
    near = zoom 17 photo tiles (about 1 m per pixel) around and ahead of the train, far = zoom 14 tiles out to about 5 km, dem = decoded elevation tiles, cells = 0.01 x 0.0125 degree blocks of buildings.
    Attribution: GSI tiles (地理院タイル), (c) OpenStreetMap contributors */
 const RM={wt:new Map(),nW:0,on:false,state:'',err:'',osmErr:'',blocked:false,grp:null,near:new Map(),far:new Map(),dem:new Map(),cells:new Map(),bv:new Map(),cs:new Map(),ws:new Map(),ovFail:0,demOk:0,elev:null,loading:0,ok:0,fail:0,hOff:null,lastReqS:-1e9,lastReqT:-1e9,busy:false,ep:0,t:0,tick:0,uiT:0,dim:-1,lite:false,nB:0,
-  U:{rmP:{value:new THREE.Vector3()},rmD:{value:new THREE.Vector2(0,-1)},rmY:{value:0},rmN:{value:0},rmA:{value:new THREE.Vector2(420,420)},rmMo:{value:[new THREE.Vector4(0,0,0,1),new THREE.Vector4(0,0,0,1),new THREE.Vector4(0,0,0,1)]},rmMh:{value:[new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,0)]}}};
+  U:{rmP:{value:new THREE.Vector3()},rmD:{value:new THREE.Vector2(0,-1)},rmY:{value:0},rmN:{value:0},rmA:{value:new THREE.Vector2(420,420)},rmK:{value:0},rmMo:{value:[new THREE.Vector4(0,0,0,1),new THREE.Vector4(0,0,0,1),new THREE.Vector4(0,0,0,1)]},rmMh:{value:[new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,0)]}}};
 const RME=6378137,RMD=Math.PI/180,CLA=.01,CLO=.0125,RM_EP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const rmX=(lon,z)=>(lon+180)/360*Math.pow(2,z),rmYt=(lat,z)=>{const r=lat*RMD;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
 const rmLon=(x,z)=>x/Math.pow(2,z)*360-180,rmLat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/Math.pow(2,z))))/RMD;
@@ -13349,15 +13451,15 @@ function rmElevZ(bx,by,z,n){const fx=bx*n,fy=by*n,tx=Math.floor(fx),ty=Math.floo
 /* near tiles: the ground is pressed down to just under the rails in a strip along the track (the simulator's own track bed and viaducts stand there). far tiles: not drawn close to the camera, where the near tiles lie */
 /* v53 (user's picture at 93.9 km near Atami: a deep, steep trench beside the track and buildings hanging in the air): the slope of the pressed strip gets wider the higher the hill is (about 1 : 1.3),
    and the buildings go down with the ground they stand on (aE = their ground height) */
-const RM_DROP='uniform vec3 rmP;uniform vec2 rmD,rmA;uniform float rmY;\nfloat rmDrop(vec4 wq){vec2 rd=wq.xz-rmP.xz;float al=dot(rd,rmD),la=abs(dot(rd,vec2(-rmD.y,rmD.x))-2.1),up=max(0.,wq.y-rmY);return 0.*up*al*la;}\n';   /* v54: nothing is moved in the shader any more, the cut along the track is built into the tiles (rmCarve) */
+const RM_DROP='uniform vec3 rmP;uniform vec2 rmD,rmA;uniform float rmY,rmK;\nfloat rmDrop(vec4 wq){vec2 rd=wq.xz-rmP.xz;float al=dot(rd,rmD),la=abs(dot(rd,vec2(-rmD.y,rmD.x))-2.1),up=max(0.,wq.y-rmY);return 0.*up*al*la;}\n';   /* v54: nothing is moved in the shader any more, the cut along the track is built into the tiles (rmCarve) */
 function rmBPatch(sh){Object.assign(sh.uniforms,RM.U);sh.vertexShader=RM_DROP+'attribute float aE;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y-=rmDrop(modelMatrix*vec4(position.x,aE,position.z,1.));');}
 function rmPatch(far){return sh=>{Object.assign(sh.uniforms,RM.U);
     if(far)sh.fragmentShader='uniform float rmN;\n'+sh.fragmentShader.replace('void main() {','void main() {\n#ifdef USE_FOG\nif(vFogDepth<rmN)discard;\n#endif');
     /* v51 (user's iPad picture at a tunnel mouth: the hill lay over the rails and came inside the tunnel): rmA = the open stretch around the train, measured along the track (x: where it ends ahead, y: where it ends behind; y is negative when the train is still inside a tunnel).
        The ground is pressed down over the whole open stretch, right up to the mouth. Past the mouth the hill stays, but the part of it that would lie inside the tunnel bore is not drawn */
     /* v62 (user: 'the track is still covered for a moment'): the ground mesh has a point every 7.5 m, so the hill came down to rail level as a ramp over the last metres in front of the mouth and stood on the track like a wall. The cut now starts 28 m before the mouth (track samples every 10 m plus one mesh cell plus the error of the straight-line distance on curves) */
-    else{sh.vertexShader=RM_DROP+'varying vec3 vRw,vRq;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 wq=modelMatrix*vec4(transformed,1.);vec2 rd=wq.xz-rmP.xz;float al=dot(rd,rmD),la=abs(dot(rd,vec2(-rmD.y,rmD.x))-2.1);float dy=rmDrop(wq);transformed.y-=dy;vRw=vec3(al,wq.y-dy-rmY,la);vRq=wq.xyz;}');
-      sh.fragmentShader='uniform vec2 rmA;uniform vec4 rmMo[3];uniform vec3 rmMh[3];varying vec3 vRw,vRq;\n'+sh.fragmentShader.replace('void main() {','void main() {\n{float aa=abs(vRw.x);if((vRw.x>rmA.x-28.||-vRw.x>rmA.y-28.)&&aa<700.&&vRw.z<5.9+aa*aa/6000.&&vRw.y>-1.5-aa*.04&&vRw.y<11.5+aa*.04)discard;\nfor(int i=0;i<3;i++){if(rmMh[i].y==0.)continue;vec2 q=vRq.xz-rmMo[i].xy,d=rmMo[i].zw;float a=dot(q,d),l=dot(q,vec2(-d.y,d.x))*rmMh[i].y-2.1,h=vRq.y-rmMh[i].x;if(a>-6.&&a<260.&&abs(l)<5.9+a*a/6000.&&h>-1.5-a*.04&&h<11.5+a*.04)discard;if(rmMh[i].z>1.5){if(a>-2.6&&a<.6&&abs(l)>4.&&abs(l)<18.6&&h>-1.)discard;}else if(rmMh[i].z!=0.&&a>-36.&&a<.6&&l*rmMh[i].z>4.&&l*rmMh[i].z<18.6&&h>-1.5)discard;}}');}};}   /* v223: the same cut fixed to the mouths beside a station (rmMo: place and direction into the tunnel, rmMh: rail height, direction along the line, side of the hill in front of the wall), because from the platform the train can be 400 m away from the mouth */
+    else{sh.vertexShader=RM_DROP+'varying vec3 vRw,vRq;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 wq=modelMatrix*vec4(transformed,1.);vec2 rd=wq.xz-rmP.xz;float al=dot(rd,rmD),la=dot(rd,vec2(-rmD.y,rmD.x))-rmK*al*al-2.1;float dy=rmDrop(wq);transformed.y-=dy;vRw=vec3(al,wq.y-dy-rmY,la);vRq=wq.xyz;}');
+      sh.fragmentShader='uniform vec2 rmA;uniform vec4 rmMo[3];uniform vec3 rmMh[3];varying vec3 vRw,vRq;\n'+sh.fragmentShader.replace('void main() {','void main() {\n{float aa=abs(vRw.x);if((vRw.x>rmA.x-28.||-vRw.x>rmA.y-28.)&&aa<700.&&abs(vRw.z)<5.9+aa*aa/6000.&&vRw.y>-1.5-aa*.04&&vRw.y<11.5+aa*.04)discard;\nfor(int i=0;i<3;i++){if(rmMh[i].y==0.)continue;vec2 q=vRq.xz-rmMo[i].xy,d=rmMo[i].zw;float a=dot(q,d),l=dot(q,vec2(-d.y,d.x))*rmMh[i].y-2.1,h=vRq.y-rmMh[i].x;if(a>-6.&&a<260.&&abs(l)<5.9+a*a/6000.&&h>-1.5-a*.04&&h<11.5+a*.04)discard;if(rmMh[i].z>1.5){if(a>-2.6&&a<.6&&abs(l)>4.&&abs(l)<18.6&&h>-1.)discard;}else if(rmMh[i].z!=0.&&a>-36.&&a<.6&&l*rmMh[i].z>4.&&l*rmMh[i].z<18.6&&h>-1.5)discard;}}');}};}   /* v223: the same cut fixed to the mouths beside a station (rmMo: place and direction into the tunnel, rmMh: rail height, direction along the line, side of the hill in front of the wall), because from the platform the train can be 400 m away from the mouth */
 const rmPN=rmPatch(false),rmPF=rmPatch(true);
 /* v185 (user: make the aerial photo high-definition and slightly three-dimensional): nothing is invented, the GSI photo stays the picture. Put into the source by mobile/tools/photo185_patch.ps1.
    1 z18 photo (0.5 m) out to 670 m from the line (was 450; range and idea from GPT's v183), a missing quarter keeps the z17 photo
@@ -14468,7 +14570,7 @@ function rmRidge179(s,th,hd){if(SANYO&&!SYD.ridge)return;
    pos.needsUpdate=true;
  }
 }
-function rmUpdate(dt){if(ridge179)for(const b of ridge179.bands)b.obj.visible=false;if(RM.U.rmNt)RM.U.rmNt.value=1-SKY.day;if(RM.U.rmPx)RM.U.rmPx.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,renderer.domElement.height);   /* metres per pixel at 1 m (the facade fades by it) */if(!RM.on)return;if(rmFoldStep()){rmStop();rmStart();return;}const hide=tunF>.5&&(TOHOKU||all274())||G.mode!=='run';if(!hide)hdMove(Math.min(dt,.1));   /* in tunnels nothing is loaded, updated or drawn */
+function rmUpdate(dt){if(ridge179)for(const b of ridge179.bands)b.obj.visible=false;if(RM.U.rmNt)RM.U.rmNt.value=1-SKY.day;if(RM.U.rmPx)RM.U.rmPx.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,renderer.domElement.height);   /* metres per pixel at 1 m (the facade fades by it) */if(!RM.on)return;if(rmFoldStep()){rmStop();rmStart();return;}const hide=tunF>.5&&(TOHOKU||curView()!=='ext'||all274())||G.mode!=='run';if(!hide)hdMove(Math.min(dt,.1));   /* in tunnels nothing is loaded, updated or drawn */
   /* v66 (user: 'after a tunnel the scenery is often still loading; keep surveying inside the tunnel'): nothing is drawn in a tunnel, but photos, elevation and buildings go on loading. Inside a tunnel they are loaded for the
      stretch after its far mouth (RM.ms = the place the loading is centred on: the train, or 300 m before the exit of the tunnel it is in), so the scenery is ready when the train comes out */
   if(G.mode!=='run'){RM.grp.visible=false;RM.snap=true;return;}RM.grp.visible=!hide&&RM.hOff!==null&&!(STW.st&&(STW.hv||0)<-.6);   /* v159: walking below the platform (stairs, corridor, hall): the real-map ground cuts through it, and nothing outside shows there */{const tq=(TOHOKU||hide)&&inR(TUN,eye223(G.s));RM.ms=tq?Math.max(G.s,tq[1]-300):G.s;}
@@ -14484,7 +14586,7 @@ function rmUpdate(dt){if(ridge179)for(const b of ridge179.bands)b.obj.visible=fa
   mou223();const U=RM.U;U.rmP.value.set(px,py,pz);U.rmD.value.set(Math.sin(th),-Math.cos(th));U.rmY.value=py-.9;
   {const vs=eye274_(VS||G.s);let lo=-1e9,hi=1e9,cur=null;if(vs!=null)for(const t of TUN){if(t[0]<=vs&&vs<t[1])cur=t;if(t[1]<=vs)lo=t[1];if(t[0]>vs){hi=t[0];break;}}
     if(cur){if(vs-cur[0]<cur[1]-vs){hi=cur[0];lo=-1e9;for(const t of TUN){if(t[1]<=cur[0])lo=t[1];else break;}}else lo=cur[1];}
-    if(!TOHOKU&&!cur)U.rmA.value.set(1e4,1e4);else{const R=TOHOKU?420:1e3;U.rmA.value.set(clamp(hi-G.s,-R,R),clamp(G.s-lo,-R,R));}}   // the strip pressed down along the track stops at tunnel mouths (the real hill stays over the tunnel)
+    if(!TOHOKU&&!cur)U.rmA.value.set(1e4,1e4);else{const R=TOHOKU?420:1e3;U.rmA.value.set(clamp(hi-G.s,-R,R),clamp(G.s-lo,-R,R));}U.rmK.value=0;if(cur&&!TOHOKU){const m=vs-cur[0]<cur[1]-vs?cur[0]:cur[1],t=Math.abs(m-G.s)<60?G.s+(m===cur[0]?-60:60):m;pathAt(G.s);const x0=_p.x,z0=_p.z,dx=Math.sin(_p.th),dz=-Math.cos(_p.th);pathAt(t);const al=(_p.x-x0)*dx+(_p.z-z0)*dz,lt=-(_p.x-x0)*dz+(_p.z-z0)*dx;if(Math.abs(al)>20)U.rmK.value=clamp(lt/(al*al),-.002,.002);}}   // the strip pressed down along the track stops at tunnel mouths (the real hill stays over the tunnel)
   RM.tick-=dt;if(RM.tick<=0){RM.tick=.3;rmManage(latT,lonT);}if(!TOHOKU)rmRunJobs(hide);
   const KX=RMD*RME*cT,KZ=RMD*RME,pl=(me,m,y)=>{me.position.set(m.ox-cam.x,y,m.oz-cam.z);};
   for(const m of RM.near.values())if(m.mesh){pl(m.mesh,m,0);if(m.so)m.so.visible=Math.hypot(m.mesh.position.x,m.mesh.position.z)<900;}   /* v196: no shadow reaches further than 700 m, so the far tiles need no shadow layer */for(const m of RM.far.values())if(m.mesh)pl(m.mesh,m,-3);for(const c of RM.cells.values())if(c.meshes)for(const me of c.meshes)pl(me,c,0);
@@ -14522,7 +14624,7 @@ function hdOcc(lat,lon){return HD.occ.has(Math.floor(hdX(lon)/1000)+','+Math.flo
 /* v98 (user: the same detailed map over the whole line, without lowering the quality): hd/index.json lists sections (hd/sy.json = Tokyo - Shin-Yokohama with the PLATEAU merge, then hd/s/NNNNNN.json, about 6.3 km each,
    made by mobile/tools/hd_fetch.ps1 + hd_pack_sec.ps1). A section is fetched when the train comes within 3 km behind / 5 km ahead and its data appended to the shared lists (HD.B / R / W / A / T / SG, global
    indices); beyond 6 km behind / 10 km ahead it is taken out again (index entries removed, objects set to null). Without index.json only hd/sy.json is used, as before */
-function hdLoad(){if(HD.st||TOHOKU)return;if(UPD){HD.S0=LKM-26900;HD.S1=LKM;}HD.st='load';
+function hdLoad(){if(HD.st||TOHOKU)return;if(UPD){HD.S0=LKM-26900;HD.S1=LKM;}HD.st='load';if(ROUTE.train==='E6'||ROUTE.train==='E8'){HD.S0=0;HD.S1=ROUTE.end;hdIndex({lat0:38.2,lon0:140.6,BT:[],b:[],r:[],rw:[],p:[],t:[],sg:[]},null);HD.st='ok';return;}
   fetch('hd/index.json').then(r=>r.ok?r.json():null).catch(()=>null).then(async ix=>{if(JN&&ix&&ix.sec){const y=await fetch('sanyo/hd/index.json').then(r=>r.ok?r.json():null).catch(()=>null);if(y&&y.sec)ix.sec=ix.sec.concat(y.sec.map(q=>({f:q.f,b:'sanyo/',s0:q.s0+J281.X,s1:q.s1+J281.X})));}
     if(THA&&ix&&ix.sec)ix.sec=ix.sec.filter(q=>q.s0<THA+2000);
     if(ix&&ix.sec&&ix.sec.length){HD.sec=ix.sec.map(q=>({f:q.f,b:q.b||'',s0:UPD?LKM-q.s1:q.s0,s1:UPD?LKM-q.s0:q.s1,st:''}));if(UPD)HD.sec.reverse();HD.S0=HD.sec[0].s0;HD.S1=HD.sec[HD.sec.length-1].s1;HD.st='ok';return;}
@@ -14611,7 +14713,7 @@ const rmWood={state:'',cells:null};
 function rmWoodLoad(){
   if(TOHOKU||rmWood.state)return;
   rmWood.state='load';
-  Promise.all(['',...(JN?['sanyo/']:[])].map(b=>fetch(b+'land173/forest.json').then(r=>r.ok?r.json():null))).then(([rows,y])=>{if(y){rows=rows||{};for(const k in y){const i=k.indexOf(',');rows[(+k.slice(0,i)-4000)+k.slice(i)]=y[k];}}
+  Promise.all(['',...(JN?['sanyo/']:[])].map(b=>fetch(b+'land173/forest'+(ROUTE.train==='E6'?'_akita':ROUTE.train==='E8'?'_yamagata':'')+'.json').then(r=>r.ok?r.json():null))).then(([rows,y])=>{if(y){rows=rows||{};for(const k in y){const i=k.indexOf(',');rows[(+k.slice(0,i)-4000)+k.slice(i)]=y[k];}}
     if(!rows){rmWood.state='none';return;}
     rmWood.cells=rows;rmWood.state='ok';
     if(RM.on){for(const c of [...HD.cells.values()])hdDrop(c);rebuildChunks();}
@@ -15227,10 +15329,10 @@ function render(dt){
   for(const ch of chunks){ch.mesh.position.set(ch.ox-cam.x,ch.oy-cam.y,ch.oz-cam.z);}
   // トンネル内の明るさ
   /* v52 (user rides in car 7: the scenery went away as soon as the front of the train entered a tunnel): darkness, fog and the real map now go by where the viewer sits, not by the front of the train */
-  VS=curView()==='pax'?s-15.1-PAXCAR*25:s;const sv=eye274_(VS),tu=sv==null?null:inR(TUN,sv);let f=0;if(tu)f=clamp(Math.min((sv-tu[0])/40,(tu[1]-sv)/(sv<s?40:160)),0,1)*(stDiv(sv)&&!tube223(sv)?.45:1);tunF+=(f-tunF)*Math.min(1,dt*6);
+  VS=curView()==='pax'?s-15.1-PAXCAR*25:s;const sv=eye274_(VS),tu=sv==null?null:inR(TUN,sv);let f=0;if(tu)f=clamp(Math.min((sv-tu[0])/40,(tu[1]-sv)/(sv<s?40:160)),0,1)*(stDiv(sv)&&!tube223(sv)&&!rnd225(stDiv(sv)[0])?.45:1);tunF+=(f-tunF)*Math.min(1,dt*6);
   skyUpdate(dt,tunF);
   _c.copy(DAY).lerp(DARK,tunF);fog.color.copy(_c);fog.near=lerp(lerp(150,40,WX.rain),8,tunF);fog.far=lerp(lerp(1900,720,WX.rain),650,tunF);
-  const g=groundOff(s);ring.position.y=g-2.95-30;const u=urbanAt(s);ringS+=((0.3+.9*clamp(1-u*1.2,0,1))-ringS)*Math.min(1,dt*.5);ring.scale.y=ringS;
+  const g=groundOff(s);ring.position.y=g-2.95-30;if(!RM.on&&!TLS.on)ring.visible=!(tu&&Math.min(sv-tu[0],tu[1]-sv)>250);const u=urbanAt(s);ringS+=((0.3+.9*clamp(1-u*1.2,0,1))-ringS)*Math.min(1,dt*.5);ring.scale.y=ringS;
   // 富士山
   // (運転台から見えるよう、進行方向の右前方に置く。カーブでは実景と同じく左右に振れる)
   const op=SANYO?0:GEO?clamp(Math.min((FL213(s)-60000)/5000,(205000-FL213(s))/5000),0,1):clamp(Math.min((s-104000)/5000,(165000-s)/5000),0,1);
