@@ -15220,7 +15220,7 @@ function buildAudio(ctx){
   const E={ctx,own(a,b){P(ownA.gain,a,.1);P(ownB.gain,b,.1);if(E.ann)P(E.ann.gain,a>=1?1:0,.1);},ownG:[ownA,ownB]};let n700R=null;   /* v221: traction sound of the N700-8000 R sets (src/n700r221.js), made when such a train is first driven. Recordings with permission can replace it: window.N700R_AUTHORIZED_LOOPS=[{mode:'power'|'regen',kmh,buffer}] before that */
   const LG=(k,rms,rate,tc)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(rms/l.b.rms,ctx.currentTime,tc||.15);l.s.playbackRate.setTargetAtTime(rate||1,ctx.currentTime,.15);};
   const LGA=(k,g,rate)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(g,ctx.currentTime,.12);l.s.playbackRate.setTargetAtTime(rate,ctx.currentTime,.15);};
-  const start=(b,lev,dest)=>{const s=ctx.createBufferSource(),g=gain(lev);s.buffer=b;s.connect(g);g.connect(dest||sfx0);s.start(ctx.currentTime+.01);return {s,g};};
+  let dly=0;/* door voice: start delay of the door sound that follows it */const start=(b,lev,dest)=>{const s=ctx.createBufferSource(),g=gain(lev);s.buffer=b;s.connect(g);g.connect(dest||sfx0);s.start(ctx.currentTime+.01+dly);return {s,g};};
   let v5=null;const V5={};const SB=k=>(v5&&v5.on&&v5.B[k])||(smp&&smp[k]);E.v5make=(B,ch,k)=>{V5[k]=t5Engine(ctx,B,LP.eqIn||bus,bus,(k,r)=>play(k,r,bus),ch);V5[k].k=k;};
   E.ding=()=>{if(!(v5&&v5.on&&v5.B.ding))return false;playPk('ding',.3);return true;};   /* 2026-12-21: E5 ATC bell = Ding.wav of the handed-over E5 data */   /* v222: the 500 series' own recordings take the place of the common ones */
   const play=(k,rms,dest)=>{const b=SB(k);return b?start(b,Math.min(rms/b.rms,.9/b.pk),dest):null;};
@@ -15442,6 +15442,31 @@ function buildAudio(ctx){
   if(E5A){E.bell=E.bellUp=()=>{E.ding();};E.buzz=E.depart=E.gate=E.gateW=E.gateCloseW=()=>{};
     E.gateClose=function(lev){const L=lev||1,t=ctx.currentTime+.05,s=burst(pink,t+.6,2.5),f=filt('bandpass',260,.8);s.connect(f);shot(f,t+.6,.05*L,.25,1.7,.18).connect(bus);};
     const d1=E.door;E.door=function(cl,view){if(SB(cl?'doorcls':'dooropn')&&smp)d1(cl,view);else play(cl?'doorcls':'dooropn',view==='cab'?.1:.07,sfx);};}
+  /* 2026-12-25 door voice (user: the voice is right, but the door sound differs by train: take only the voice; opening has a sound too). E5 data: DoorCls / DoorOpn = a spoken lead (1.149 s / 1.103 s) + the E2 data's DoorCls / DoorOpn sample for sample.
+     E2 / E3 / E4 play that voice first (the 2000 Hz beep and the noise taken out when the sound is loaded, snd/e5.zip unchanged), then their OWN door sound unchanged. E5 / E6 / E7 / E8 play the E5 file, which has the voice. DV_OPEN: the opening voice for E2 / E3 / E4 too (off: not asked). */
+  if(E5A){const DV_OPEN=false,DV={cls:null,opn:null,busy:0},DVP={cls:{len:1.149,end:1.13,noise:[1.5,2.1],beep:[1.2,2.2]},opn:{len:1.103,end:1.08,noise:[1.2,1.55],beep:null}};
+    const dvFft=(re,im)=>{const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j|=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}for(let l=2;l<=n;l<<=1){const a=-2*Math.PI/l;for(let k=0;k<l/2;k++){const wr=Math.cos(a*k),wi=Math.sin(a*k);for(let x=k;x<n;x+=l){const y=x+l/2,tr=re[y]*wr-im[y]*wi,ti=re[y]*wi+im[y]*wr;re[y]=re[x]-tr;im[y]=im[x]-ti;re[x]+=tr;im[x]+=ti;}}}};
+    const dvClip=(b,o)=>{const sr=b.sampleRate,M=Math.round(o.len*sr),E1=Math.round(o.end*sr),T=Math.min(b.length,Math.round(2.3*sr)),out=ctx.createBuffer(b.numberOfChannels,M,sr),N=1024,H=256;
+      for(let c=0;c<b.numberOfChannels;c++){const x=Float64Array.from(b.getChannelData(c).subarray(0,T));
+        if(o.beep){const a0=Math.round(o.beep[0]*sr),a1=Math.min(T,Math.round(o.beep[1]*sr));let f0=2000,mx=0;for(let f=1980;f<=2030;f+=.25){const w=2*Math.PI*f/sr;let p=0,q=0;for(let i=a0;i<a1;i++){p+=x[i]*Math.cos(w*i);q+=x[i]*Math.sin(w*i);}if(p*p+q*q>mx){mx=p*p+q*q;f0=f;}}
+          const w=2*Math.PI*f0/sr,L=Math.round(.06*sr),S=Math.round(L/6),tn=new Float64Array(T),wt=new Float64Array(T);
+          for(let s=-L+S;s<T;s+=S){let cc=0,ss=0,cs=0,xc=0,xs=0;for(let k=0;k<L;k++){const i=s+k;if(i<0||i>=T)continue;const h=.5-.5*Math.cos(2*Math.PI*(k+.5)/L),C=Math.cos(w*i),Q=Math.sin(w*i);cc+=h*C*C;ss+=h*Q*Q;cs+=h*C*Q;xc+=h*x[i]*C;xs+=h*x[i]*Q;}
+            const det=cc*ss-cs*cs;if(!(det>1e-9))continue;const A=(xc*ss-xs*cs)/det,B=(xs*cc-xc*cs)/det;for(let k=0;k<L;k++){const i=s+k;if(i<0||i>=T)continue;const h=.5-.5*Math.cos(2*Math.PI*(k+.5)/L);tn[i]+=h*(A*Math.cos(w*i)+B*Math.sin(w*i));wt[i]+=h;}}
+          for(let i=0;i<T;i++)if(wt[i]>0)x[i]-=tn[i]/wt[i];}
+        const win=Float64Array.from({length:N},(_,i)=>Math.sin(Math.PI*(i+.5)/N)),nz=new Float64Array(N/2+1),y=new Float64Array(T+N),g0=new Float64Array(N/2+1).fill(1);let cnt=0;
+        const frame=s=>{const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++){const k=s+i;re[i]=k>=0&&k<T?x[k]*win[i]:0;}dvFft(re,im);return [re,im];};
+        for(let s=Math.round(o.noise[0]*sr);s+N<=Math.round(o.noise[1]*sr);s+=H){const [re,im]=frame(s);for(let k=0;k<=N/2;k++)nz[k]+=Math.hypot(re[k],im[k]);cnt++;}
+        for(let s=-N+H;s<M;s+=H){const [re,im]=frame(s);for(let k=0;k<=N/2;k++){const m=Math.hypot(re[k],im[k])+1e-12,hz=k*sr/N;let g=Math.max(.18,1-1.4*nz[k]/cnt/m);g0[k]=g>g0[k]?g:g0[k]*.55+g*.45;g=g0[k]*Math.min(1,Math.max(0,(hz-90)/110));
+              re[k]*=g;im[k]*=g;if(k>0&&k<N/2){re[N-k]=re[k];im[N-k]=-im[k];}}
+          for(let i=0;i<N;i++)im[i]=-im[i];dvFft(re,im);for(let i=0;i<N;i++){const k=s+i;if(k>=0&&k<y.length)y[k]+=re[i]/N*win[i]*H*2/N;}}
+        const d=out.getChannelData(c),Fi=Math.round(.008*sr),Fo=Math.round(.08*sr);for(let i=0;i<M;i++)d[i]=i<E1?y[i]*Math.min(1,i/Fi,(E1-i)/Fo):0;}
+      return out;};
+    const dvLoad=async()=>{if(DV.cls||DV.busy)return;if(!T8.get){setTimeout(dvLoad,1000);return;}DV.busy=1;try{for(const k of ['cls','opn']){const a=await T8.get('Sound/door'+k+'.wav'),b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let q=0,pk=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){q+=c[i]*c[i];pk=Math.max(pk,Math.abs(c[i]));}
+          const v=dvClip(b,DVP[k]);v.frms=Math.sqrt(q/c.length)||1e-6;v.fpk=pk;DV[k]=v;}}catch(x){console.warn('door voice',x);}DV.busy=0;};
+    dvLoad();
+    const d2=E.door;E.door=function(cl,view){const own=v5&&v5.on&&v5.B.doorcls?v5.k:'',b=cl?DV.cls:DV_OPEN?DV.opn:null;if(!b||!(own==='2'||own==='3'||own==='4')){dvLoad();d2(cl,view);return;}
+      const V=view==='pax'||view==='ext'?view:'cab',L=Math.min((V==='pax'?.075:V==='ext'?.065:.1)/b.frms,.9/b.fpk),s=ctx.createBufferSource(),g=gain(L),f=filt('lowpass',V==='cab'?7000:12000,.5);
+      s.buffer=b;s.connect(g);g.connect(f);f.connect(sfx);s.start(ctx.currentTime+.01);dly=b.duration;d2(cl,view);dly=0;};}
   if(TOHOKU){ // E5系の運転台の音(どちらも録画の実測):
     // 現示が変わったとき = 高い2打音(2604.7Hz、0.42秒後から3433Hzがふくらむ)。運転の録画で、現示が上がったときにも下がったときにも鳴っていた音
     E.bell=E.bellUp=function(){const t=ctx.currentTime+.02;tone(2604.7,t,.15,.004,.46);tone(3433,t+.42,.085,.42,.3);};
