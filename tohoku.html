@@ -1942,7 +1942,7 @@ function atcUpdate(){
   const pat=Math.min(lim,raw);
   A.lim=lim;A.pat=pat;A.nextLim=nl;A.nextDist=nd;A.sig30=sig30;A.target=pat<lim-0.01?tgt:0;A.stopPat=stopPat&&pat<lim;
   if(TOHOKU||E5A){ // DS-ATC: 現示は、パターンが自分の速度まで下りてきたときに目標の速度へ一気に変わる(320→70)。変わったらすぐブレーキが続く
-    const has=pat<lim-0.01,near=vk>pat-1.5||pat<=tgt+.5;if(G.sigShown==null||A.latT==null)A.latT=-1;
+    const has=pat<lim-0.01;if(G.sigShown==null||A.latT==null)A.latT=-1;if(G.sigShown==null||!has||A.vTg!==tgt){A.vTg=tgt;A.vPk=vk;}else if(vk>A.vPk)A.vPk=vk;const near=A.vPk>pat-1.5||pat<=tgt+.5;/* 2026-12-25 (user: ATC shows 240 while only the pattern goes down): A.vPk = highest speed since the pattern toward this target appeared. A driver who brakes before the pattern reaches him never met it, and the display kept the line speed all the way into the station */
     if(!has)A.latT=-1;else if(near)A.latT=tgt;else if(A.latT>=0&&tgt>A.latT)A.latT=-1;
     A.sig=A.sigB=has&&A.latT>=0?Math.min(lim,Math.max(A.latT,tgt)):lim;/* 2026-12-21 user: station entry shows 70 and stays there (it went on down 69, 68 ... to 0 inside the station) */}
   else A.sig=pat<lim?Math.max(sig30?30:0,Math.floor(pat)):lim;   // 東北(DS-ATC)の表示は目標の速度へ一気に変わる(320→70)。東海道は   // 現示は1km/h単位(パターンに沿って連続して下がる)
