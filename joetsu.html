@@ -2509,7 +2509,7 @@ const tmPos186=st=>TOHOKU||st.stop?st.stopPos:tmEnd186(st)+tmO186(st,0);
 /* orange diamond with a black upright cross on a thin grey post, left of every down track. Sizes worked out from the user's picture
    (gauge 1.435 m as the ruler): post 2.1 m left of the track centre, plate centre 1.45 m above rail, half diagonal .27 m */
 function tmBuild186(s0,s1,ox,oy,oz){
-  if(TOHOKU||E5A)return;sgBuild189(s0,s1,ox,oy,oz);   /* 2026-12-22 (user: Tokaido / Sanyo targets mixed into Tohoku): the Tokaido track-side stop markers and ATC boards are not built in the E5 app */
+  if(TOHOKU||E5A){skBuild(s0,s1,ox,oy,oz);return;}sgBuild189(s0,s1,ox,oy,oz);   /* 2026-12-22 (user: Tokaido / Sanyo targets mixed into Tohoku): the Tokaido track-side stop markers and ATC boards are not built in the E5 app */
   for(const st of ST){if(st.out||Math.abs(st.km*1000+220-s0)>CH+60)continue;const c=st.cfg;
     const OR=C(0xee6a1a),BK=C(0x16171a),GY=C(0xa9aeb2),DG=C(0x6d7276),r=.27,y0=1.45,th=.012;
     for(const tl of [0].concat(c.tr.filter(t=>t[1]==='d').map(t=>t[0]))){const s=tmEnd186(st)+tmO186(st,tl);if(s<s0||s>=s1)continue;const f=mkFrame(s,ox,oy,oz),sd=stDiv(s),k=sd?sd[1]:1,x=tl*k-2.08;
@@ -11332,13 +11332,38 @@ function f31Banner(R,t,h,g){const w=1024,T=(v,x,y,s,col,mx,it)=>{g.fillStyle=col
 const LS={APP:1500,L:null,mesh:null,at:-1e9};
 function lsList(){if(LS.L)return LS.L;const L=[],ats=s=>sys30(s)==='ATS',S=ST.filter(q=>q.km*1000>=-1&&q.km*1000<=LKM+1).slice().sort((a,b)=>a.km-b.km),one=s=>!!(SYD&&SYD.single||singleAt(s));
   S.forEach((st,i)=>{const c=st.km*1000,prev=i?S[i-1].km*1000:null,sp=st.stopPos!=null?st.stopPos:c;
-    if(!ats(c-300)){if(prev!=null){const h=HZ_TAB[st.key],d=(h&&h[UPD?1:0])||900;let s=c-d-LS.APP;if(s<prev+400)s=(prev+c-d)/2;if(s>prev+250&&s>30)L.push({s,k:'Sh',at:st.key});}
+    if(!ats(c-300)){if(prev!=null){const h=HZ_TAB[st.key],d=(h&&h[UPD?1:0])||900;let s=c-d-LS.APP;if(s<prev+400)s=(prev+c-d)/2;/* Sh: three boards now, skBuild */}
       if(sp+30<LKM)L.push({s:sp+30,k:'Lm',at:st.key,st});}
-    else{const loop=!!(st.cfg&&(st.cfg.tr||[]).length)||st.kind==='signal';if(prev!=null&&!loop&&i<S.length-1){const s=sp-400;if(s>prev+250&&s>30&&ats(s))L.push({s,k:'Za',at:st.key});}}});
+    else{const loop=!!(st.cfg&&(st.cfg.tr||[]).length)||st.kind==='signal';if(prev!=null&&!loop&&i<S.length-1){const s=sp-400;if(s>prev+250&&s>30&&ats(s));/* Za: three boards now, skBuild */}}});
   for(let v=1;v*500<LKM;v++){const s=UPD?LKM-v*500:v*500;if(s>5&&s<LKM-5&&ats(s))L.push({s,k:'Kp',t:String(v/2|0),h:v%2?'½':'',l:UPD?(one(s)?2.7:6.9):-2.7});}
   const G0=R.gradients;for(let i=1;i<G0.length;i++){const s=G0[i].start,a=G0[i-1].permil,b=G0[i].permil;if(s>5&&s<LKM-5&&ats(s)&&Math.abs(b-a)>=.05)L.push({s,k:'Gr',p:b,l:UPD?(one(s)?2.7:6.9):-2.7});}
   return LS.L=L.sort((a,b)=>a.s-b.s);}
-/* atlas 8 x 4 cells of 128 x 256; cells 0..4 fixed, the others are texts of the signs in sight */
+/* station approach boards (user 2026-12-24: "like Tokaido, three on the masts, three per side"). Look and size = the Tokaido boards of sgBuild189 (three orange bars on black,
+   .48 x .77 m, centre 2.7 m, three boards 100 m apart, the first 2950 m before the station centre). Built into the chunk mesh (no extra draw call); the back is a solid grey plate.
+   On the masts of this app (both outer masts of a double track, the one pole of a single line), in tunnels on the wall. On ATS (conventional) sections 600 m before. ESTIMATE: all distances for these lines. */
+var SK_L=null;
+function skList(){if(SK_L)return SK_L;SK_L=[];const S=ST.filter(q=>q.kind!=='signal'&&q.km*1000>=-1&&q.km*1000<=LKM+1).slice().sort((a,b)=>a.km-b.km);
+  /* is there a mast (or a tunnel wall) at m: the same rules as the overhead line in buildChunk */
+  const ok=m=>{if(inR(TUN,m))return true;const sd=stDiv(m),b=inR(BRG,m);return !(sd&&sd[1]>.6&&!(SYD&&SYD.single&&m>1200))&&!LN25.truss(m,b)&&!LN25.inExt(m);};
+  for(let i=1;i<S.length;i++){const st=S[i],c=st.km*1000,prev=S[i-1].km*1000,zr=sys30(c-300)==='ATS',lo=Math.ceil((prev+300)/50)*50,hi=Math.floor((c-350)/50)*50;
+    let a=Math.round((c-(zr?600:2950))/50)*50;if(a<lo)a=lo;if(a+200>hi)a=Math.max(lo,Math.round((prev+c)/100)*50-100);
+    let got=null;for(let d=0;d<=1500&&!got;d+=50)for(const k of d?[-d,d]:[0]){const s=a+k;if(s<lo||s+200>hi)continue;if(ok(s)&&ok(s+100)&&ok(s+200)){got=[s,s+100,s+200];break;}}
+    if(!got){/* short or broken stretch: the free masts nearest to the wished place */got=[];for(let d=0;d<=2500&&got.length<3;d+=50)for(const k of d?[-d,d]:[0]){const s=a+k;if(got.length<3&&s>=lo&&s<=hi&&s>30&&ok(s))got.push(s);}}
+    for(const s of got)if(s>30&&s<LKM)SK_L.push({s,at:st.key,zr});}
+  return SK_L;}
+function skBuild(s0,s1,ox,oy,oz){const L=skList(),sv=SUNF,OR=C(0xe2511b),BK=C(0x141517),GB=C(0x8d9295),w=.24,h=.385,b=h*.4,th=.012,y=2.7;
+  for(const q of L){const m=q.s;if(m<s0||m>=s1)continue;const tun=!!inR(TUN,m),sd=stDiv(m),single=!!(SYD&&SYD.single||singleAt(m));let X,off=.05;
+    if(tun)X=single?[-2.4]:[-2.4,6.6];
+    else if(LN25.on()){off=.19;X=[-3-(sd?sd[0].cfg.extL*sd[1]:0),7.2+(sd?sd[0].cfg.extR*sd[1]:0)];}
+    else if((SYD&&SYD.single||singleAt(m)&&!sd)&&m>1200){const nl=window.akNarrow?akNarrow(m):null;X=[nl!==null&&nl<0&&nl>-8?2.9:-2.9];}
+    else X=[-3-(sd?sd[0].cfg.extL*sd[1]:0),(singleAt(m)?3:7.2)+(sd?sd[0].cfg.extR*sd[1]:0)];
+    const f=mkFrame(m-off,ox,oy,oz),k=tun?.62:1.12;SUNF=tun?0:1;
+    for(const x of X){const V=(a,c,z)=>P(f,x+a,y+c,z),
+        both=(z,x0,y0,x1,y1,col,sh)=>{const A=V(x0,y0,z),B=V(x1,y0,z),D=V(x1,y1,z),E=V(x0,y1,z);quad(A,B,D,E,col,sh);quad(E,D,B,A,col,sh);};
+      both(th,-w,-h,w,h,GB,tun?.3:.9);
+      for(const [p,r] of [[[-w,-h],[w,-h]],[[w,-h],[w,h]],[[w,h],[-w,h]],[[-w,h],[-w,-h]]]){const A=V(p[0],p[1],-th),B=V(r[0],r[1],-th),D=V(r[0],r[1],th),E=V(p[0],p[1],th);quad(A,B,D,E,GB,tun?.3:1);quad(E,D,B,A,GB,tun?.3:1);}
+      both(-th,-w,-h,w,h,BK,k);for(let i=0;i<3;i++)both(-th-.005,-w,-h+i*2*b,w,-h+(i*2+1)*b,OR,k);}}
+  SUNF=sv;}/* atlas 8 x 4 cells of 128 x 256; cells 0..4 fixed, the others are texts of the signs in sight */
 function lsAtlas(){const cv=document.createElement('canvas');cv.width=1024;cv.height=1024;LS.cv=cv;LS.g=cv.getContext('2d');LS.tx=new THREE.CanvasTexture(cv);LS.tx.anisotropy=8;LS.cell={};LS.n=0;
   const g=LS.g;lsCell('Sh',(W,H)=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#111214':'#e8481c';g.fillRect(0,i*H/5,W,H/5+1);}});
   lsCell('Za',(W,H)=>{g.fillStyle='#f29a12';g.fillRect(0,0,W,H);g.fillStyle='#111214';g.beginPath();g.moveTo(0,H*.95);g.lineTo(0,H*.72);g.lineTo(W,H*.05);g.lineTo(W,H*.28);g.fill();});
