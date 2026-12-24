@@ -6312,6 +6312,13 @@ function ebAll(q,sy,box,arr,sign,B){
     all.sort((m,n)=>m-n);let gap=0;for(let i=1;i<all.length;i++)gap=Math.max(gap,all[i]-all[i-1]);
     st.plat.push({v:a.v,len:Math.round(p.length),n:new Set(all.map(Math.round)).size,gap:Math.round(gap),ends:all.length?[Math.round(all[0]-z0),Math.round(z1-all[all.length-1])]:null});});
   return st;}
+/* fukuwall 2026-12-24 (user: at Fukushima there was no wall on the left of the Tsubasa's platform): the outer (west) side of track 14 is a glass wall in a white steel frame, a ribbed panel with a red band above it (photos looked at only: ekimeguri.com/lines/shinkansen/tohoku/9.html, mimikoblog162.com/kotetu-hukushima/; all sizes estimated). Placed by the track number, so it is the same side for down and up runs. */
+function fukuWall(o){const {box,arr}=o,j=arr.findIndex(a=>a.v==='14');if(j<0)return;const t=arr[j],P=arr[j+1]&&arr[j+1].info?arr[j+1]:arr[j-1];if(!P||!P.info)return;
+  const sd=Math.sign(t.x-P.x),x=t.x+sd*3.1,h=P.info.length/2,z0=P.info.localZ||0,L=h*2,W=s24Tag(0xeceeea,''),GL=s24Tag(0xa9c2cc,'glass'),C=s24Tag(0xadafaa,'conc'),PN=s24Tag(0xbfc2c1,''),SH=s24Tag(0x9da1a2,''),RD=s24Tag(0xe4788c,'');
+  box(x,.45,z0,.24,1.6,L,C);box(x,2.95,z0,.02,3.4,L,GL);for(const y of [1.28,2.35,3.6,4.65])box(x-sd*.02,y,z0,.12,y===4.65?.16:.09,L,W);
+  box(x+sd*.04,5.6,z0,.08,1.8,L,PN);for(let y=4.86;y<5.95;y+=.18)box(x-sd*.01,y,z0,.05,.05,L,SH);for(const y of [6.08,6.3])box(x-sd*.02,y,z0,.06,.15,L,RD);box(x,6.55,z0,.22,.14,L,W);
+  const n=Math.round(L/6);for(let i=0;i<=n;i++){const z=z0-h+L*i/n;box(x-sd*.16,3.17,z,.26,6.94,.22,W);box(x-sd*.16,6.18,z,.3,.56,.26,RD);if(i<n)for(let k=1;k<3;k++)box(x-sd*.02,2.95,z+L/n*k/3,.08,3.4,.065,W);}}
+{const f0=S24F.fukushima;S24F.fukushima=o=>{if(f0)f0(o);fukuWall(o);};}
 S24F.sendai=o=>{const {box,sign,sy,X,H,arr}=o,y=sy.y[0],B=s24Tag(0x999d9f,''),D=s24Tag(0x7d8183,'');
   NTH.stairs(o,0xa9a8a1);
   /* beams under the deck: lengthwise every 2.6 m, thin ones across every 4 m, pipes and cable trays */
@@ -7500,7 +7507,7 @@ function sg5Put(g,P,X0,Y0,bx,by){const D=SG5.D,W=P.w+2*bx,H=P.h+2*by,im=g.create
   g.putImageData(im,X0,Y0);}
 function e5oDraw(S,X,nx,run){const L=S===OWN?SV:S.lab||{},ty=L.type||'N',de=L.dest||(UPD?'東京':E7L?SYD.end[0]:'新青森'),nb=((L.name||'').match(/(\d+)号/)||[])[1]||'',ok=E5ICO.complete&&E5ICO.naturalWidth>0,key=[ty,de,nb,nx,run,ok,SFONT_OK].join('|');if(key===X.d.key)return;X.d.key=key;
   const g=X.d.c.getContext('2d'),J='700 #px "SimLcd","Hiragino Sans","BIZ UDGothic","Yu Gothic UI",sans-serif',JM='500 #px "Hiragino Sans","BIZ UDGothic","Yu Gothic UI","SimLcd",sans-serif',B='400 #px "SimDot","BIZ UDGothic","Hiragino Sans",sans-serif',E='600 #px "Helvetica Neue",Arial,sans-serif',EM='400 #px "Helvetica Neue",Arial,sans-serif',
-    nm=({N:'はやぶさ',T:'はやて',H:'やまびこ',K:'なすの'})[ty]||'はやぶさ',ne=({N:'HAYABUSA',T:'HAYATE',H:'YAMABIKO',K:'NASUNO'})[ty]||'HAYABUSA',{WH,GR,FD,AM,BL}=SG5;
+    nm=({N:'はやぶさ',T:'はやて',H:'やまびこ',K:'なすの'})[ty]||(L.name||'').replace(/^Max|\\d.*$/g,'')||'はやぶさ',ne=({N:'HAYABUSA',T:'HAYATE',H:'YAMABIKO',K:'NASUNO'})[ty]||(typeof E5TC!=='undefined'&&E5TC[nm]||[''])[0],{WH,GR,FD,AM,BL}=SG5;
   if(ok&&!SG5.ic){const c=document.createElement('canvas');c.width=36;c.height=18;const q=c.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(E5ICO,8,10,50,45,0,0,18,17);q.drawImage(E5ICO,78,10,44,45,18,0,18,17);SG5.ic=q.getImageData(0,0,36,18).data;}
   const base=en=>{const P=sg5P(168,48);for(let y=0;y<48;y++)for(let x=0;x<72;x++){const u=Math.min(x,71-x),v=Math.min(y,47-y);if(u+v<4||u<1&&v<5||v<1&&u<5)continue;P.mix(x,y,FD,1);}
       sg5T(P,en?ne:nm,36,nb?14:25,en?18:nb?21:25,en?68:66,WH,en?E:J,0);if(nb)sg5T(P,nb,36,36,21,60,WH,E,0);
@@ -7845,7 +7852,7 @@ MINI.KIT=KIT;   /* test hook */
    Places and sizes measured on photos; every mark is laid on the shell of the model itself (kmkShell). All marks of a series sit on one canvas = one call per near car. */
 const KMK={at:null,W:[232,226,255],NUM:{E8:n=>({11:'E811-'+n,12:'E828-'+n,13:'E825-'+n,14:'E825-'+(100+n),15:'E827-'+n,16:'E829-'+n,17:'E821-'+n})[0]},
   /* つばさ by the number of the やまびこ that carries it (research/tsubasa_tt.json): to Yamagata only */ YG:[127,135,143,149,153],
-  TY:{G:['かがやき','KAGAYAKI',[40,122,255]],W:['はくたか','HAKUTAKA',[84,92,255]],A:['あさま','ASAMA',[112,72,240]],J:['と き','TOKI',[255,70,92]],R:['たにがわ','TANIGAWA',[240,44,40]]}};
+  TY:{G:['かがやき','KAGAYAKI',[40,122,255]],W:['はくたか','HAKUTAKA',[84,92,255]],A:['あさま','ASAMA',[112,72,240]],J:['と き','TOKI',[255,70,92]],R:['たにがわ','TANIGAWA',[240,44,40]],Y:['つるぎ','TSURUGI',[44,150,80]]}};
 {const im=new Image();KMK.at=new Promise(r=>{im.onload=()=>r(im);im.onerror=()=>r(null);});im.src='car8/marks.png';}
 Object.assign(SG5.en,{'山形':'Yamagata','新庄':'Shinjō','山形・新庄':'Yamagata·Shinjō','新潟':'Niigata','高崎':'Takasaki','越後湯沢':'Echigo-Yuzawa','長野':'Nagano','金沢':'Kanazawa','敦賀':'Tsuruga'});
 const kmkNo=(k,no)=>{const n9=9,n35=35;if(k==='E8')return'E'+{11:811,12:828,13:825,14:825,15:827,16:829,17:821}[no]+'-'+(no===14?100+n9:n9);
@@ -9246,9 +9253,9 @@ if(E5A){
   setView=(o=>function(v,seat){G.mid29=0;let r=/^mid(1[01])$/.exec(v);if(r&&cpd29()){G.mid29=+r[1];o('cab',0);showToast('視点: 中間運転台 ／ '+r[1]+'号車');return;}
     r=/^c(1[1-7])$/.exec(v);if(r){const n=+r[1],d=n===11?11.54:n===17?137.1:23.075+20.5*(n-12)+10.25;Object.assign(SEATS.ext[9],{n:n+'号車',t:J+(UPD?-d:d)});o('ext',9);return;}return o(v,seat);})(setView);
   nextSeat=(o=>function(){const v=curView();o();if(v!=='ext')return;const i=SAVE.seats.ext|0;if(i===9||i===8&&!cv29()){SAVE.seats.ext=0;persist();seatApply('ext',false);viewToast('ext');}})(nextSeat);
-  pick274=function(){const P=$('vpick');if(!P.hidden){P.hidden=true;return;}CL274.E6=['#d42a36','#e9ebec'];CL274.E8=['#5a2d82','#f0b52a'];const cur=curView(),n=ONC(),si=SAVE.seats||{},me=carNo235(),C=cv29(),mk=C&&MK29(SV),B=(v,i,t,on)=>'<button type="button" data-v="'+v+'" data-i="'+i+'"'+(on?' class="on"':'')+'>'+t+'</button>';
+  pick274=function(){const P=$('vpick');if(!P.hidden){P.hidden=true;return;}const CK=e34T(SV)?'E4':typeof e2Is=='function'&&e2Is(SV)?'E2':SV.e7?(SV.e6?'E6':'E7'):typeof MINI30!='undefined'&&MINI30&&(SV.type==='L'||SV.type==='F')?'L':'H';const cur=curView(),n=ONC(),si=SAVE.seats||{},me=carNo235(),C=cv29(),mk=C&&MK29(SV),B=(v,i,t,on)=>'<button type="button" data-v="'+v+'" data-i="'+i+'"'+(on?' class="on"':'')+'>'+t+'</button>';
     const row=v=>VN274[v].map((t,i)=>B(v,i,t,cur===v&&!G.mid29&&(si[v]|0)===i)).join('');
-    let h='';for(let i=1;i<=(mk?17:n);i++){const m=i>10&&mk&&!p30Cars().includes(i),on=m?cur==='ext'&&(si.ext|0)===9&&SEATS.ext[9].n===i+'号車':cur==='pax'&&me===i,g=i>10&&mk?i===11:posCls(SV.type,i,SV.cars,SV.ser).startsWith('グ');h+='<button type="button" data-v="'+(m?'c'+i:'pax')+'" data-i="'+i+'" aria-label="'+i+'号車"'+(on?' class="on"':'')+'>'+(i>10&&mk?car274(i-10,7,mk.k):car274(i,n,'H'))+'<b'+(g?' class="g"':'')+'>'+i+'</b></button>';}
+    let h='';for(let i=1;i<=(mk?17:n);i++){const m=i>10&&mk&&!p30Cars().includes(i),on=m?cur==='ext'&&(si.ext|0)===9&&SEATS.ext[9].n===i+'号車':cur==='pax'&&me===i,g=i>10&&mk?i===11:posCls(SV.type,i,SV.cars,SV.ser).startsWith('グ');h+='<button type="button" data-v="'+(m?'c'+i:'pax')+'" data-i="'+i+'" aria-label="'+i+'号車"'+(on?' class="on"':'')+'>'+(i>10&&mk?car274(i-10,7,mk.k):car274(i,n,CK))+'<b'+(g?' class="g"':'')+'>'+i+'</b></button>';}
     P.innerHTML='<h3>運転台</h3><div class="vr">'+row('cab')+(cpd29()?B('mid10',0,'中間 10号車',G.mid29===10)+B('mid11',0,'中間 11号車',G.mid29===11):'')+'</div>'+(p30Solo()?p30Row(cur==='pax'):'<h3>客室</h3><div class="tr">'+h+'</div>')+'<h3>車外</h3><div class="vr">'+row('ext')+(C?B('ext',8,'連結部',cur==='ext'&&(si.ext|0)===8):'')+'</div>';
     P.hidden=false;const tr=P.querySelector('.tr'),w=tr?tr.clientWidth:0,N=p30Solo()?p30Cars().length||n:mk?17:n;P.style.setProperty('--n',N>8&&w/N<43?(N>10?9:8):N);};
   /* back to the lone train: the views at the coupling are gone */
@@ -10664,7 +10671,7 @@ e5iMsg=(o=>function(){if(!p30Own())return o();const tx=q=>[].concat(q.b||[],q.u|
   try{if(cp){const km=p30Kind()==='E6',c=ST.findIndex(q=>q.key===(km?'morioka':'fukushima'));SV.name=(km?'こまち':'つばさ')+(m?m[1]:'')+'号';SV.dest=km?'秋田':m&&[127,135,143,149,153,177].includes(+m[1])/* kitmk.js YG; that file is not on this page */?'山形':'新庄';ST.forEach((q,i)=>{if(i>c&&q.stop){S.push(q);q.stop=false;}});}r=o();}finally{SV.name=n0;SV.dest=d0;for(const q of S)q.stop=true;}
   let [ph,L]=r;L=L.filter(q=>!/トイレ/.test(tx(q)));if(cp){L=L.filter(q=>!/停車駅は\u3000.*です。$|It stops at/.test(tx(q))||/次の停車駅/.test(tx(q))).map(q=>q.u&&/ご乗車ありがとう|Thank you/.test(tx(q))?{b:q.u}:q);}return [ph+(cp?'p':''),L.length?L:r[1]];})(e5iMsg);
 /* menu (pick274 of trf29.js): the cars of an own E7 / E6 / E8 */
-function p30Row(on){const L=p30Cars();if(!L.length)return '';const k=p30Kind(),mi=k!=='E7',me=p30No();return '<h3>客室</h3><div class="tr">'+L.map(i=>'<button type="button" data-v="pax" data-i="'+i+'" aria-label="'+i+'号車"'+(on&&me===i?' class="on"':'')+'>'+car274(k==='E4'?(i-1)%8+1:k==='E2'?i:mi?i-10:i,k==='E4'?8:k==='E2'?10:mi?7:12,k==='E2'||k==='E4'?'H':mi?k:'H')+'<b>'+i+'</b></button>').join('')+'</div>';}
+function p30Row(on){const L=p30Cars();if(!L.length)return '';const k=p30Kind(),mi=k!=='E7',me=p30No();return '<h3>客室</h3><div class="tr">'+L.map(i=>'<button type="button" data-v="pax" data-i="'+i+'" aria-label="'+i+'号車"'+(on&&me===i?' class="on"':'')+'>'+car274(k==='E4'?(i-1)%8+1:k==='E2'?i:mi?i-10:i,k==='E4'?8:k==='E2'?10:mi?7:12,k==='E2'||k==='E4'?k:mi?(k==='E8'&&typeof e34E3=='function'&&e34E3()?'E3':k):'E7')+'<b'+(/^グ/.test(p30Cls(i)||'')?' class="g"':'')+'>'+i+'</b></button>').join('')+'</div>';}
 window.__p30={P30,load:p30Load,kind:p30Kind,no:p30No,cars:p30Cars,s:p30S,own:()=>OWN,state:()=>{const K=p30K();return {k:p30Kind(),no:p30No(),cur:E5I.no,held:Object.keys(P30.M),tri:K?K.tri:0,dc:K?K.dc:0,pos:LOOK.pos.toArray().map(v=>+v.toFixed(2)),yaw:+LOOK.yaw.toFixed(2),view:curView(),eo:E5I.eo[0],ownd:OWND,side:PXD.side,seat:WK.seat&&WK.seat.row+WK.seat.l};},car:()=>{const K=p30K();return K&&{d:K.d,mid:K.mid,x0:+K.x0.toFixed(3),x1:+K.x1.toFixed(3),am:+K.am.toFixed(4),rows:K.row.length,seats:K.row.reduce((n,r)=>n+r.s[0].length+r.s[1].length,0),first:K.row[0].s.map(a=>a.map(q=>q.l).join('')),minx:K.minx,maxx:K.maxx};},go:n=>pax235Go(n),sit:(b,i,r)=>sit235(p30Seat(b,i,r)),stand:()=>stand235(),pos:(x,z,y,p)=>{WK.seat=null;WK.tw=1;LOOK.anim=0;LOOK.auto=false;LOOK.pos.set(x,PFL+1.6,z);LOOK.yaw=y;LOOK.pitch=p||0;},look:(y,p)=>{LOOK.anim=0;LOOK.auto=false;LOOK.yaw=y;LOOK.pitch=p||0;},ok:(x,z)=>e5iOK(x,z),xc:()=>PXD.xc,walk:(f,r)=>{WALK.f=f;WALK.r=r;}};   /* test hooks */
 
 /* ---- E2-1000 series, 10 cars (Tohoku app only), 2026-12-24. Everything of the E2 is in this file; hooks: w/e2/patch.json.
@@ -16040,7 +16047,7 @@ kmkRow=(o=>function(q,no){return q.e34b?q.ph?2:0:o(q,no);})(kmkRow);
 /* ---- passenger view: none until a saloon is given */
 {const pk=()=>e34T(SV)&&E34PAX.E4;curView=(o=>function(){if(pk()&&SAVE.view==='pax'&&G.mode!=='title')return 'pax';return o();})(curView);setView=(o=>function(v,s){if(v==='pax'&&pk()){E34PAX.E4(s);return;}return o(v,s);})(setView);}
 /* colours of the E3 in the menu of the views */
-if(E5A)pick274=(o=>function(){CL274.E3=['#5a2d82','#e8622c'];return o();})(pick274);
+
 /* ---- cab. Stand-in: the delivered sister cab of the E4 through the loader of e2.js until e4f81.glb is there (w/cab234); E3: the cab of the E6 (default of the page) */
 function e34Cab(){try{if(CAB2T.H3&&e34E3())return 'H3';}catch(e){}if(!e34T(SV))return '';try{return CAB2T.H4?'H4':'';}catch(e){return '';}}
 /* coupled, the ten cars of the E5 give most of the force: the page's own table stays */
@@ -16109,9 +16116,9 @@ function pause274(on){M274.fr=0;$('vpick').hidden=true;if(on&&M274.init)page274(
 function idle274(t){if(!G.paused||G.mode!=='run'||!M274.init||!$('menu').classList.contains('on'))return false;if(M274.fr<3){M274.fr++;return false;}if(t-M274.rt<250)return true;M274.rt=t;return false;}
 /* ---- views ---- */
 const VN274={cab:['運転席','前','計器','手元','後ろ','右後ろ'],ext:['後ろから','前から','真横','上空','線路脇','台車','空撮','ホーム']};
-const CL274={H:['#1d9a78','#ee5c94'],S:['#f1f4f6','#1f5fae'],A:['#f1f4f6','#1f5fae'],a:['#f1f4f6','#1f5fae'],R:['#d9e6ec','#2c4474'],V:['#c3ccd6','#3c66b0'],W:['#c3ccd6','#3c66b0'],E:['#c9ccce','#f0b400'],E4:['#f1f4f6','#ee8f9e']};
-function car274(no,n,c){const [b,l]=CL274[c]||CL274.S,e=no===1?1:no===n?2:0,lg=c==='V'||c==='W'?28:22,p=e?'M62 3H'+lg+'C'+(lg-9)+' 4 4 13 2 18.5C1 21.5 3 23 6 23H62Z':'M2 3H62V23H2Z',w=[];for(let x=e?lg+6:7;x<57;x+=7)w.push('<rect x="'+x+'" y="8" width="4.4" height="4.6" rx="1"/>');
-  return '<svg viewBox="0 0 64 26" preserveAspectRatio="none" aria-hidden="true"'+(e===2?' style="transform:scaleX(-1)"':'')+'><path d="'+p+'" fill="'+b+'"/><path d="M'+(e?13:2)+' 15.4H62" stroke="'+l+'" stroke-width="2.4"/><g fill="#26313c">'+w.join('')+'</g></svg>';}
+const CL274={H:['#1d9a78','#ee5c94'],S:['#f1f4f6','#1f5fae'],A:['#f1f4f6','#1f5fae'],a:['#f1f4f6','#1f5fae'],R:['#d9e6ec','#2c4474'],V:['#c3ccd6','#3c66b0'],W:['#c3ccd6','#3c66b0'],E:['#c9ccce','#f0b400'],E4:['#f1f4f6','#ee8f9e','','#25408f'],E7:['#f1efe2','#c0793a','#2455a6'],E2:['#f1f4f6','#d8487c','','#232f66'],E6:['#e9ebec','#aab0b6','#cf2e3c'],E8:['#f1f4f6','#f0b52a','#5a2d82'],E3:['#f1f4f6','#e8902c','#5a2d82'],L:['#cfd5d9','#e07a3c']};
+function car274(no,n,c){const [b,l,r,f]=CL274[c]||CL274.S,e=no===1?1:no===n?2:0,lg=c==='V'||c==='W'?28:22,p=e?'M62 3H'+lg+'C'+(lg-9)+' 4 4 13 2 18.5C1 21.5 3 23 6 23H62Z':'M2 3H62V23H2Z',w=[];for(let x=e?lg+6:7;x<57;x+=7)w.push('<rect x="'+x+'" y="8" width="4.4" height="4.6" rx="1"/>');
+  return '<svg viewBox="0 0 64 26" preserveAspectRatio="none" aria-hidden="true"'+(e===2?' style="transform:scaleX(-1)"':'')+'><path d="'+p+'" fill="'+b+'"/><path d="M'+(e?13:2)+' 15.4H62" stroke="'+l+'" stroke-width="2.4"/>'+(r?'<path d="M'+(e?lg+9:2)+' 4.6H62" stroke="'+r+'" stroke-width="3.2"/>':'')+(f?'<path d="M'+(e?7:2)+' 20.4H62" stroke="'+f+'" stroke-width="5.2"/>':'')+'<g fill="#26313c">'+w.join('')+'</g></svg>';}
 function pick274(){const P=$('vpick');if(!P.hidden){P.hidden=true;return;}const cur=curView(),n=ONC(),c=E5A?(e34T(SV)?'E4':'H'):ownTy220(),si=SAVE.seats||{},me=carNo235();
   const row=v=>'<div class="vr">'+VN274[v].map((t,i)=>'<button type="button" data-v="'+v+'" data-i="'+i+'"'+(cur===v&&(si[v]|0)===i?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
   let h='';for(let i=1;i<=n;i++)h+='<button type="button" data-v="pax" data-i="'+i+'" aria-label="'+i+'号車"'+(cur==='pax'&&me===i?' class="on"':'')+'>'+car274(i,n,c)+'<b'+(posCls(SV.type,i,SV.cars,SV.ser).startsWith('グ')?' class="g"':'')+'>'+i+'</b></button>';
