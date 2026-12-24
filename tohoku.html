@@ -5866,7 +5866,10 @@ function reflectPlatform(T,renderer,scene,root,point){
    Long boxes are cut into pieces of at most 10 m. sg = -1 on an up page (the run goes the other way, the station stays as it is). */
 if(SYD&&SYD.s22)for(const k in SYD.s22)for(const p of SYD.s22[k].platforms||[])if(p.room==null)p.room=1e9;   /* room null = no waiting room */
 const S22={D:SYD&&SYD.s22||{},g:null,st:null,lv:[],op:{},ht:new Map(),x:0,y:0,z:0};
-function s22Of(st){return st&&SAVE.sta22!==false&&S22.D[st.key]||null;}
+/* 2026-12-25 (user: the train stuck out of the platform at Tokyo although it stood at its mark): every formation was measured at every stop; where one reached past the platform end the platform is made longer. [from, to] m from the station, counted as going down, per platform index; a platform is never made shorter. Furniture stays where it was */
+const S22FIT={tokyo:[[-203.1,206],[-202.9,206]],fukushima:[[-202.9,202.1]],furukawa:[[-199,203.1],[-198.9,206.1]],ichinoseki:[0,[-203.5,206.1]],kitakami:[0,[-204.1,206.1]],koriyama:[[-199,206],[-202.3,202]],kurikomakogen:[0,[-204.3,206.1]],mizusawaesashi:[[-200.7,203.1],[-201,206.1]],morioka:[[-201.5,203.1]],shinhanamaki:[[-201.8,203.1],[-201.7,206.1]],utsunomiya:[[-205.4,206],[-203.1,206.1]],echizentakefu:[[-152.5,155.8],[-153.9,152.5]],nagano:[0,[-153.9,155.8]],shintakaoka:[[-152.5,155.8],[-153.9,152.5]],honjowaseda:[[-205,206.5]],kumagaya:[[-205,206.5]],niigata:[[-153.9,151.1]],takasaki:[[-200,206.5],[-203.8,202.2]],urasa:[[-205,206.5]]};
+function s22Fit(k,d){d.fit=1;(S22FIT[k]||[]).forEach((r,i)=>{const p=r&&d.platforms&&d.platforms[i];if(!p)return;const z=p.localZ||0,a=Math.min(-z-p.length/2,r[0]),b=Math.max(-z+p.length/2,r[1]);if(b-a-p.length<.05)return;const nz=-(a+b)/2,dz=z-nz;p.localZ=nz;p.length=b-a;for(const f of p.fixtures||[])f.z+=dz;if(p.vending)p.vending=p.vending.map(v=>v+dz);if(p.benches)p.benches=p.benches.map(v=>v+dz);});}
+function s22Of(st){const d=st&&SAVE.sta22!==false&&S22.D[st.key]||null;if(d&&!d.fit)s22Fit(st.key,d);return d;}
 function s22Cross(st,q){const c=st.cfg,sg=UPD?-1:1,nu=(a,b)=>a-b,T=[0,c.up].concat(c.tr.map(t=>t[0])).map(x=>x*sg).sort(nu),PL=c.pl.map(p=>[p[0]*sg,p[1]*sg].sort(nu)).sort((a,b)=>a[0]-b[0]);
   let i=0,j=0;const arr=q.layout.split(' ').map(v=>{if(v==='P'){const p=PL[j],info=q.platforms[j++];return {info,v,x:(p[0]+p[1])/2,w:p[1]-p[0]};}return {info:null,v,x:T[i++],w:4.6};});
   const lo=Math.min(...arr.map(a=>a.x-a.w/2)),hi=Math.max(...arr.map(a=>a.x+a.w/2)),C=(lo+hi)/2;for(const a of arr)a.x-=C;return {arr,width:hi-lo,C,sg};}
@@ -16220,7 +16223,7 @@ function e34Nm(r){return E7L&&(r[1]==='J'&&r[2]>=350&&r[2]<360||r[1]==='R'&&r[2]
 const E34L=201.4,E34G=.25;
 const e34Len=n=>n===16?2*E34L+E34G:E34L;
 /* how much further forward than an E7 the nose stops, so that the train stands in the middle of the platform: 8 cars 50 m back, 16 cars 50 m ahead; at Tokyo, Ueno and (down) Omiya the 17-car platforms begin at the E7's nose: no shift there */
-function e34Sp(v,st){const n=e34T(v);return !n?0:n===8?-50:/^(tokyo|ueno)$/.test(st.key)||st.key==='omiya'&&!UPD?0:50;}
+function e34Sp(v,st){const n=e34T(v);return !n?0:n===8?-50:/^(tokyo|ueno)$/.test(st.key)?0:st.key==='omiya'&&!UPD?(n===16?47:0)/* 16 cars going down stood with 35 m of train behind the Omiya platform (user 2026-12-25) */:50;}
 /* the same for the trains of the other direction, which are led by the kilometre: between Omiya and Tokyo it fades to 0 */
 function e34So(n,s){if(n===8)return -50;const o=ST.find(q=>q.key==='omiya'),u=ST.find(q=>q.key==='ueno');if(!o||!u)return 50;const a=UPD?u:o/* down page: oncoming = up trains, Omiya with the shift */,b=UPD?o:u,t=clamp((s-u.stopPos)/(o.stopPos-u.stopPos),0,9);return 50*clamp(UPD?(t-1.2)/.6:(t-.2)/.6,0,1);}
 /* doors of the E4 (car-local z, + = car 1's nose) read from the model; as measured when it is not loaded yet */
