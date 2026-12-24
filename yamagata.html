@@ -1497,6 +1497,9 @@ let _zi=0;const HOLD=[],HOLDSEC=75;
 function limitAt(s,mx){let lo=0,hi=Z.length;while(lo<hi){const m=(lo+hi)>>1;if(Z[m].start<=s)lo=m+1;else hi=m;}
   let lim=mx||LMX220(s);for(let j=lo-1;j>=0&&j>=lo-8;j--){if(s<Z[j].releaseAt&&Z[j].limit<lim)lim=Z[j].limit;}for(const h of HOLD)if(s>=h[0]&&s<h[1]&&h[2]<lim)lim=h[2];_zi=lo;return lim;}
 const bPat=E5A?(v=>v>270?1.1:v>200?1.25:v>110?1.35:1.4):TOHOKU?(v=>v>160?1.5:v>110?1.9:v>70?2.4:2.6):(v=>v>160?1.8:v>110?2.34:2.16);   /* v126 (user: the 30 pattern starts too early / too late): Tokaido pattern deceleration 0.5 m/s2 above 160, 0.65 at 110-160, 0.6 below -> 285 to 30 in about 5.8 km, 70 to 30 in about 257 m (was 1.5 km/h/s = 0.42 m/s2 at high speed, about 6.9 km) */
+/* 2026-12-24 (user: home zone of each station as in reality, 70 into the station): metres from the station centre to the outermost main-line turnout on the approach side, [down,up], from OpenStreetMap (w/entry/sw.py).
+   The ATC is at 70 from 200 m (estimate of the home signal) before that turnout, never later than 900 m and never earlier than 2000 m before the stop mark. No turnout in the data = 900. */
+const HZ_TAB={tokyo:[0,609],ueno:[476,452],omiya:[584,1346],oyama:[402,382],utsunomiya:[347,512],nasushiobara:[1185,597],shinshirakawa:[302,365],koriyama:[652,603],fukushima:[751,519],shiroishizao:[596,582],sendai:[1027,1268],ichinoseki:[538,559],kitakami:[699,501],morioka:[559,732],iwatenumakunai:[0,1566],ninohe:[494,0],hachinohe:[466,466],shinaomori:[480,493],okutsugaruimabetsu:[538,738],kikonai:[458,591],shinhakodatehokuto:[491,0],kumagaya:[750,579],honjowaseda:[320,343],takasaki:[586,880],jomokogen:[399,353],echigoyuzawa:[478,1296],urasa:[450,278],nagaoka:[397,588],tsubamesanjo:[464,437],niigata:[852,0],karuizawa:[416,942],nagano:[501,1411],joetsumyoko:[598,441],kurobeunazukionsen:[255,0],toyama:[532,386],kanazawa:[334,765],kagaonsen:[261,534],echizentakefu:[201,955],tsuruga:[636,265]},hzD=st=>{const v=E5A&&HZ_TAB[st.key],t=v?v[UPD?1:0]:0;return t?Math.min(2000,Math.max(900,st.stopPos-st.km*1000+t+200)):900;},hzAt=x=>{let b=null,m=600;for(const s of ST){const d=Math.abs(s.stopPos-x);if(d<m){m=d;b=s;}}return b?hzD(b):900;};
 const patS=d=>d<=0?0:Math.sqrt(2*(2.6/3.6)*d)*3.6;   /* stop-limit pattern keeps its own 0.72 m/s2 (independent of bPat) */
 const FT=new Float64Array(342);function ftab220(){const f=OWN5()||OWNE()?(v=>v>230?1.2:v>160?1.45:v>110?1.85:2.1):bPat;for(let v=1;v<342;v++)FT[v]=FT[v-1]+((v-.5)/3.6)*(1/3.6)/(f(v-.5)/3.6);}ftab220();   /* v220: gentler pattern for the 500 series, whose brake is weaker at high speed */
 function Fd(v){v=clamp(v,0,340);const i=v|0;return FT[i]+(FT[i+1]-FT[i])*(v-i);}
@@ -1583,6 +1586,15 @@ const pf8R=(r,v)=>v<=0?r[0]:v<r[2]?r[0]+(r[1]-r[0])*v/r[2]:v<r[3]?r[2]*r[1]/v:r[
 function pf8T(P,n,v){if(!(n>0))return 0;const L=P.a,x=(Math.min(n,PMAX)-1)*(L.length-1)/(PMAX-1),i=Math.min(L.length-2,Math.floor(x+1e-9)),w=clamp(x-i,0,1);return w<1e-6?pf8R(L[i],v):pf8R(L[i],v)*(1-w)+pf8R(L[i+1],v)*w;}
 const pf8B=(P,n)=>n<=0?0:n>=8?P.b*P.be/P.bc:P.b*n/7,pfOwn=()=>e34Pf()?e34Pf():SV&&SV.e7&&!MINI30?PF8.E7:e2Of(SV)?PF8.E2:PF8.E5;
 const T8={st:'none',ch:null,get:null,dec:0};
+/* lever sounds (user 2026-12-24: real ones, good ones): brake, master controller and reverser of F81's Tec_E4 data (the same files as in Tec_E2_1000; stereo, .2-.36 s), for every train. snd/lever.zip = those 10 files unchanged */
+const LEV={g:null,B:{},dec:0};
+if(E5A)setTimeout(async()=>{try{const r=await fetch('snd/lever.zip');if(!r.ok)throw r.status;LEV.g=await t5Open(await r.arrayBuffer());}catch(x){console.warn('lever.zip',x);}},0);
+function levDec(ctx){LEV.dec=1;['brake_up','brake_down','brake_full','brake_off','mc_up','mc_down','mc_full','mc_off','rev_on','rev_off','EB'].forEach(async n=>{try{const a=await LEV.g('Sound/'+n+'.wav'),b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let p=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){const z=Math.abs(c[i]);if(z>p)p=z;}b.pk=p;LEV.B[n]=b;}catch(x){console.warn('lever',n,x);}});}
+function levPlay(ctx,start,k,d){if(LEV.g&&!LEV.dec)levDec(ctx);const n=(k===0?'brake_':k===1?'mc_':'rev_')+(k===2?(d==='off'?'off':'on'):d),b=LEV.B[n];if(!b)return false;start(b,(k===0&&d==='max'?.34:.2)/b.pk);LEV.last=n;return true;}
+/* the EB device's buzzer: EB.wav of F81's Tec_E6 (a steady buzz), looped from the warning until the reset; kept quiet (peak .14) */
+function levInit(ctx,start){LEV.ctx=ctx;LEV.start=start;}
+function levEbOk(){return !!(LEV.g&&LEV.ctx);}
+function levEb(on){if(on&&LEV.ctx&&LEV.g&&!LEV.dec)levDec(LEV.ctx);const b=LEV.B.EB;if(on&&b&&!LEV.ebz){LEV.ebz=LEV.start(b,.14/b.pk);LEV.ebz.s.loop=true;}else if(!on&&LEV.ebz){try{LEV.ebz.s.stop();}catch(x){}LEV.ebz=null;}}
 const T8S=['run0','run1','run2','motor0','motor1','motor2','flange0','rub','loop','cpend','airzero','doorcls','dooropn','klaxon0'];
 const T8X=[['Klaxon0_new','klaxon5'],['Ding_E6','ding6'],['Ding','ding'],['Point','point'],['Notch_up','mc_up'],['Notch_down','mc_down'],['Notch_full','mc_full'],['Notch_off','mc_off'],['Notch_up','rev_on'],['Notch_down','rev_off'],['Brake_up','brake_up'],['Brake_down','brake_down'],['Brake_full','brake_full'],['Brake_off','brake_off']];   /* as sound.cfg assigns them (the reverser uses the notch sounds) */
 async function t8Set(buf){const g=await t5Open(buf),ch={};for(const k of ['PowerVol','PowerFreq','BrakeVol','BrakeFreq']){const q=await g('MotorNoise/'+k+'.csv');if(!q)throw new Error(k);const C=t5Csv(q);ch[k]=[...Array(8)].map((_,i)=>C.filter(r=>r[i+1]!==undefined&&r[i+1].trim()!==''&&+r[0]>=0).map(r=>[+r[0],+r[i+1]]));}
@@ -1625,7 +1637,7 @@ function buildCurve(isStop,mg,af,bf){mg=mg||3;af=af||0.95;bf=bf||0.8;
   const st=REF.st,a0=REF.a0,n=Math.ceil((ST[ST.length-1].stopPos-a0)/st)+2,env=new Float32Array(n);
   for(let i=0;i<n;i++)env[i]=limitAt(a0+i*st)-mg;
   for(const s of ST){if(!isStop(s))continue;const k=Math.round((s.stopPos-a0)/st);
-    for(let j=Math.max(0,k-45);j<=k&&j<n;j++)env[j]=Math.min(env[j],ENTRY-4);          // 入線は70km/h
+    for(let j=Math.max(0,k-Math.round(hzD(s)/st));j<=k&&j<n;j++)env[j]=Math.min(env[j],ENTRY-4);          // 入線は70km/h
     for(let j=Math.max(0,k-5);!E5A&&j<=k&&j<n;j++)env[j]=Math.min(env[j],27);if(k<n)env[k]=0;}
   for(let i=n-2;i>=0;i--)env[i]=Math.min(env[i],Finv(Fd(env[i+1])+st*bf));
   for(let i=0;i<n-1;i++){const v=env[i],a=(tracMax(v)-resist(v)-GRADK*gradeAt(a0+i*st))*af/3.6,vm=v/3.6;
@@ -1682,6 +1694,7 @@ function applyService(id){
     else{const run=refT(st.stopPos)-refT(prev.stopPos);
       // 公表時刻は分単位(発時刻)。着時刻は推定し、分の切り捨てで走り切れない区間は発時刻を同じ分の中で遅らせる
       st.arr=q.arr!=null?Math.min(q.arr+59,Math.max(q.arr,prev.dep+run*1.07)):Math.max(prev.dep+run*1.06,Math.min(q.dep-45,prev.dep+run*(sv.type==='N'?1.07:1.12)+(sv.type==='N'?10:20)));
+      if(ROUTE.train==='E8'&&q.arr==null&&q.dep!=null&&q.dep-st.arr>90)st.arr=q.dep-60;   /* Yamagata page: only the departure is published and it leaves more than 1.5 min spare (a wait for a crossing train, often on the way): arrival expected 1 min before it (estimate) */
       if(!TOHOKU)fit190(st,q,prev,run);else st.dep=q.dep==null?null:Math.min(q.dep+55,Math.max(q.dep,st.arr+40));st.slip=q.dep!=null&&st.dep>q.dep+55-0.01&&st.arr+40>st.dep;
       for(let j=prev.i+1;j<st.i;j++)ST[j].dep=t15(prev.dep+(refT(ST[j].stopPos)-refT(prev.stopPos))*(st.arr-prev.dep)/run);}
     prev=st;});
@@ -1893,7 +1906,7 @@ function atcUpdate(){
   const lim0=dE=>{eb=dE<=0&&vk>0.5;const dd=Math.max(0,dE),gm=Math.min(0,gradeAt(s),gradeAt(s+dd*.5),gradeAt(s+dd)),kg=clamp(1+GRADK*gm/2.6,.5,1);   // 下り勾配ではブレーキが効きにくいぶん、手前からかける
     stopHit=dE>0&&vk>(TOHOKU?patV:(_,d)=>patS(d))(0,Math.max(0,(dE+(TOHOKU||E5A?0:25)-.25*vk-3.5)*kg))+1;if(G.rev==='R'){eb=false;stopHit=false;}};   /* v80: Tokaido stop-limit pattern 25 m looser (30 km/h with 50 m left used to trip it); EB still at +8 m past the mark */
   if(st&&(TOHOKU||E5A)){ // DS-ATC: 停車駅の手前で70km/hまで下げる。確認扱いは無く、70km/hからは手動ブレーキで止める
-    const dT=st.stopPos-900-s,vp=dT>0?patV(ENTRY,dT):ENTRY;      // 現示は70まで。そこから先は下がらず、運転士が手動で止める(行き過ぎたときだけ非常ブレーキ)
+    const dT=st.stopPos-hzD(st)-s,vp=dT>0?patV(ENTRY,dT):ENTRY;      // 現示は70まで。そこから先は下がらず、運転士が手動で止める(行き過ぎたときだけ非常ブレーキ)
     if(vp<raw){raw=vp;stopPat=true;tgt=ENTRY;}
     lim0(st.stopPos+50-s);A.stopDist=st.stopPos-s;}
   else if(st){const d30=st.stopPos-D30-s;let vp=d30>0?patV(30,d30):30,tg2=30;
@@ -2190,7 +2203,7 @@ const ty268=y=>y==='V'||y==='W'||y==='E'?y:'N';
 const lim268=(m,x)=>{const l=m.C.l(x);return x<m.sx&&l>ENTRY?ENTRY:l;};
 /* the ATC pattern at x; T268.K = what makes it (0 line, 1 stop, 2 train ahead), T268.TG = the speed it leads to */
 function pat268(m,x){const C=m.C;let p=Math.min(C.l(x),C.p(x)),k=0,g=-1;if(x<m.sx&&p>ENTRY)p=ENTRY;
-  const d=m.D-x;if(d<9500){const e=d-D30,f=d-900;let q=e>0?fi268(C.F,C.f30+e):30,w=f>0?fi268(C.F,C.f70+f):e>0||E5A?ENTRY:999,h=30;if(E5A)q=999;if(w<q){q=w;h=ENTRY;}if(q<p){p=q;k=1;g=h;}}
+  const d=m.D-x;if(d<9500){const e=d-D30,f=d-(m.hzX===m.D?m.hzV:(m.hzX=m.D,m.hzV=hzAt(m.D)));let q=e>0?fi268(C.F,C.f30+e):30,w=f>0?fi268(C.F,C.f70+f):e>0||E5A?ENTRY:999,h=30;if(E5A)q=999;if(w<q){q=w;h=ENTRY;}if(q<p){p=q;k=1;g=h;}}
   const r=m.b-x;if(r<14000){const q=r<=0?0:fi268(C.F,r);if(q<p){p=q;k=2;g=0;}}
   T268.K=k;T268.TG=g;return p;}
 const mot268=(C,s,v,D,sx)=>({C,s,v,D,b:1e12,sx:sx==null?-1e12:sx,t:0,dt:0,eT:0,eB:0,bD:0,ac:0,ab:0,c:0,rd:0,ff:0,pp:null,sm:false,on:0,oP:0,oR:0,et:-9,eV:0,eR:999,pas:0,ni:0,qt:[],qb:[]});
@@ -2333,7 +2346,7 @@ function step268(act,t,dt,stays){
     const h=m.dt;m.dt=0;m.b=ahead268(tr,m.s,E,stays);if(Math.abs(t-m.et)>=1){m.et=t;tim268(tr,m,t);}
     const n=Math.ceil(h/.25);for(let i=0;i<n;i++)stp268(m,h/n);
     tr.s=m.s;tr.v=m.v;const k=tr.k,q=S[k+1];
-    if(m.v===0&&q.s-m.s<1.2){const e=tr.ev;if(e&&!e.done&&e.kind==='A'&&e.k===k)e.done=true;tr.dw=k+1;tr.ta=t;tr.ea=null;tr.delay=t-q.arr;if(q.dep!=null){tr.td=tr.t0=Math.max(q.dep+ev268(tr,k+1),t+50);tr.delay=Math.max(0,tr.td-q.dep);}}
+    if(m.v===0&&q.s-m.s<1.2){const e=tr.ev;if(e&&!e.done&&e.kind==='A'&&e.k===k)e.done=true;tr.dw=k+1;tr.ta=t;tr.ea=null;tr.delay=t-q.arr;if(q.dep!=null){tr.td=tr.t0=Math.max(q.dep+ev268(tr,k+1),t+(typeof dw30==='function'?dw30(tr.svc):50));tr.delay=Math.max(0,tr.td-q.dep);}}
     else{tr.delay=t-plan268(tr,k,m.s);const e=tr.ev;if(e&&!e.done&&e.kind==='B'&&m.s>e.Q.stopPos+900)e.done=true;}}
   for(const tr of TRF.list){if(tr.on||tr.fin)continue;const q=tr.S[0],e=ev268(tr,0);tr.delay=Math.max(e,t-q.dep);if(t<q.dep+e)continue;tr.t0=q.dep+e;
     const w=wait268(tr,q,t,E,stays);if(w>0){tr.delay=t-q.dep+2;continue;}
@@ -2569,7 +2582,7 @@ function fit190(st,q,prev,run){const need=run+Math.min(run*.06,60),fast=prev.dep
    (75 s from 250 km/h on as before, 30 s below) */
 function hold191(sv){const LV=[110,120,170,200,220,230,245,255,270,285].concat([300,320]),HS=v=>v>=250?HOLDSEC:30,out=[];
   for(const z of Z){const a=z.releaseAt,L1=limitAt(a+1),L0=Math.min(z.limit,limitAt(a-1));if(L1<=L0)continue;
-    const D=Z.filter(y=>y.start>a&&y.limit<L1).map(y=>[y.start,y.limit]);for(const q of sv.stops){const b=ST[q.i].stopPos-900;if(b>a)D.push([b,ENTRY]);}
+    const D=Z.filter(y=>y.start>a&&y.limit<L1).map(y=>[y.start,y.limit]);for(const q of sv.stops){const b=ST[q.i].stopPos-hzD(ST[q.i]);if(b>a)D.push([b,ENTRY]);}
     const bad=v=>D.filter(d=>d[1]<v&&d[0]-(Fd(v)-Fd(d[1]))-a<HS(v)*v/3.6),B=bad(L1);if(!B.length)continue;
     const c=[...new Set(LV.concat(D.map(d=>d[1])))].filter(v=>v>L0&&v<L1).sort((p,q)=>q-p);let v=L0;for(const x of c)if(!bad(x).length){v=x;break;}
     out.push([a,Math.min(...B.map(d=>d[0])),v]);}
@@ -3806,8 +3819,8 @@ function cab4Spd(g,title){const A=G.atc,vk=G.v*3.6,sig=title?70:Math.round(A.sig
    before lower limits and the station; salmon = the run curve = how to drive from here to arrive on time, worked out again when the train leaves it; light blue = the run so far; on the axis tunnels orange, rivers (bridges) light blue.
    CM4H: a stretch is looked up once in 50 m steps: E = ATC speed, B = speed the curve may reach (3 km/h under the limits, 0.8 of the pattern's braking), gr = gradient */
 const CM4H={k:'',a:0,n:0,E:null,B:null,gr:null,box:[],p:[],c:null,t:0,mg:new Map()};
-function cm4Str(q,a,b){const zi=_zi,n=Math.ceil((b-a)/50)+1,E=new Float32Array(n),B=new Float32Array(n),H=new Float32Array(n);q.a=a;q.n=n;
-  for(let i=0;i<n;i++){const s=Math.min(b,a+i*50),d=b-s,v=limitAt(s);E[i]=Math.min(v,d<1?0:d<=D30&&!E5A?30:d<=900?ENTRY:999);B[i]=Math.min(v-3,d<1?0:d<=D30&&!E5A?27:d<=900?ENTRY-4:999);H[i]=gradeAt(s);}
+function cm4Str(q,a,b){const zi=_zi,n=Math.ceil((b-a)/50)+1,E=new Float32Array(n),B=new Float32Array(n),H=new Float32Array(n);q.a=a;q.n=n;const hzb=hzAt(b);
+  for(let i=0;i<n;i++){const s=Math.min(b,a+i*50),d=b-s,v=limitAt(s);E[i]=Math.min(v,d<1?0:d<=D30&&!E5A?30:d<=hzb?ENTRY:999);B[i]=Math.min(v-3,d<1?0:d<=D30&&!E5A?27:d<=hzb?ENTRY-4:999);H[i]=gradeAt(s);}
   for(let i=n-2;i>=0;i--){E[i]=Math.min(E[i],Finv(Fd(E[i+1])+50));B[i]=Math.min(B[i],Finv(Fd(B[i+1])+40));}
   q.E=E;q.B=B;q.gr=H;q.c=null;q.box=[];for(const [T,c] of [[TUN,0],[BRG,1]])for(const r of T)if(r[1]>a&&r[0]<b)q.box.push([Math.max(a,r[0]),Math.min(b,r[1]),c]);_zi=zi;}
 /* run curve from s0 at v0 (km/h): full power up to a cruising speed, hold it, coast over the last part, brake. u = 0 slowest .. 1 fastest; returns the time and, if asked, the speeds */
@@ -5563,7 +5576,7 @@ function platformModel(T,s,{roof=true,tracks=true,equipment=true,anchorTrack=nul
  continue}
  const side=j===0?-1:j===arr.length-1?1:0,core=x+side*(w/2-1.65),faces=side?[-side]:[-1,1]
  const N26=s.sy&&st26On(),UP26=N26&&ST26.up[s.key]
- if(N26)st26Body(box,x,w,L,equipment&&!UP26?info.fixtures.filter(f=>f.kind!=="ev"&&f.kind!=="up").map(f=>f.z):[]);else box(x,.27,0,w-.96,1.45,L,0x838783)
+ if(N26)st26Body(box,x,w,L,equipment&&!UP26?info.fixtures.filter(f=>f.kind!=="ev"&&f.kind!=="up").map(f=>f.z):[],s.key);else box(x,.27,0,w-.96,1.45,L,0x838783)
  // Openings at platform level only.
  let gaps=equipment?info.fixtures.filter(f=>f.kind!=='ev'&&f.kind!=='up').map(f=>f.z):[],last=-H
  if(equipment)for(let f of info.fixtures){
@@ -5778,12 +5791,13 @@ function s22Build(st,q){s22Drop();S22.ht=new Map();const k=st.km*1000,cr=s22Cros
   const g=platformModel(THREE,Object.assign({},q,{cross:cr,sy}),{tracks:false,roof:!sy,place,gates,extra,mat:(m,c)=>{m.userData.c=c;if(sy)return s24Mat(m,c,sy);m.color.convertSRGBToLinear();m.envMap=ENVT;m.envMapIntensity=m.metalness>.5?1:.35;if(m.emissiveIntensity>2){m.emissive.convertSRGBToLinear();m.emissiveIntensity=1.6;return m;}return selfLit(m,.3);}});
   for(const [m,o] of SG){const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));b.computeVertexNormals();const e=new THREE.Mesh(b,m);e.frustumCulled=false;g.add(e);}
   if(sy)floor30(st,q,cr,g,(x,z,dx,y,dz)=>P(fr(z),sg*(x+dx+C),y,-sg*dz));
+  if(sy&&typeof sdn300==='function')try{sdn300(st,q,cr,g,fr,P);}catch(e){console.error('sdn300 '+e.stack);}
   S22.cr=cr;S22.H=sy?st26Holes(st,q,cr,fr,P):[];S22.op={};S22.g=g;S22.st=st;scene.add(g);}
 /* the movable fence is open while a train stands at that track with its doors open */
 function s22Open(st,x){if(Math.abs(x-st.cfg.ox)<.5&&G.mode==='run'&&G.atStation===st&&(G.door==='open'||G.door==='opening'))return 1;if(OTD.st===st)for(const q of OTD.L)if(Math.abs(q[0]-x)<.6&&(q[3]==null?q[1]>.02:q[3]))return 1;return 0;}
 const _s22m=new THREE.Matrix4();
 function s22Update(s,cx,cy,cz,dt){let st=null;for(const t of ST){const k=t.km*1000;if(k+720>s&&k-2600<s){st=t;break;}}const q=st&&st.cfg&&st.cfg.pl?s22Of(st):null;if(!q){if(S22.g)s22Drop();return;}
-  if(S22.st!==st)s22Build(st,q);S22.g.position.set(S22.x-cx,S22.y-cy,S22.z-cz);
+  if(S22.st!==st)s22Build(st,q);S22.g.position.set(S22.x-cx,S22.y-cy,S22.z-cz);if(S22.g.userData.sdn)S22.g.userData.sdn(dt);
   for(const L of S22.lv){const a=S22.cr.arr.find(e=>e.v===L.num);if(!a)continue;const to=s22Open(st,S22.cr.sg*(a.x+S22.cr.C)),o=to>L.o?Math.min(to,L.o+dt/3.2):Math.max(to,L.o-dt/3.2);if(o===L.o)continue;L.o=o;const u=o*o*(3-2*o);
     L.E.forEach((e,i)=>{const b=e.q;L.mv.setMatrixAt(i,L.mtx(_s22m,b[0],b[1],b[2]+e.a*u*(e.W-.08),b[3],b[4],b[5],0));});L.mv.instanceMatrix.needsUpdate=true;}}
 /* what a walker bumps into: every drawn box (columns, fences, benches, machines, walls) that reaches into .3-1.7 m above the platform, in bins of 2 m along the platform; the leaves of the movable fence while they are not open */
@@ -5815,7 +5829,7 @@ const S24={
  koriyama:{r:'y',y:[5.5,6.6],c:0x77726a,g:0xb8b2a2,p:0xded5bb,f:['asph',0x55575b],w:{lo:0xcfc9b8,h:1.2,fr:0xe6e4dc,g:3.7,up:0xb9bcbc,m:2},fe:0xa9afb2,fr:'m',bl:1},
  fukushima:{r:'y',y:[5.5,6.5],c:0x8f8a80,g:0x5d5a54,p:0xe0ded2,f:['asph',0x54575a],w:{lo:0xd8cfb9,h:.9,fr:0xd8cfb9,g:4.9,m:2},fe:0xa9afb2,fr:'m',sk:.22},
  shiroishizao:{r:'y',y:[5.45,6.8],c:0x675744,g:0x84755f,p:0xcfc8b6,f:['asph',0x646566],w:{lo:0xd3d8d8,h:1.15,fr:0xc3cbcb,g:3.5,up:0xd3d4cf,m:1.6}},
- sendai:{r:'hall',y:[7.6,8.7],c:0xc1c5c4,g:0xcdd1cf,p:0xeceae4,f:['tile',0xcac7be],w:{lo:0xc3c6c4,h:2.2,fr:0xaab0b0,g:5.6,up:0xc3c6c4,m:2},fe:0xb4babd,fr:'m'},
+ sendai:{web:1,r:'hall',y:[7.6,8.7],c:0xc1c5c4,g:0xcdd1cf,p:0xeceae4,f:['tile',0xcac7be],w:{lo:0xc3c6c4,h:2.2,fr:0xaab0b0,g:5.6,up:0xc3c6c4,m:2},fe:0xb4babd,fr:'m'},
  furukawa:{r:'y',y:[5.45,6.7],c:0x968d78,g:0xa49b8a,p:0xdad7cc,f:['asph',0x66686a],w:{lo:0xd2cfc3,h:1.1,fr:0xc9c6ba,g:4.0,up:0xd2cfc3,m:2},fe:0xb4babd,fr:'m'},
  kurikomakogen:{r:'y',y:[5.6,6.5],c:0x5d6061,g:0x76797a,p:0xe6e2d6,f:['conc',0x9d9c96]},
  ichinoseki:{r:'hall',y:[7.2,8.2],c:0x77766a,g:0x86867a,p:0xe9e6d8,pb:[0xb9cf5a,0],f:['asph',0x76756f],w:{lo:0xe3e0d2,h:1.1,fr:0xdedbcd,g:4.4,up:0xd8d5c7,g2:.9,m:1.8},fe:0xa9afb2,fr:'m',bl:1},
@@ -5832,7 +5846,7 @@ const S24={
 const S24K=new Map();   /* colour number -> kind of surface; numbers are made unique */
 function s24Tag(c,k){let v=c;while(S24K.has(v)&&S24K.get(v)!==k){v=(v&0xffff00)|((v+1)&255);}S24K.set(v,k);return v;}
 const S24PK=[0xa5a8a7,0x747e83,0xeeeae0,0x344148,0x557887,0x90785b,0x56837f,0xa8afb3,0xd9dddf,0x81898e,0xbec4c7,0xfffce7,0x939594,0xe5e2d7,0xf8f6e9,0xb7b6af,0xf2bc32,0xb8902a];
-function s24Build(q,sy,box,arr,sign){const Y=1.25,i=q.index,H=q.length/2,LIT=0xfffce7,n=arr.length;S24K.clear();for(const c of S24PK)S24K.set(c,'');S24K.set(FAC26G,'glass');if(sy.gp){S24K.set(sy.gp.g,sy.gp.k||'glassd');S24K.set(sy.gp.s,'steel');S24K.set(sy.gp.s+1,'rod');}/* the fence of sta22 grille() is made before the list is cleared here */
+let SG24=null;function s24Build(q,sy,box,arr,sign){SG24=sign;const Y=1.25,i=q.index,H=q.length/2,LIT=0xfffce7,n=arr.length;S24K.clear();for(const c of S24PK)S24K.set(c,'');S24K.set(FAC26G,'glass');if(sy.gp){S24K.set(sy.gp.g,sy.gp.k||'glassd');S24K.set(sy.gp.s,'steel');S24K.set(sy.gp.s+1,'rod');}/* the fence of sta22 grille() is made before the list is cleared here */
   const DK=s24Tag(sy.c,'deck'),G=s24Tag(sy.g,''),PC=s24Tag(sy.p,''),GL=s24Tag(sy.w&&sy.w.d?0x3c474e:0xa9c2cc,sy.w&&sy.w.d?'glassd':'glass'),SK=s24Tag(0xd7e4ea,'sky'),DU=s24Tag(0x9ba1a3,'');
   const seg=(x0,y0,x1,y1,z,l,th,c)=>box((x0+x1)/2,(y0+y1)/2,z,Math.hypot(x1-x0,y1-y0),th,l,c,Math.atan2(y1-y0,x1-x0)),mix=(a,b,t)=>a+(b-a)*t;
   /* side wall: lower panel, glass with frames, panel above (with a high window strip), posts every 8 m. sd = which side is outside */
@@ -5850,7 +5864,7 @@ function s24Build(q,sy,box,arr,sign){const Y=1.25,i=q.index,H=q.length/2,LIT=0xf
     for(const s of [-1,1]){seg(s*X*1.005,yc(X)+.1,s*sk,yc(sk)+.1,0,H*2,.1,DK);if(sk)seg(s*sk,yc(sk)+.1,0,yc(0)+.1,0,H*2,.04,SK);for(const e of [-1,1])seg(s*X,yc(X)-.05,0,yc(0)-.05,e*(H-.06),.1,.55,G);wall(s*X,s,H,0,sy.y[0]);}
     for(let j=1;j<k;j++)box(xs(j),yc(xs(j))-.04,0,.1,.16,H*2,G);
     for(const z of Z){for(const s of [-1,1]){seg(s*X,yc(X)-.1,0,yc(0)-.1,z,.16,.16,G);seg(s*X,yc(X)-D,0,yc(0)-D,z,.18,.16,G);}
-      for(let j=0;j<k;j++){const a=xs(j),b=xs(j+1),m=(a+b)/2;seg(a,yc(a)-.1,m,yc(m)-D,z,.09,.08,G);seg(m,yc(m)-D,b,yc(b)-.1,z,.09,.08,G);}}}
+      if(!(sy.web&&SAVE.sdn300!==false))for(let j=0;j<k;j++){const a=xs(j),b=xs(j+1),m=(a+b)/2;seg(a,yc(a)-.1,m,yc(m)-D,z,.09,.08,G);seg(m,yc(m)-D,b,yc(b)-.1,z,.09,.08,G);}}}
   if(arch){const N=18,P=[];for(let j=0;j<=N;j++){const t=Math.PI*j/N,c=Math.cos(t),s=Math.sin(t),e=2/2.3;P.push([-Math.sign(c)*Math.pow(Math.abs(c),e)*X,sy.y[0]+(sy.y[1]-sy.y[0])*Math.pow(Math.max(0,s),e)]);}
     const gl=sy.ag?sy.y[0]+(sy.y[1]-sy.y[0])*sy.ag:0;
     for(let j=0;j<N;j++){const a=P[j],b=P[j+1],m=(a[0]+b[0])/2,my=(a[1]+b[1])/2,g=my<gl||Math.abs(m)<(sy.sk||0)*X;seg(a[0],a[1]+.1,b[0],b[1]+.1,0,H*2,g?.04:.1,g?SK:DK);box(a[0],a[1]-.02,0,.1,.12,H*2,G);
@@ -5889,7 +5903,7 @@ function s24Trk(R,t,h,g,i,lf,rt,dl,dr,one){const N='bold ';R(0,0,1024,h,'#0f8a4b
 /* where the doors really stand beside the fence (m from the Tokyo end, measured 2026-12-22 with each train at its stop; computed places were up to 2.5 m off for the E6) */
 const S24MD=[261.62,271.26,281.49,295.24,315.49,335.74,355.99,376.24,385.96, 260.48,272.41,275.09,292.86,295.54,313.31,315.99,333.76,336.43,354.2,356.88,374.65,377.34,389.27, 267.65,378.1];   /* E6, E8 */
 const S24E7=[272.05,274.8,289.9,297,299.73,322,324.73,347,349.73,372,374.73,389.5];   /* E7: own train; 289.9: those that wait at the Tokyo end *//* doors of a lone E5 beside the fence, same metres: it stands e5n cars (25 m) further from the Tokyo end than car 1 of a 17-car train, so its cars 8-10 reach the fence (2026-12-22: at Omiya, Ueno, Furukawa, Ichinoseki a bar stood right in front of the door of car 10) */function s24E5(n){const D=[];for(let k=7;k<=10;k++)for(const z of E5DZ[k-1])if(z!=null)D.push(25*(n+k-.5)+z-.7);return D;}
-function s24Edge(box,x,dz,h,sy,sd){if(!sy.fr){s24Fence(box,x,dz-h+1,dz+h-1,S22.ft,sy.fe,sd);return;}/* d = metres from the Tokyo end of a 17-car train, O = where that train really stands on the platform (2026-12-22: it was taken as centred, the openings were 6.6 m off the doors at Tokyo) */const st=S22.fst,b=SPF(st),a5=UPD?null:tg5A(st),dS=s=>200.82+S22.ao*(S22.zs(s)-dz),O=UPD?dS(b+25*(st.e5n||0))-3.255:dS(a5==null?b:b+a5-148.65)-395.07/* measured at Tokyo against the doors */,at=d=>dz+S22.ao*(d+O-200.82),hi=199.82+h-O,L=sy.fr==='j'?[244,257]:[sy===S24.tokyo||st.e5n?250.6:255/* 2026-12-24 (user: the fence is for the narrow mini trains; video BTU8WvTiB_g, Koriyama 12): where a lone E5 stands at cars 1-10 the fence begins ahead of its nose */,hi],a=at(L[0]),e=at(Math.min(L[1],hi)),z0=Math.min(a,e),z1=Math.max(a,e),D=[{z:z0-3,w:.5},{z:z1+3,w:.5}];for(const d of s24E5(st.e5n||0))if(d>L[0]-1&&d<L[1]+1)D.push({z:at(d),w:.75});if(sy.fr==='m'){if(st.e5n===2&&!sy.fn)D.push({z:at(303),w:5.5});/* fn: the fence runs on beside the nose (Nasushiobara, video ZzXhyMg2XKc 0:51, looked at only) *//* 2026-12-24: no fence beside the nose of a lone E5 (297-309 m; Utsunomiya and Ichinoseki photos: the fence ends by the windscreen, a belt is drawn there while it stands) */for(const d of S24MD)D.push({z:at(d),w:.75});if(E7L)for(const e of e34Ft(st))D.push({z:S22.zs(e.s),w:.75});if(sy===S24.tokyo||sy===S24.ueno||sy===S24.omiya)for(const d of S24E7)D.push({z:at(d),w:.75});}s24Fence(box,x,z0,z1,D.sort((p,q)=>p.z-q.z),sy.fe,sd,sy.tr&&(sy.rw||1),sy.rb?m=>(at(390.3)-m)*S22.ao>0:null/* Ueno (train-shiori ueno-shinkansen_11, 12, 15, looked at only): posts with a red belt beside cars 11-17, the barred fence only beside the nose */);if(sy.bl)s24Belt(box,x,st.e5n?[at(297.1),at(308.9)]:[at(239.5),at(247),at(254.8)],sy.fe,!st.e5n);}
+function s24Edge(box,x,dz,h,sy,sd){const Y0=1.25;if(!sy.fr){s24Fence(box,x,dz-h+1,dz+h-1,S22.ft,sy.fe,sd);return;}/* d = metres from the Tokyo end of a 17-car train, O = where that train really stands on the platform (2026-12-22: it was taken as centred, the openings were 6.6 m off the doors at Tokyo) */const st=S22.fst,b=SPF(st),a5=UPD?null:tg5A(st),dS=s=>200.82+S22.ao*(S22.zs(s)-dz),O=UPD?dS(b+25*(st.e5n||0))-3.255:dS(a5==null?b:b+a5-148.65)-395.07/* measured at Tokyo against the doors */,at=d=>dz+S22.ao*(d+O-200.82),hi=199.82+h-O,L=sy.fr==='j'?[244,257]:[sy===S24.tokyo||st.e5n?250.6:255/* 2026-12-24 (user: the fence is for the narrow mini trains; video BTU8WvTiB_g, Koriyama 12): where a lone E5 stands at cars 1-10 the fence begins ahead of its nose */,hi],a=at(L[0]),e=at(Math.min(L[1],hi)),z0=Math.min(a,e),z1=Math.max(a,e),D=[{z:z0-3,w:.5},{z:z1+3,w:.5}];for(const d of s24E5(st.e5n||0))if(d>L[0]-1&&d<L[1]+1)D.push({z:at(d),w:.75});if(sy.fr==='m'){if(st.e5n===2&&!sy.fn)D.push({z:at(303),w:5.5});/* fn: the fence runs on beside the nose (Nasushiobara, video ZzXhyMg2XKc 0:51, looked at only) *//* 2026-12-24: no fence beside the nose of a lone E5 (297-309 m; Utsunomiya and Ichinoseki photos: the fence ends by the windscreen, a belt is drawn there while it stands) */for(const d of S24MD)D.push({z:at(d),w:.75});if(E7L)for(const e of e34Ft(st))D.push({z:S22.zs(e.s),w:.75});if(sy===S24.tokyo||sy===S24.ueno||sy===S24.omiya)for(const d of S24E7)D.push({z:at(d),w:.75});}s24Fence(box,x,z0,z1,D.sort((p,q)=>p.z-q.z),sy.fe,sd,sy.tr&&(sy.rw||1),sy.rb?m=>(at(390.3)-m)*S22.ao>0:null/* Ueno (train-shiori ueno-shinkansen_11, 12, 15, looked at only): posts with a red belt beside cars 11-17, the barred fence only beside the nose */);if(sy===S24.ueno)for(const d of D)for(const k of [-1,1]){const z=d.z+k*(d.w+.45+.05);if(z<z0+.1||z>z1-.1||!((at(390.3)-z)*S22.ao>0))continue;box(x,Y0+.6,z,.11,1.2,.09,s24Tag(sy.fe,'steel'));box(x,Y0+.015,z,.2,.03,.2,s24Tag(sy.fe,'cyl'));box(x,Y0+1.27,z,.13,.14,.11,0xe8c321);box(x,Y0+1.27,z,.132,.035,.112,0x1d1f22);if(SG24)for(const r of [-1,1])SG24(x+r*.057,Y0+.66,z,.085,.66,r*Math.PI/2,'uebl',(R,t,hh,g)=>{R(0,0,64,hh,'#e8782a');g.fillStyle='#fff';g.font='bold 40px sans-serif';g.textAlign='center';g.textBaseline='middle';const v='つばさ号17号車';for(let i=0;i<v.length;i++)g.fillText(v[i],32,hh*(i+.6)/(v.length+.2),56);},64);}if(sy.bl)s24Belt(box,x,st.e5n?[at(297.1),at(308.9)]:[at(239.5),at(247),at(254.8)],sy.fe,!st.e5n);}
 /* beside the nose of a lone E5: a red belt between thin posts (Koriyama 12: video BTU8WvTiB_g; Utsunomiya, Ichinoseki: photos, belt from fence end to fence end; looked at only) */function s24Belt(box,x,Z,c,po){const F=s24Tag(c,'steel'),Y=1.25;if(po)for(const z of Z)box(x,Y+.5,z,.07,1,.07,F);for(let i=1;i<Z.length;i++){const a=Math.min(Z[i-1],Z[i]),l=Math.abs(Z[i]-Z[i-1]),n=28;for(let k=0;k<n;k++){const u=(k+.5)/n;box(x,Y+.86-.1*4*u*(1-u),a+l*u,.012,.05,l/n+.01,0xc22a38);}}}
 /* fence of upright bars along a platform edge, open in front of the doors */
 /* 2026-12-24, after Utsunomiya photos (ameblo marucchi0 12983872055, looked at only): broad handrail, square end posts, and at every opening a low pipe gate from the end post to the platform edge */function s24Fence(box,x,z0,z1,list,c,sd,tr,rb){const F=s24Tag(c,'steel'),RL=tr?s24Tag(c,'rod'):F,Y=1.25,run=(a,b)=>{a=Math.max(a,z0);b=Math.min(b,z1);const l=b-a;if(l<1)return;if(rb&&rb((a+b)/2)){const n=Math.max(1,Math.round(l/5.5)),Z=[];for(let i=0;i<=n;i++)Z.push(a+.05+(l-.1)*i/n);s24Belt(box,x,Z,c,true);return;}box(x,Y+1.12,(a+b)/2,tr?(tr>.1&&tr<1?tr:.1):.12,tr?.1:.07,l,RL);for(const e of [a+.06,b-.06]){box(x,Y+.56,e,tr>.1&&tr<1?.14:.1,1.12,tr>.1&&tr<1?.14:.12,F);if(tr)box(x,Y+.015,e,.19,.03,.19,s24Tag(c,'cyl'));if(sd){box(x+sd*.14,Y+.76,e,.24,.045,.045,F);box(x+sd*.25,Y+.38,e,.045,.76,.045,F);for(const k of [.1,.175])box(x+sd*k,Y+.42,e,.016,.66,.016,F);}}box(x,Y+.13,(a+b)/2,.04,.04,l,F);const n=Math.max(1,Math.round(l/2));for(let i=0;i<=n;i++)box(x,Y+.55,a+l*i/n,.06,1.12,.06,F);const m=Math.round(l/.13);for(let i=1;i<m;i++)box(x,Y+.61,a+l*i/m,.018,.94,.018,F);if(tr)for(let i=0;i<=n;i++)box(x,Y+.02,a+l*i/n,.11,.02,.11,s24Tag(c,'cyl'));};
@@ -5904,7 +5918,7 @@ const S24S={common:'uniform float selfLit;varying vec3 vS;varying vec3 vNl;\nflo
   grv:'if(vNl.y>.5){diffuseColor.rgb*=(1.-.5*s24l(vS.z,.13,.035))*(1.-.45*s24l(vS.z,.91,.02))*(.94+.1*s24n(vS.xz*2.));}',
   gran:'if(vNl.y>.5){float d=max(fwidth(vS.x),fwidth(vS.z));float g=1.-smoothstep(.006,.03,d);diffuseColor.rgb*=(1.+(s24h(floor(vS.xz*70.))-.5)*.3*g)*(.93+.1*s24n(vS.xz*.7))*(1.-.45*s24l(vS.z,1.,.012));}',
   slat:'{if(vNl.y<-.5){float q=vS.z/.1,d=fwidth(q),r=smoothstep(.3,.4,abs(fract(q)-.5));diffuseColor.rgb*=mix(1.-.55*r,.89,smoothstep(.2,.8,d))*(1.-.8*s24l(vS.x+.6,1.2,.05));}}',
-  brk3:'{vec2 q=vec2(vS.z/.25,vS.y/.085);q.x+=.5*mod(floor(q.y),2.);float d=max(fwidth(q.x),fwidth(q.y)),fa=1.-smoothstep(.3,.95,d),h=s24h(floor(q));vec3 c=h<.34?diffuseColor.rgb*.66:h<.72?diffuseColor.rgb:min(diffuseColor.rgb*vec3(1.6,1.9,2.2),vec3(1.));diffuseColor.rgb=mix(diffuseColor.rgb*1.05,c,fa)*(.93+.12*s24n(vS.zy*.9));float j=max(s24l(q.x+.5,1.,.05),s24l(q.y+.5,1.,.13));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.52,.46),j*.75*fa);}',
+  brk3:'{vec2 q=vec2((vS.z+vS.x)/.25,vS.y/.085);q.x+=.5*mod(floor(q.y),2.);float d=max(fwidth(q.x),fwidth(q.y)),fa=1.-smoothstep(.3,.95,d),h=s24h(floor(q));vec3 c=h<.34?diffuseColor.rgb*.66:h<.72?diffuseColor.rgb:min(diffuseColor.rgb*vec3(1.6,1.9,2.2),vec3(1.));diffuseColor.rgb=mix(diffuseColor.rgb*1.05,c,fa)*(.93+.12*s24n(vS.zy*.9));float j=max(s24l(q.x+.5,1.,.05),s24l(q.y+.5,1.,.13));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.52,.46),j*.75*fa);}',
   brick:'{vec2 q=vec2(vS.z/.21,vS.y/.07);q.x+=.5*mod(floor(q.y),2.);float d=max(fwidth(q.x),fwidth(q.y)),fa=1.-smoothstep(.25,.9,d);float j=max(s24l(q.x+.5,1.,.05),s24l(q.y+.5,1.,.14));diffuseColor.rgb*=(1.+(s24h(floor(q))-.5)*.4*fa)*(.93+.12*s24n(vS.zy*.9));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.27,.24),j*.6);}',
   dark:'{diffuseColor.rgb*=1.-.45*s24l(vS.z,.045,.016);}',
   deck:'{float q=vS.z/.2,d=fwidth(q),r=smoothstep(.1,.22,abs(fract(q)-.5))-smoothstep(.34,.46,abs(fract(q)-.5));diffuseColor.rgb*=mix(.86,.66+.42*r,1.-smoothstep(.08,.4,d))*(.92+.14*s24n(vS.xz*vec2(.6,.2)));}',
@@ -5947,8 +5961,12 @@ S24F.ueno=o=>{const {sy,box,arr,sign,wall,X,H,Z,Y,i}=o,C=UE.C,D=UE.D,DK=s24Tag(0
       let q=0;for(let z=-h+4;z<h-2;z+=8,q++){const zz=z+dz,c=(a0,b0,r,k2)=>box(u,(a0+b0)/2,zz,r,b0-a0,r,k2);
         c(Y,Y+.1,.93,SS);c(Y+.1,Y+.55,.905,B1);c(Y+.55,C-.5,.9,W);c(C-.5,C+.02,.905,B2);
         if(q%4===0)for(const r of [0,Math.PI])sign(u,Y+2.45,zz,.52,.42,r,'uec'+num,(R,t,hh)=>{t(num,256,hh/2,hh*.92,'#16181a',500);},512,.458);
-        if(q%4===2){c(Y+1.02,Y+1.1,.912,YG);for(const r of [0,Math.PI/2,Math.PI,-Math.PI/2])sign(u,Y+1.32,zz,.72,.16,r,'uerw',(R,t,hh,g)=>{R(0,0,1024,hh,'#f4f3ef');g.fillStyle='#d2332b';for(let e=-1;e<9;e+=2){g.beginPath();g.moveTo(e*128,hh);g.lineTo(e*128+128,hh);g.lineTo(e*128+128+hh,0);g.lineTo(e*128+hh,0);g.fill();}},512,.459);
+        if(q%6===2){c(Y+1.02,Y+1.1,.912,YG);for(const r of [0,Math.PI/2,Math.PI,-Math.PI/2])sign(u,Y+1.32,zz,.72,.16,r,'uerw',(R,t,hh,g)=>{R(0,0,1024,hh,'#f4f3ef');g.fillStyle='#d2332b';for(let e=-1;e<9;e+=2){g.beginPath();g.moveTo(e*128,hh);g.lineTo(e*128+128,hh);g.lineTo(e*128+128+hh,0);g.lineTo(e*128+hh,0);g.fill();}},512,.459);
           box(u-d*.0,Y+1.62,zz-.47,.2,.3,.1,s24Tag(0xe8c321,''));box(u,Y+1.62,zz-.525,.07,.07,.02,RD);}}}
+    /* 19 / 20: the brick-faced block in the middle of the platform, round the lift and its stair, past the departure board (train-shiori 2024, looked at only; size by eye) */
+    if(k===0){const zz=61.5+dz,bw=4.4,bl=9,T2=C+.02;for(const d of [-1,1]){box(x+d*(bw/2-.06),(Y+T2)/2,zz,.12,T2-Y,bl,BR);box(x,(Y+T2)/2,zz+d*(bl/2-.06),bw-.24,T2-Y,.12,BR);box(x+d*(bw/2+.012),Y+.08,zz,.03,.16,bl,0x6c6a66);}
+      const paper=(R,t,hh,g)=>{R(0,0,512,hh,'#f7f6f1');t('つばさ号　こまち号',256,hh*.2,hh*.17,'#1b1c1e');t('この位置より 前に止まります',256,hh*.52,hh*.19,'#1b1c1e');t('TSUBASA and KOMACHI',256,hh*.76,hh*.11,'#444');t('will stop ahead of this position',256,hh*.9,hh*.1,'#444');};
+      for(const d of [-1,1]){sign(x,Y+1.75,zz+d*(bl/2+.006),1.3,.62,d<0?Math.PI:0,'uepp',paper,512);sign(x+d*(bw/2+.006),Y+1.75,zz-bl/2+1.3,1.3,.62,d*Math.PI/2,'uepp',paper,512);}}
     /* brick on the outer wall opposite the flights */
     const s=k===0?-1:k===n-1?1:0;if(s)for(const z of F)box(s*(X-.09),D/2,z+dz+2,.12,D,13,BR);
   });};
@@ -5978,7 +5996,7 @@ function stairUp26(box,sign,x,z,es){const Y=1.25,SS=0xaab0b3,CR=0xd9d6cc,BR=s24T
   for(const d of [-1,1])sign(x,4.15,z-5.6+d*.062,2.5,.44,d<0?Math.PI:0,es?'su26e':'su26x',(r,t,h)=>{r(0,0,1024,h,'#ffcc26');t(es?'↑ 出口  エスカレーター':'↑ 出口  Exit',512,h/2,es?84:104,'#172129');});}
 /* ---- Tokyo 20-23, after photos (Wikimedia Commons, looked at only; notes in raw/research/tokyo_look.md), 2026-12-24 ----
    Flat grey-beige panel ceiling about 4 m over the platform, lamps across the track, silver ribbed fascia curving up to the edge, dark steel arms with a corrugated canopy over the train, two rows of dark granite columns with light metal sides, vaulted light ceiling over the middle stairs (2011 photo). Sizes are estimates by eye. */
-const TK={C:5.35,T:7.15,VZ:[-84,36],VW:3.3,VL:9};
+const TK={C:5.35,T:7.15,VZ:[-84,36],VW:3.3,VL:9,OZ:[-58,-26],KZ:-48};
 /* smooth ceiling panels with thin joints; terrazzo floor with joints at 45 degrees */
 S24S.flat='{if(vNl.y<-.5)diffuseColor.rgb*=(1.-.34*max(s24l(vS.x,.9,.012),s24l(vS.z,1.8,.012)))*(.96+.06*s24n(vS.xz*.5));}';
 S24S.terr='if(vNl.y>.5){vec2 r=vec2(vS.x+vS.z,vS.x-vS.z)*.7071;float d=max(fwidth(r.x),fwidth(r.y)),g=1.-smoothstep(.004,.02,d);float j=max(s24l(r.x,.6,.007),s24l(r.y,.6,.007));diffuseColor.rgb*=(1.-.3*j)*(1.+(s24h(floor(vS.xz*140.))-.5)*.12*g)*(.92+.12*s24n(vS.xz*.4));}';
@@ -5986,11 +6004,27 @@ S24F.tokyo=o=>{const {box,arr,sign,seg,H,Y}=o,C=TK.C,T=TK.T,CE=s24Tag(0xd2ccc1,'
   arr.forEach((a,j)=>{if(!a.info)return;const p=a.info,dz=p.localZ||0,h=p.length/2,w=a.w,x=a.x,ci=w/2-1.05,F=p.fixtures.filter(f=>f.kind!=='ev').map(f=>f.z),
       V=TK.VZ.filter(z=>F.includes(z)).map(z=>[z-TK.VL+1,z+TK.VL+1]),inV=z=>V.some(v=>z>v[0]-.4&&z<v[1]+.4);
     /* flat ceiling with the openings of the vaults, panel joints, lamps */
-    let last=-h;const slab=(b,c)=>{if(c-b>.02)box(x,C+.06,(b+c)/2+dz,ci*2,.12,c-b,CE);};
-    for(const v of V){slab(last,v[0]);for(const d of [-1,1])box(x+d*(ci+TK.VW)/2,C+.06,(v[0]+v[1])/2+dz,ci-TK.VW,.12,v[1]-v[0],CE);last=v[1];}slab(last,h);
-    for(const d of [-1,1])box(x+d*.62,C-.006,dz,.05,.02,h*2,JT);
-    for(let z=-h+2;z<h-1;z+=4){const vv=inV(z);if(!vv)box(x,C-.004,z+2+dz,ci*2,.012,.025,JT);
-      for(const d of [-1,1]){const u=x+d*(vv?(ci+TK.VW)/2:ci*.58);box(u,C-.014,z+dz,vv?ci-TK.VW-.3:1.7,.03,.24,LIT);}if(!vv&&(Math.round((z+h)/4)&1))box(x,C-.014,z+dz,.34,.03,.34,LIT);}
+    /* the ceiling is open down the middle where the departure board and the kiosk are (photos of 2024, looked at only; length and width by eye) */
+    const O=TK.OZ,OW=2.1,inO=z=>z>O[0]-.4&&z<O[1]+.4;
+    let last=-h;const slab=(b,c)=>{if(c-b>.02)box(x,C+.06,(b+c)/2+dz,ci*2,.12,c-b,CE);},open=(v,half)=>{slab(last,v[0]);for(const d of [-1,1])box(x+d*(ci+half)/2,C+.06,(v[0]+v[1])/2+dz,ci-half,.12,v[1]-v[0],CE);last=v[1];};
+    for(const v of V.map(v=>[v,TK.VW]).concat([[O,OW]]).sort((a,b)=>a[0][0]-b[0][0]))open(v[0],v[1]);slab(last,h);
+    for(const d of [-1,1]){box(x+d*.62,C-.006,(-h+O[0])/2+dz,.05,.02,O[0]+h,JT);box(x+d*.62,C-.006,(O[1]+h)/2+dz,.05,.02,h-O[1],JT);}
+    /* what shows through the opening: sloped beige cheeks, dark steel cross beams and two runners, round lamps; the corrugated roof is the closed top above */
+    {const m=(O[0]+O[1])/2+dz,L=O[1]-O[0],BM=s24Tag(0x3a3f3d,''),LP=s24Tag(0xfffce7,'cyl');for(const d of [-1,1]){seg(x+d*OW,C+.1,x+d*(OW+.45),T-.3,m,L,.08,CN);box(x+d*.85,T-.5,m,.14,.22,L,BM);}
+      for(let z=O[0]+1.5;z<O[1];z+=3){box(x,T-.34,z+dz,OW*2+.9,.2,.16,BM);}for(const e of [O[0],O[1]])box(x,(C+T)/2,e+dz,OW*2+.3,T-C,.08,CE);
+      for(let z=O[0]+3;z<O[1]-1;z+=6){box(x,T-.62,z+dz,.05,.34,.05,BM);box(x,T-.86,z+dz,.5,.2,.5,0x565a58);box(x,T-.975,z+dz,.4,.03,.4,LP);}}
+    for(let z=-h+2;z<h-1;z+=4){const vv=inV(z),oo=inO(z);if(!vv&&!oo&&!inO(z+2))box(x,C-.004,z+2+dz,ci*2,.012,.025,JT);
+      for(const d of [-1,1]){const u=x+d*(vv?(ci+TK.VW)/2:oo?(ci+OW+.3)/2:ci*.58);box(u,C-.014,z+dz,vv?ci-TK.VW-.3:oo?Math.min(1.7,ci-OW-.6):1.7,.03,.24,LIT);}if(!vv&&!oo&&(Math.round((z+h)/4)&1))box(x,C-.014,z+dz,.34,.03,.34,LIT);}
+    /* kiosk under the opening (dark brown head board, open counter, shelves); no trade name */
+    {const k=TK.KZ+dz,BR=s24Tag(0x3f2a22,''),WK=s24Tag(0xe6e2d8,''),SH=s24Tag(0x8a7a66,''),W=3,L=4.2;
+      for(const e of [-1,1]){for(const d of [-1,1])box(x+d*(W/2-.04),Y+1.2,k+e*(L/2-.04),.1,2.4,.1,WK);}
+      box(x,Y+2.72,k,W+.3,.64,L+.3,BR);box(x,Y+2.37,k,W,.06,L,LIT);
+      for(const d of [-1,1]){box(x+d*(W/2-.16),Y+.45,k,.32,.9,L-.2,WK);box(x+d*(W/2-.14),Y+.93,k,.4,.05,L-.16,SH);box(x+d*.3,Y+1.4,k,.08,1.9,L-.4,SH);
+        for(let j=0;j<12;j++){const z=k-L/2+.35+j*.32;box(x+d*(W/2-.18),Y+1.04,z,.2,.16,.24,[0xd8453a,0xe3b21f,0x3f8f5a,0xf1efe8,0x35649c][j%5]);box(x+d*.4,Y+1.45+(j&1)*.36,z,.1,.22,.22,[0xf1efe8,0x35649c,0xd98a2c,0x3f8f5a][j%4]);}}
+      for(const e of [-1,1])box(x,Y+1.1,k+e*(L/2-.06),W-.7,2.2,.08,WK);
+      const txt=(R,t,hh,g)=>{R(0,0,1024,hh,'#3f2a22');t('駅弁・売店',512,hh*.52,hh*.66,'#f6efdc');};
+      for(const d of [-1,1]){sign(x+d*(W/2+.156),Y+2.72,k,3.6,.52,d*Math.PI/2,'tkks',txt,1024);sign(x,Y+2.72,k+d*(L/2+.156),2.8,.52,d<0?Math.PI:0,'tkks',txt,1024);}
+      for(const e of [-1,1])sign(x,Y+1.55,k+e*(L/2-.012),1.8,.9,e<0?Math.PI:0,'tkkm',(R,t,hh,g)=>{R(0,0,512,hh,'#f4f1e8');R(0,0,512,hh*.22,'#c8302a');t('お弁当・お飲み物',256,hh*.11,hh*.14,'#fff');for(let i=0;i<8;i++){const u=16+(i%4)*124,v=hh*.3+(i>3?hh*.34:0);R(u,v,108,hh*.28,['#b5543c','#6f8f3c','#d9a33a','#7a4a2c'][(i+(i>3))%4]);R(u+10,v+hh*.07,88,hh*.12,'#efe6cf');}},512);}
     /* vault */
     for(const v of V){const m=(v[0]+v[1])/2+dz,L=v[1]-v[0],N=10,R=[];for(let k=0;k<=N;k++){const t=Math.PI*k/N;R.push([x-Math.cos(t)*TK.VW,C+.1+Math.sin(t)*1.45]);}
       for(let k=0;k<N;k++){const A=R[k],B=R[k+1];seg(A[0],A[1],B[0],B[1],m,L,.05,WG);box(A[0],A[1]-.03,m,.04,.04,L,TL);for(let z=v[0]+1;z<v[1];z+=1)seg(A[0],A[1]-.03,B[0],B[1]-.03,z+dz,.035,.03,TL);
@@ -6002,25 +6036,40 @@ S24F.tokyo=o=>{const {box,arr,sign,seg,H,Y}=o,C=TK.C,T=TK.T,CE=s24Tag(0xd2ccc1,'
       for(let z=-h+2;z<h;z+=4){seg(xa,T-.75,xb,T+.34,z+dz,.14,.2,AR);box(xa,T-.45,z+dz,.12,.8,.14,AR);}for(const t of [.33,.66])box(xa+(xb-xa)*t,T+.5*t-.09,dz,.07,.1,h*2,AR);}
     box(x,T+.06,dz,(ci+.98)*2,.12,h*2,CN);for(const e of [-1,1])box(x,(C+T)/2,e*(h-.05)+dz,(ci+.35)*2,T-C,.1,CE);
     /* columns */
-    let q=0;for(let z=-h+4;z<h-2;z+=8,q++)for(const d of [-1,1]){const u=x+d*w*.27,zz=z+dz,vv=inV(z)?C+.1:C;if(Math.abs(u-x)<1.75)continue;box(u,(Y+vv)/2,zz,.6,vv-Y,.66,GR);for(const e of [-1,1])box(u+e*.33,(Y+vv)/2,zz,.07,vv-Y,.7,GL);for(let k=0;k<5;k++)box(u,Y+.035+k*.07,zz,.78,.07,.76,k&1?0xf1f1ec:s24Tag(0x1c1e20,''));box(u,Y+1.02,zz,.82,.22,.72,s24Tag(0x243458,''));
-      if(q&1)continue;for(const r of [0,Math.PI]){sign(u,Y+2.42,zz+(r?-1:1)*.352,.73,.4,r,'tkst',(R,t,hh,g)=>{R(0,0,1024,hh,'#f3f1ec');g.fillStyle='#d2332b';for(let e=-2;e<10;e+=2){g.beginPath();g.moveTo(e*128,hh);g.lineTo(e*128+128,hh);g.lineTo(e*128+128+hh,0);g.lineTo(e*128+hh,0);g.fill();}R(362,hh*.12,300,hh*.76,'#d2332b');t('STOP',512,hh*.34,hh*.26,'#fff');t('非常停止',512,hh*.68,hh*.2,'#fff');},1024);}
+    let q=0;for(let z=-h+4;z<h-2;z+=8,q++)for(const d of [-1,1]){const u=x+d*w*.27,zz=z+dz,vv=inV(z)?C+.1:C;if(Math.abs(u-x)<1.75)continue;
+      /* beside the departure board and the kiosk the columns are thick white round ones with a yellow advertisement and a striped foot (2024 photos, looked at only) */
+      if(inO(z)){const u2=x+d*Math.max(2.72,w*.27),RW=s24Tag(0xeeede7,'cyl'),BK=s24Tag(0x24272a,'cyl');box(u2,(Y+vv)/2,zz,.84,vv-Y,.84,RW);for(let k=0;k<6;k++)box(u2,Y+.04+k*.08,zz,.92,.08,.92,k&1?RW:BK);
+        sign(u2,Y+2.05,zz,1.1,.85,d*-Math.PI/2,'tkad',(R,t,hh,g)=>{R(0,0,512,hh,'#f0c21c');R(36,hh*.1,440,hh*.5,'#fbf6e2');t('旅のおともに',256,hh*.35,hh*.17,'#222');t('駅弁 お土産',256,hh*.78,hh*.15,'#222');},512,.43);continue;}
+      box(u,(Y+vv)/2,zz,.6,vv-Y,.66,GR);for(const e of [-1,1])box(u+e*.33,(Y+vv)/2,zz,.07,vv-Y,.7,GL);for(let k=0;k<5;k++)box(u,Y+.035+k*.07,zz,.78,.07,.76,k&1?0xf1f1ec:s24Tag(0x1c1e20,''));box(u,Y+1.02,zz,.82,.22,.72,s24Tag(0x243458,''));
+      if(q%6!==2)continue;for(const r of [0,Math.PI]){sign(u,Y+2.42,zz+(r?-1:1)*.352,.73,.4,r,'tkst',(R,t,hh,g)=>{R(0,0,1024,hh,'#f3f1ec');g.fillStyle='#d2332b';for(let e=-2;e<10;e+=2){g.beginPath();g.moveTo(e*128,hh);g.lineTo(e*128+128,hh);g.lineTo(e*128+128+hh,0);g.lineTo(e*128+hh,0);g.fill();}R(362,hh*.12,300,hh*.76,'#d2332b');t('STOP',512,hh*.34,hh*.26,'#fff');t('非常停止',512,hh*.68,hh*.2,'#fff');},1024);}
       for(const e of [-1,1]){box(u,Y+2.18,zz+e*.338,.6,.09,.02,s24Tag(0xd98a2c,''));box(u,Y+1.28,zz+e*.345,.34,.62,.03,s24Tag(0xe9e9e4,''));box(u,Y+1.3,zz+e*.37,.2,.4,.05,s24Tag(0xe3b21f,''));box(u,Y+1.26,zz+e*.4,.07,.07,.03,s24Tag(0xc8302a,''));}}
     /* floor: small dark tiles down the middle */
     for(let z=-h+3;z<h-2;z+=2)if(p.fixtures.every(f=>Math.abs(f.z-z)>5.4)&&Math.abs(z-p.room)>4.5)box(x,Y+.004,z+dz,.3,.008,.3,GR);
-  });};
+  });tkNext(o);};
+/* the platforms of the other lines beyond the two outer tracks (2024 photos, looked at only; heights and gap by eye): floor, edge lines, a dark blue roof on posts, a wire fence, ballast up to our outer track */
+function tkNext(o){const {box,seg,arr,H,Y}=o,DK=s24Tag(0x4e4c48,''),FL=s24Tag(0x97948c,''),RF=s24Tag(0x243456,''),ST=s24Tag(0x5f6b68,''),FE=s24Tag(0x8f9698,''),CR=s24Tag(0xc4bba9,''),L=H*2;
+  for(const t of [arr[0],arr[arr.length-1]]){if(!t||t.info)continue;const s=t.x<(arr[0].x+arr[arr.length-1].x)/2?-1:1,e=t.x+s*4.2,cx=e+s*4.5;
+    box(t.x+s*2.9,-.62,0,2.6,.16,L,DK);box(cx,.14,0,8.8,2,L,DK);box(cx,Y-.05,0,9,.14,L,FL);box(e+s*.1,Y+.03,0,.14,.02,L,0xd4505a);box(e+s*.9,Y+.035,0,.32,.02,L,0xcf9a34);
+    for(const d of [-1,1])seg(cx,4.75,cx+d*4.9,5.45,0,L,.14,RF);for(const d of [-1,1])box(cx+d*4.9,5.3,0,.08,.34,L,ST);box(cx,4.55,0,.22,.3,L,ST);
+    for(let z=-H+6;z<H-3;z+=12){box(cx,(Y+4.6)/2,z,.28,4.6-Y,.28,ST);for(const d of [-1,1])seg(cx,4.45,cx+d*4.6,5.22,z,.14,.16,ST);box(cx-s*1.2,4.3,z+6,.14,.08,3.6,0xfffce7);}
+    for(let z=-H+1;z<H;z+=3)box(e+s*.18,Y+.55,z,.06,1.1,.06,FE);for(const y of [.35,.7,1.08])box(e+s*.18,Y+y,0,.04,.04,L,FE);
+    for(let z=-H+30;z<H-20;z+=44){box(cx+s*.3,Y+1.15,z,1.8,2.3,6,CR);box(cx+s*.3,Y+1.5,z,1.84,.9,5,0x56707c);box(cx-s*2,Y+.45,z+16,.6,.9,2.4,0x35649c);}}}
 /* ---- stickers and queue lines on the platform floor, 2026-12-24 (user: the floor stickers too) ----
    Drawn by ourselves after photos (looked at only; notes in raw/research/floor_marks.md): Ueno and Tokyo train-shiori 2024, Sendai train-shiori 2024-10. Sizes by eye against the 30 cm tactile tiles.
    One picture and one mesh per station. d = metres from the Tokyo end of a 17-car train, as in s24Edge. */
 const F30={
  /* t = distance of the tactile strip's middle from the edge; e5 / gc / mini / e7 = style of the car stickers; q = queue lines; mid = big guide in the middle of the platform */
  ueno:{t:.92,e5:'navy',gc:1,mini:'red',e7:'green',q:1,mid:1},
- tokyo:{t:1.02,e5:'lime',gc:1,mini:'red',e7:'big',edge:1},
+ /* tq = green and orange waiting lanes, arr = the big red / blue arrows under the departure board (photos of 2024, looked at only; places by eye) */
+ tokyo:{t:1.02,e5:'lime',gc:1,mini:'red',e7:'big',edge:1,tq:1,arr:-41},
+ /* Utsunomiya: blue car stickers, white corner marks and yellow dots, a green lane (photos of 2022 / 2026, looked at only) */
+ utsunomiya:{t:.96,e5:'blue',mini:'red',e7:'green',corner:1},
  /* Sendai: two squares side by side (black = 10/16/17 cars, blue = 10/16 cars). The sticker of the mini cars was not seen in any photo: left out */
  sendai:{t:.98,e5:'sq5',pair:'sq2',q:1,edge:1},
  /* Omiya: the sheets of 2026-08 (blue = E5, red = mini cars seen in the press pictures; the colour for the E7 is taken from the old brown-red sheet: assumed) */
  omiya:{t:.98,e5:'omb',mini:'omr',e7:'omn',edge:1}};
 const F30O={omb:['#33439a','青',10,9],omr:['#c2323a','赤',0,11],omn:['#8a4a3c','茶',12,11]};   /* ground, name of the colour, Gran Class car, Green car */
-const F30C={navy:'#22407f',red:'#b5343c',green:'#2e9a6a',lime:'#8fb93c',big:'#5fa24a',dark:'#2b2d31'};
+const F30C={blue:'#2a62b4',navy:'#22407f',red:'#b5343c',green:'#2e9a6a',lime:'#8fb93c',big:'#5fa24a',dark:'#2b2d31'};
 function f30On(k){return SAVE.floor30!==false&&!!F30[k];}
 /* edge of a platform with the tactile paving where it really lies: red line, grey ribbed strip, floor, paving */
 /* 2026-12-24, after photos (looked at only): Tokyo = broad red band, then big grey granite slabs up to the tactile strip; Omiya = broad light strip of grooved plates (red line kept: no newer photo); Utsunomiya = red band, light grooved plates, concrete, ochre tactile strip.
@@ -6048,6 +6097,8 @@ function floor30(st,q,cr,g,at3){const o=F30[q.key];if(!f30On(q.key))return;
   const QB=o.q&&pic('qb',1.5,.3,(w,h)=>{c.fillStyle='#d8392b';c.fillRect(0,0,w/2,h);c.fillStyle='#137a4c';c.fillRect(w/2,0,w/2,h);tx('先発列車',w*.25,h*.52,h*.6,'#fff','center',w*.44);tx('次発列車',w*.75,h*.52,h*.6,'#fff','center',w*.44);});
   const MID=o.mid&&[['m1','#1f8a57','↑   1号車 〜 3号車   ↑'],['m2','#27407c','↩   5号車 〜 17号車   ↩'],['m3','#c3303a','↩  つばさ TSUBASA  こまち KOMACHI  ↩']].map(m=>pic(m[0],2,.46,(w,h)=>{c.fillStyle=m[1];c.fillRect(0,0,w,h);tx(m[2],w/2,h*.53,h*.42,'#fff','center',w*.94);}));
   const b=SPF(st),a5=UPD?null:tg5A(st);
+  const OR=o.tq&&flat('o','#e8962a'),GL=o.tq&&flat('l','#2fb34a'),WH=o.corner&&flat('w','#e9e9e4'),YD=o.corner&&pic('yd',.26,.26,(w,h)=>{c.fillStyle='#e8c321';c.beginPath();c.arc(w/2,h/2,w*.48,0,7);c.fill();c.fillStyle='#3a3420';c.fillRect(w*.3,h*.42,w*.4,h*.16);}),
+    AR=o.arr!=null&&[['ar','#c8383c','つばさ TSUBASA'],['ab','#2a62a8','1～12号車']].map(v=>pic(v[0],4.2,.95,(w,h)=>{c.fillStyle=v[1];c.beginPath();c.moveTo(0,h/2);c.lineTo(h*.7,0);c.lineTo(h*.7,h*.18);c.lineTo(w,h*.18);c.lineTo(w,h*.82);c.lineTo(h*.7,h*.82);c.lineTo(h*.7,h);c.closePath();c.fill();tx(v[2],w*.56,h*.52,h*.4,'#fff','center',w*.7);}));
   for(let j=0;j<cr.arr.length;j++){const a=cr.arr[j];if(!a.info)continue;const dz=a.info.localZ||0,h=a.info.length/2,dS=s=>200.82+S22.ao*(S22.zs(s)-dz),O=UPD?dS(b+25*(st.e5n||0))-3.255:dS(a5==null?b:b+a5-148.65)-395.07,at=d=>dz+S22.ao*(d+O-200.82);
     for(const d of [-1,1]){const T=cr.arr[j+d];if(!T||T.v==='P')continue;const ex=a.x+d*a.w/2,x=ex-d*(o.t-.17-.2),L=[];
       E5DZ.forEach((D,k)=>{for(const z of D)if(z!=null){const m=25*(k+.5)+z-.7;L.push([m-(o.pair?.17:0),k+1,k===9&&o.gc?'dark':o.e5,1]);if(o.pair)L.push([m+.17,k+1,o.pair,0]);
@@ -6056,12 +6107,17 @@ function floor30(st,q,cr,g,at3){const o=F30[q.key];if(!f30On(q.key))return;
       if(o.e7)for(let k=0;k<12;k++){const e=98.4+25*k;if(k)L.push([e+1.37,k+1,o.e7,0]);if(k<11)L.push([e+23.63,k+1,o.e7,0]);}
       L.sort((p,r)=>p[0]-r[0]);let last=-1e9;
       for(const m of L){const e=car(m[1],m[2]);if(!e)continue;let p=m[0];if(p-e.w/2<last+.04)p=last+.04+e.w/2;last=p+e.w/2;const z=at(p);if(Math.abs(z-dz)>h-1)continue;put(e,ex-d*(.47+.02+e.h/2*Math.min(1,(o.t-.17-.51)/e.h)),z,0,d,e.w,Math.min(e.h,o.t-.17-.5));
+        /* Tokyo: two narrow lanes (green, orange) running along the platform inside the tactile strip */
+        if(OR&&m[3]&&!(m[1]&1)){const zq=at(m[0])+S22.ao*(m[0]%25<12?1:-1)*1.9;for(const [u,C] of [[.28,GL],[.72,GL],[.86,OR],[1.3,OR]])put(C,ex-d*(o.t+u),zq,0,1,3.4,.06);for(const e of [-1.7,1.7]){put(GL,ex-d*(o.t+.5),zq+e,1,0,.5,.06);put(OR,ex-d*(o.t+1.08),zq+e,1,0,.5,.06);}}
+        if(WH&&m[3]){const zq=at(m[0])+.55,u=o.t+.34;put(WH,ex-d*(u+.45),zq,1,0,.9,.07);put(WH,ex-d*(u+.04),zq+.3,0,1,.6,.07);put(YD,ex-d*(u+.45),zq+.45,0,d);
+          if(!(m[1]%4))put(GN,ex-d*(o.t+1.15),at(m[0])-1.6,0,1,2.6,.7);}
         /* queue: a band across, the lines run along the platform away from the door */
         if(QB&&m[3]&&!(m[1]&1)){const q0=o.t+.3,dir=S22.ao*(m[0]%25<12?1:-1),zb=at(m[0])+dir*.75,mid=ex-d*(q0+.75);if(Math.abs(((zb-dz+h-4)%8+8)%8-0)<.9||Math.abs(((zb-dz+h-4)%8+8)%8-8)<.9)continue;put(QB,mid,zb,-d*1,0);
           for(const [u,C] of [[.03,RD],[.38,RD],[.72,RD],[.78,GN],[1.13,GN],[1.47,GN]])put(C,ex-d*(q0+u),zb+dir*1.35,0,1,2.3,.05);}}}
+    if(AR)for(const [k,dx] of [[0,-1.15],[1,1.15]])for(const q of [0,1])put(AR[(k+q)%2],a.x+dx,o.arr+dz+(q?5:0),0,q?-1:1,null,null,.002*q);
     if(MID&&j===cr.arr.findIndex(e=>e.info)){const F=a.info.fixtures.filter(f=>f.kind!=='ev').map(f=>f.z).sort((p,r)=>p-r)[0];if(F!=null)MID.forEach((e,k)=>put(e,a.x,F+dz-9.6-k*.56,-1,0));}}
   if(!pos.length)return;const B=new THREE.BufferGeometry(),N=new Float32Array(pos.length);for(let i=1;i<N.length;i+=3)N[i]=1;B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.frustumCulled=false;e.name='floor30';g.add(e);}
+  const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.frustumCulled=false;e.name='floor30';g.add(e);}
 /* sta_south: stations Omiya, Utsunomiya, Koriyama, Fukushima, Oyama, Nasu-Shiobara, Shin-Shirakawa (worker south, 2026-12-24)
    after platform photos (looked at only, sizes by eye); photo pages are listed in w/south/log.md */
 
@@ -6078,21 +6134,32 @@ function south_rail(o,x,col,hgt){const n=Math.floor((o.H*2-2)/3),C=s24Tag(col,'s
 /* the middle between the two passing tracks of the section (undefined when there are not two) */
 const south_mid=o=>{const t=o.arr.filter(a=>a.v==='T').map(a=>a.x);return t.length===2?(t[0]+t[1])/2:undefined;};
 
+/* the emergency-stop columns: one about every 48 m along each row (JR: about 50 m, two cars), never every column */
+function south_sel(L){const S=new Set(),last={};for(const c of L.slice().sort((a,b)=>a.z-b.z))if(!(c.x in last)||c.z-last[c.x]>=44){S.add(c);last[c.x]=c.z;}return S;}
 /* 2026-12-24, after photos (looked at only): broad plate with slanted red / white stripes on the column, STOP under it (Omiya), a yellow phone box below */
-function south_plate(o,c,stop){const draw=(R,t,h,g)=>{R(0,0,128,h,'#f2f1ec');g.save();g.beginPath();g.rect(0,0,128,h);g.clip();g.fillStyle='#c9302a';for(let e=-2;e<10;e++){const y=e*44;g.beginPath();g.moveTo(0,y+128);g.lineTo(128,y);g.lineTo(128,y+22);g.lineTo(0,y+150);g.fill();}g.restore();if(stop){R(10,h/2-24,108,48,'#f2f1ec');g.fillStyle='#c9302a';g.font='bold 38px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('STOP',64,h/2+2,100);}};
-  for(const [dx,dz,ry] of [[0,1,0],[0,-1,Math.PI],[1,0,Math.PI/2],[-1,0,-Math.PI/2]])o.sign(c.x+dx*((c.s||.36)/2+.006),3.56,c.z+dz*((c.s||.36)/2+.006),c.s?c.s-.02:.36,.62,ry,stop?'south_stop':'south_plate',draw,128);
-  for(const d of [-1,1]){const h=(c.s||.36)/2;o.box(c.x,2.82,c.z+d*(h+.052),.22,.32,.1,s24Tag(0xe8c321,''));o.box(c.x,2.82,c.z+d*(h+.106),.07,.18,.012,0x2a2b2e);}}
+function south_plate(o,c,stop){const W=c.s?c.s-.02:.36,H=stop?W*.66:.62,draw=(R,t,h,g)=>{R(0,0,128,h,'#f2f1ec');g.save();g.beginPath();g.rect(0,0,128,h);g.clip();g.fillStyle='#c9302a';for(let e=-2;e<10;e++){const y=e*44;g.beginPath();g.moveTo(0,y+128);g.lineTo(128,y);g.lineTo(128,y+22);g.lineTo(0,y+150);g.fill();}g.restore();
+    if(stop){const q=h*.8,x0=64-q/2,y0=(h-q)/2;R(x0-3,y0-3,q+6,q+6,'#f2f1ec');R(x0,y0,q,q,'#c9302a');g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='bold '+q*.34+'px sans-serif';g.fillText('STOP',64,y0+q*.24,q*.9);R(x0+q*.14,y0+q*.52,q*.34,q*.22,'#fff');g.beginPath();g.arc(64+q*.2,y0+q*.66,q*.13,0,7);g.fill();R(64+q*.165,y0+q*.46,q*.07,q*.2,'#fff');}};
+  for(const [dx,dz,ry] of [[0,1,0],[0,-1,Math.PI],[1,0,Math.PI/2],[-1,0,-Math.PI/2]])o.sign(c.x+dx*((c.s||.36)/2+.006),3.56,c.z+dz*((c.s||.36)/2+.006),W,H,ry,stop?'south_stop':'south_plate',draw,128);
+  /* yellow button box with its black coiled cord */
+  for(const d of [-1,1]){const h=(c.s||.36)/2,K=0x2a2b2e;o.box(c.x,2.82,c.z+d*(h+.052),.22,.32,.1,s24Tag(0xe8c321,''));o.box(c.x,2.82,c.z+d*(h+.106),.07,.18,.012,K);
+    for(const e of [-1,1])o.box(c.x+e*.14,2.66,c.z+d*(h+.03),.022,.3,.022,K);o.box(c.x,2.5,c.z+d*(h+.03),.3,.022,.022,K);}}
 /* ---- Omiya: everything is under the station building: a dark steel ceiling right across, tube lights, white square columns with a red/white band,
    tall windowed walls beyond the outer tracks ---- */
 S24F.omiya=o=>{const {box,wall,X,H}=o,P=south_pl(o).sort((a,b)=>a.x-b.x),DK=s24Tag(0x55524b,'deck'),G=s24Tag(0x767064,''),LIT=0xfffce7,DU=s24Tag(0x9ba1a3,'');
  const gaps=[];let last=-X;for(const q of P){gaps.push([last,q.x-q.w/2-.35]);last=q.x+q.w/2+.35;}gaps.push([last,X]);
- for(const [a,b] of gaps){const w=b-a,m=(a+b)/2;if(w<.4)continue;box(m,6.56,0,w,.08,H*2,DK);
-  for(let z=-H+2;z<H-1;z+=4)box(m,6.4,z,w,.2,.18,G);for(const x of [a+.12,b-.12])box(x,6.33,0,.16,.3,H*2,G);
+ /* the station building covers the middle only: the last 48 m at both ends are open to the sky over the tracks, each platform keeps its own roof (photos of 2021; length by the aerial photo, an estimate) */
+ const HC=H-48,HS=o.arr.filter(a=>a.v!=='P'&&!a.info),GA=s24Tag(0x8a9194,'');
+ for(const [a,b] of gaps){const w=b-a,m=(a+b)/2;if(w<.4)continue;box(m,6.56,0,w,.08,HC*2,DK);
+  for(let z=-HC+2;z<HC-1;z+=4)box(m,6.4,z,w,.2,.18,G);for(const x of [a+.12,b-.12])box(x,6.33,0,.16,.3,H*2,G);
+  for(const e of [-1,1])box(m,6.9,e*HC,w,.8,.3,G);
   /* 2026-12-24: no tube lights over the tracks (photos of 2021: lamps only along the platform edges) */}
+ /* catenary frames in the open ends, from the outer wall to the outer wall */
+ for(const e of [-1,1])for(let z=HC+14;z<H-4;z+=24){for(const dy of [6.9,7.5])box(0,dy,e*z,X*2-.4,.1,.1,GA);for(let x=-X+1;x<X-1;x+=2.6)box(x,7.2,e*z,.06,.62,.06,GA);for(const s of [-1,1])box(s*(X-.3),3.75,e*z,.2,7.5,.2,GA);
+   for(const t of HS){box(t.x,6.55,e*z,.07,.7,.07,GA);box(t.x+.22,6.25,e*z,.52,.05,.05,GA);box(t.x+.46,6.3,e*z,.07,.14,.07,0x6b4a34);}}
  /* cable trays under the platform roofs */
  for(const q of P){const yy=q.y(q.x)-.42;for(const d of [-1,1]){box(q.x+d*(q.w/2-.55),yy,q.dz,.28,.05,q.p.length-2,G);box(q.x+d*(q.w/2-.55),yy+.04,q.dz,.06,.04,q.p.length-2,DK);}}
  for(const s of [-1,1])wall(s*(X-.12),s,H,0,6.5);
- for(const q of P){const two=!q.sd&&q.w>=9,L=[];if(two)for(let z=-q.h+4;z<q.h-2;z+=8)for(const d of [-1,1])L.push({x:q.x+d*q.w*.31,z:z+q.dz,s:.58});else L.push(...south_cols(q));for(const c of L){const s=c.s||.36;south_plate(o,c,true);box(c.x,1.45,c.z,s+.04,.4,s+.04,s24Tag(0xb9c3d0,''));}}
+ for(const q of P){const two=!q.sd&&q.w>=9,L=[];if(two)for(let z=-q.h+4;z<q.h-2;z+=8)for(const d of [-1,1])L.push({x:q.x+d*q.w*.31,z:z+q.dz,s:.58});else L.push(...south_cols(q));const E=south_sel(L);for(const c of L){const s=c.s||.36;if(E.has(c))south_plate(o,c,true);box(c.x,1.45,c.z,s+.04,.4,s+.04,s24Tag(0xb9c3d0,''));}}
 };
 
 /* facing of the two side walls and the end wall of a stair opening (brick or tile) */
@@ -6104,8 +6171,12 @@ function south_vert(o,x,y,z,ry,key,txt,w,h,bg,fg){o.sign(x,y,z,w,h,ry,key,(R,t,h
 
 /* ---- Utsunomiya: white columns, red/white band, welcome board on the stair side, low rail beside the passing tracks ---- */
 S24F.utsunomiya=o=>{const P=south_pl(o);
- for(const q of P)south_cols(q).forEach((c,i)=>{if(i%4===1)south_plate(o,c,false);});
- /* a banner hangs on the stair side in the photos; its real wording could not be read, so it is left out */
+ for(const q of P)for(const c of south_sel(south_cols(q)))south_plate(o,c,false);
+ /* the welcome banner on the track side of the stair parapets (2022 photo, looked at only; the wording as the user knows it) */
+ const MID=P.reduce((v,q)=>v+q.x,0)/P.length;
+ for(const q of P){const d=q.sd?-q.sd:(q.x<MID?1:-1);for(const f of q.p.fixtures){if(f.kind!=='stairs')continue;o.sign(q.x+d*1.335,1.82,f.z+q.dz+.05,5.6,.86,d*Math.PI/2,'ut_welc',(R,t,h,g)=>{R(0,0,1024,h,'#f8f7f2');
+   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#4a4d52';g.font='bold '+h*.2+'px sans-serif';g.fillText('Welcome to Tochigi !',590,h*.2,700);g.fillStyle='#d2232c';g.font='bold '+h*.52+'px "Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",sans-serif';g.fillText('ようこそ栃木へ',590,h*.66,760);
+   for(const [u,r,c] of [[70,.3,'#2e8b4a'],[125,.22,'#59a94d'],[175,.34,'#1f7a46']]){g.fillStyle=c;g.beginPath();g.moveTo(u-h*r*.8,h*.9);g.lineTo(u,h*(.9-r*2));g.lineTo(u+h*r*.8,h*.9);g.fill();}R(30,h*.9,200,h*.05,'#2e8b4a');},1024);}}
   /* gable frames from platform roof to platform roof about every 48 m (photos of 2026, looked at only; spacing and height by eye) */
   const Q=P.slice().sort((a,b)=>a.x-b.x),GB=s24Tag(0x8fa3ae,''),WH=s24Tag(0xdcdbd2,'');
   if(Q.length>1){const a=Q[0],b=Q[Q.length-1],xa=a.x+a.w/2-.1,xb=b.x-b.w/2+.1,ya=a.y(xa),yb=b.y(xb),xm=(xa+xb)/2,ym=Math.max(ya,yb)+1.5,n=Math.max(4,Math.round((xb-xa)/2.6)),lo=x=>ya+(yb-ya)*(x-xa)/(xb-xa)+.12,up=x=>x<xm?lo(xa)+(ym-lo(xa))*(x-xa)/(xm-xa)+.14:ym+(lo(xb)-ym)*(x-xm)/(xb-xm)+.14;
@@ -6118,10 +6189,10 @@ S24F.utsunomiya=o=>{const P=south_pl(o);
 function south_tracks(o){const A=o.arr;for(let i=0;i+1<A.length;i++){const a=A[i],b=A[i+1];if(a.v==='P'||b.v==='P'||(a.v==='T')===(b.v==='T')||Math.abs(a.x-b.x)<4.2)continue;south_rail(o,(a.x+b.x)/2,o.q&&o.q.key==='utsunomiya'?0xd8dad6:0x9a9c9a,.55);}}
 
 /* ---- Fukushima: orange brick round the stairs, red/white banded columns, low rails ---- */
-S24F.fukushima=o=>{south_parapet(o,0xb45f38,0xd8c4a4);for(const q of south_pl(o))for(const c of south_cols(q))south_band(o,c,3.55,8);south_tracks(o);};
+S24F.fukushima=o=>{south_parapet(o,0xb45f38,0xd8c4a4);for(const q of south_pl(o))for(const c of south_sel(south_cols(q)))south_band(o,c,3.55,8);south_tracks(o);};
 
 /* ---- Nasu-Shiobara: steel columns on yellow feet, number bands, rails ---- */
-S24F.nasushiobara=o=>{for(const q of south_pl(o))south_cols(q).forEach((c,i)=>{if(i%3===1)south_band(o,c,3.6,5);o.box(c.x,1.265,c.z,.62,.03,.62,0xd5a92a);});south_tracks(o);};
+S24F.nasushiobara=o=>{for(const q of south_pl(o)){const L=south_cols(q),E=south_sel(L);L.forEach(c=>{if(E.has(c))south_band(o,c,3.6,5);o.box(c.x,1.265,c.z,.62,.03,.62,0xd5a92a);});}south_tracks(o);};
 
 /* ---- Shin-Shirakawa: two green lines along the wall, the name written down the wall posts, the escalator sign down a column, white tile round the stairs ---- */
 S24F.shinshirakawa=o=>{const G1=s24Tag(0x4a9a6c,'');south_parapet(o,0xdedcd2,0xa9a8a0);
@@ -6233,7 +6304,7 @@ S24F.shinhanamaki=o=>{const {box,Y}=o,ST=s24Tag(0xb9b4a6,'steel'),DK=s24Tag(0x7d
 
 /* ---- Ichinoseki: passing tracks in the middle, dark truss roof; yellow columns' call buttons,  */
 Object.assign(S24.ichinoseki,{c:0x8d8d80,g:0x96968a,f:['asph',0x6e6d69],nw:1});
-NTH.sos=(o)=>{const {box,sign}=o,RD=s24Tag(0xc0322a,'');NTH.cols(o,(x,z,m)=>{if(Math.round((z-m.dz)/8)&1)return;for(const d of m.faces){const px=x+d*.2;box(px,2.92,z,.04,.46,.34,0xeeeeea);sign(px+d*.022,2.92,z,.3,.42,d*Math.PI/2,'sos',(R,t,h)=>{R(0,0,1024,h,'#f3f1ea');for(let i=-h;i<1024;i+=260){R(i<0?0:i,0,120,90,'#c8261d');R(i<0?0:i,h-90,120,90,'#c8261d');}t('非常',512,h*.36,330,'#c8261d');t('ボタン',512,h*.64,290,'#c8261d');});box(px+d*.03,2.45,z,.1,.2,.2,RD);}});};
+NTH.sos=(o)=>{const {box,sign}=o,RD=s24Tag(0xc0322a,'');const last={};NTH.cols(o,(x,z,m)=>{if(x in last&&Math.abs(z-last[x])<44)return;last[x]=z;for(const d of m.faces){const px=x+d*.2;box(px,2.92,z,.04,.46,.34,0xeeeeea);sign(px+d*.022,2.92,z,.3,.42,d*Math.PI/2,'sos',(R,t,h)=>{R(0,0,1024,h,'#f3f1ea');for(let i=-h;i<1024;i+=260){R(i<0?0:i,0,120,90,'#c8261d');R(i<0?0:i,h-90,120,90,'#c8261d');}t('非常',512,h*.36,330,'#c8261d');t('ボタン',512,h*.64,290,'#c8261d');});box(px+d*.03,2.45,z,.1,.2,.2,RD);}});};
 S24F.ichinoseki=o=>{NTH.sos(o);NTH.stairs(o,0xc9c6b8);
   NTH.each(o,(a,p,m)=>{const z=NTH.room(p,52,.4);if(z!=null)NTH.clock(o,m.x,4.35,z+m.dz,5.9);});};
 
@@ -6407,6 +6478,17 @@ function nmb26Paint(g,s,rot,hA,hB){
   fit=(t,wt,sz,fam,mx)=>{g.font=F(wt,sz,fam);const w=g.measureText(t).width;return w>mx?sz*mx/w:sz;},
   put=(t,x,y,sz,col,wt,fam,al,st)=>{g.font=F(wt,sz,fam);g.textAlign=al||'center';g.textBaseline='middle';g.fillStyle=col;if(st){g.strokeStyle=col;g.lineWidth=sz*st;g.lineJoin='round';g.strokeText(t,x,y);}g.fillText(t,x,y);};
  g.fillStyle='#fbfbf8';g.fillRect(0,0,W,H);
+ /* Utsunomiya (photo of about 2022, looked at only): the hiragana is the big name, kanji small under it, neighbours in hiragana, the romaji in white on the band, a white dot near the arrow head */
+ if(s.key==='utsunomiya'){
+  put(e[1],W/2,.19*H,fit(e[1],900,.2*H,JP,W*.56),BK,900,JP,'center',.03);put(e[0],W/2,.37*H,.1*H,BK,800,JP);
+  put(e[2],W-.14*W,.12*H,.065*H,'#5c6063',700,ZH);put(e[3],W-.14*W,.21*H,.06*H,'#5c6063',700,KO);
+  const by=.465*H,bh=.16*H,my=by+bh/2,m=64,hl=.15*H,xa=Lf.h?m+hl:0,xb=Rt.h?W-m-hl:W;g.fillStyle=GR;g.fillRect(xa-1,by,xb-xa+2,bh);
+  if(Lf.h){g.beginPath();g.moveTo(xa,by);g.lineTo(m,my);g.lineTo(xa,by+bh);g.fill();}if(Rt.h){g.beginPath();g.moveTo(xb,by);g.lineTo(W-m,my);g.lineTo(xb,by+bh);g.fill();}
+  put(e[4],W/2,my+2,fit(e[4],800,.11*H,LA,620),'#fff',800,LA);
+  for(const [sd,o] of [['L',Lf],['R',Rt]]){if(!o.n)continue;const r=NM26K[o.n]||[o.n,o.n,'','',o.n,''],right=sd==='R',x=right?W-70:70,al=right?'right':'left';
+   put(r[1]||r[0],x,.73*H,fit(r[1]||r[0],800,.095*H,JP,W*.3),BK,800,JP,al);put(r[4],x,.85*H,fit(r[4],500,.065*H,LA,W*.3),BK,500,LA,al);
+   if(o.h){g.fillStyle='#fff';g.beginPath();g.arc(right?W-m-hl-.06*H:m+hl+.06*H,my,.048*H,0,7);g.fill();}}
+  return;}
  /* faint back-light fall-off toward the edges */
  for(const [x0,y0,x1,y1,w,h] of [[0,0,90,0,90,H],[W,0,W-90,0,90,H],[0,0,0,60,W,60],[0,H,0,H-60,W,60]]){const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,'rgba(0,0,0,.07)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;
   g.fillRect(x0===W?W-90:x0,y0===H?H-60:y0,w,h);}
@@ -6430,7 +6512,12 @@ function nmb26Paint(g,s,rot,hA,hB){
    sz=one?(isNext?.12*H:.085*H):.105*H,fs=fit(r[0],800,sz,JP,mw);
   put(r[0],xx,by+bh*.52,fs,'#fff',800,JP,'center',.02);
   const rs=fit(r[4],500,.07*H,LA,mw+60);put(r[4],xx,.835*H,rs,BK,500,LA);};
- side('L',Lf,nxt==='L');side('R',Rt,nxt==='R');
+ /* Omiya (photo of 2021, looked at only): the north side of the band is two arrows, one per line */
+ const om=s.key==='omiya'?[[Lf,'L'],[Rt,'R']].find(q=>q[0].n&&q[0].n===s.after&&q[0].h):null;
+ if(om){const right=om[1]==='R',ex=right?W-30:30,d=right?1:-1,xi=W/2+d*W*.07,xs=ex-d*hl*.7,hh=bh*.62;g.fillStyle='#fbfbf8';g.fillRect(right?xi:0,by-hh*.3,right?W-xi:xi,bh+hh*.6);
+  [['宇都宮・小山','Utsunomiya·Oyama'],['高崎・熊谷','Takasaki·Kumagaya']].forEach((v,k)=>{const y0=k?by+bh-hh*.7:by-hh*.3,yc=y0+hh/2,x0=xi+d*k*W*.035;g.fillStyle=GR;g.beginPath();g.moveTo(W/2,y0);g.lineTo(xs,y0);g.lineTo(ex,yc);g.lineTo(xs,y0+hh);g.lineTo(W/2,y0+hh);g.fill();
+    put(v[0],(x0+xs)/2,y0+hh*.43,fit(v[0],800,hh*.6,JP,Math.abs(xs-x0)-20),'#fff',800,JP,'center',.02);put(v[1],(x0+xs)/2,y0+hh*.85,fit(v[1],500,hh*.24,LA,Math.abs(xs-x0)-30),'#fff',500,LA);});}
+ if(!(om&&om[1]==='L'))side('L',Lf,nxt==='L');if(!(om&&om[1]==='R'))side('R',Rt,nxt==='R');
  put(e[4],cx,.815*H,fit(e[4],800,.13*H,LA,860),BK,800,LA);
 }
 
@@ -6521,7 +6608,9 @@ function room26(box,sign,q,K){const Y=1.25,SS=K?K.fr:0x9da4a8,BS=K?K.bs:0x7c8488
 const ST26={R:.16,T:.3,N:29,ER:.2,ET:.4,EN:21,Z0:-4.7,Z1:9,es:{sendai:0x2a78c2},up:{ueno:1},UN:35,pr:{tokyo:0xcdbfa8}};
 const st26On=()=>SAVE.st26!==false;
 /* platform body with an opening at every flight */
-function st26Body(box,x,w,L,gaps){const H=L/2,W=w-.96,c=0x838783,e=(W/2-1.3);let last=-H;for(const z of gaps.slice().sort((a,b)=>a-b)){if(z-5>last)box(x,.27,(last+z-5)/2,W,1.45,z-5-last,c);for(const d of [-1,1])box(x+d*(1.3+e/2),.27,z,e,1.45,10,c);last=z+5;}if(H>last)box(x,.27,(last+H)/2,W,1.45,H-last,c);}
+function st26Body(box,x,w,L,gaps,key){const H=L/2,om=key==='omiya',W=w-(om?2.8:.96),c=om?0x2e2f2d:0x838783,e=(W/2-1.3);let last=-H;
+  /* Omiya (photo of 2021, looked at only): the platform edge is a thin slab that sticks out, dark below, on slanted stays */
+  if(om)for(let z=-H+2;z<H-1;z+=5)for(const d of [-1,1]){box(x+d*(w/2-.78),.62,z,1.42,.1,.12,0x8c8e8a,d*.56);box(x+d*(w/2-.09),.93,z,.1,.2,.18,0x8c8e8a);}for(const z of gaps.slice().sort((a,b)=>a-b)){if(z-5>last)box(x,.27,(last+z-5)/2,W,1.45,z-5-last,c);for(const d of [-1,1])box(x+d*(1.3+e/2),.27,z,e,1.45,10,c);last=z+5;}if(H>last)box(x,.27,(last+H)/2,W,1.45,H-last,c);}
 function stair26(box,sign,x,z,es,key){const Y=1.25,S=ST26,SS=0xaab0b3,PN=S.pr[key]||0xd0d3d2,WL=0xd9d6cc,n=es?S.EN:S.N,R=es?S.ER:S.R,T=es?S.ET:S.T,zs=z+S.Z0+(es?.9:0),D=n*R,yb=Y-D,ze=zs+n*T,A=Math.atan2(R,T);
   /* shaft walls, passage */
   for(const d of [-1,1]){box(x+d*1.25,(yb+1)/2,z,.1,1-yb,10,WL);box(x+d*1.25,(yb-.46)/2,z+7,.1,-.46-yb,4.1,WL);box(x+d*1.195,yb+.12,(ze+z+9)/2,.02,.24,z+9-ze,0x6c7276);}
@@ -6733,7 +6822,7 @@ function e5Build(g,buf,b0,ims,e7){E5F81.C=e7?-.060:.105;E5F81.ox=-E5F81.C;E5F81.
   let top=root;if(r11||r5){top=new T.Group();top.rotation.y=Math.PI;root.add(top);}for(const i of g.scenes[g.scene||0].nodes)node(i,top);D.r11=r11||r5;if(r11)e5R11(root,D,top);if(r5)e5R5(root,D,top);if(f81)e5F81H(root,D);
   e5Live(D,an);if(r11)e5R11Fit(D);if(r5)e5R5Fit(D);if(f81)e5F81Fit(D);e5Desk(root,D);if(f81)e5F81Keys(root,D);if(typeof e5Glass==='function')e5Glass(root,D);if(f81)e5Merge(root,D);
   for(const c of cabG.children)c.visible=false;cabG.add(root);CAB4.root=root;
-  const S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;},ex=E[0]+ox;S(0,[ex,EYE,.04],0,-.16,.80);S(1,[ex,EYE+.04,-.10],0,-.03,1.12);S(2,[ex,EYE-.04,-.22],0,-.42,1.12);S(3,[ex+.06,EYE+.02,-.04],0,-.90,.86);S(4,[.06,EYE+.16,.62],0,-.25,.70);S(5,[ex+.95,EYE+.10,.42],.62,-.28,.74);if(f81){const e1=ex+E5F81.sx;S(0,[e1,EYE,.04],0,-.17,.72);S(1,[e1,EYE+.04,-.10],0,-.03,1.12);S(2,[e1,EYE-.04,-.22],0,-.42,1.12);S(3,[e1+.06,EYE+.02,-.04],0,-.90,.86);S(4,[ex+.42,EYE+.20,.46],.22,-.26,.74);}
+  const S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;},ex=E[0]+ox;S(0,[ex,EYE,.04],0,-.16,.80);S(1,[ex,EYE+.04,-.10],0,-.03,1.12);S(2,[ex,EYE-.04,-.22],0,-.42,1.12);S(3,[ex+.06,EYE+.02,-.04],0,-.90,.86);S(4,[.06,EYE+.16,.62],0,-.25,.70);S(5,[ex+.95,EYE+.10,.42],.62,-.28,.74);if(f81){const e1=ex+E5F81.sx;const ey=EYE+.05;/* user 2026-12-24: a little higher */S(0,[e1,ey,.04],0,-.185,.72);S(1,[e1,ey+.04,-.10],0,-.04,1.12);S(2,[e1,ey-.04,-.22],0,-.42,1.12);S(3,[e1+.06,ey+.02,-.04],0,-.90,.86);S(4,[ex+.42,EYE+.20,.46],.22,-.26,.74);}
   CAB4.st='ok';LOOK.vm='';e5Draw();}
 /* 2026-12-22 (user: lighter): the F81 cabs were drawn part by part (269 draw calls and 245 more for the shadows on the E5). Opaque parts that never move against each other and share a material become one mesh, and the shadows of all fixed parts
    come from one mesh that only the shadow pass draws (as cab4Merge does for the Tokaido cabs). Same triangles and materials. A part whose colour is projected (F81PROJ) is only joined when it is not turned or moved: its shader reads the raw position.
@@ -6789,7 +6878,7 @@ function e5Seg(g,x,y,w,h,ch,on,off){const M=[0x77,0x24,0x5d,0x6d,0x2e,0x6b,0x7b,
 function e5Draw(){const D=CAB4.d;if(!D||!D.H)return;const A=G.atc,title=G.mode==='title',vk=title?0:Math.max(0,G.v*3.6),v=Math.round(vk),sig=title?0:Math.max(0,Math.min(320,Math.round(A.sig))),P=sig/* 2026-12-24 user: on the Tohoku Shinkansen the blue bar drops to the new signal at once (320 -> 70) */,shut=G.door==='closed',cr=!!G.cruise;
   e5Up(D.spd,[Math.round(vk*4),sig,P,cr,title,G.pn,G.bn,G.pcut,G.rev,G.atcEB,G.sys==='ATS'?lmp30().join():''].join(),g=>{if(D.f81){g.fillStyle='#05070a';g.fillRect(0,0,1120,880);g.translate(0,40);}(D.r5?e5Spd6:e5Spd)(g,vk,sig,title,P);});
   e5Up(D.dig,v+','+sig+','+!!G.atcEB,(g,W,H)=>{g.fillStyle='#17191c';g.fillRect(0,0,W,H);const F=e5Fn(1);[['ATC',G.sys==='ATS'?'':String(sig),200],['km/h',String(v),600]].forEach(([n,s,y])=>{g.fillStyle='#b9bec3';g.textAlign='center';g.font=F(52,500);g.fillText(n,W/2,y-50);g.fillStyle='#04120a';g.fillRect(14,y,W-28,150);g.fillStyle=G.atcEB?'#ff4d3d':'#3dff6e';g.textAlign='right';g.font=F(124,600);g.fillText(s,W-30,y+82);});});
-  {const eb=G.bn===8||!!G.atcEB,eB=!title&&G.effB>.06&&vk>14;e5Up(D.sta,[shut,eb,eB].join(),(g,W,H)=>{g.fillStyle='#050706';g.fillRect(0,0,W,H);const L=[['準備未了',0],['緊急ブレーキ',eb],['VCB',0],['台車',0],['火災',0],['電気機器',0],['機器開放',0],['戸じめ保安',shut],['電気ブレーキ',eB],['空ノッチ',0],['L B',0],['',0]];g.textAlign='center';g.textBaseline='middle';L.forEach((q,i)=>{if(!q[0])return;const x=(i%2?.73:.27)*W,y=(Math.floor(i/2)+.75)*H/6.6;g.fillStyle=q[1]?'#5dff7a':'#7f8782';g.font='700 '+(q[1]?40:38)+'px '+E5F();g.fillText(q[0],x,y,W*.44);});g.strokeStyle='#2a302c';g.lineWidth=3;g.strokeRect(6,6,W-12,H-12);});}}
+  {const eb=G.bn===8||!!G.atcEB,eB=!title&&rgnOn();e5Up(D.sta,[shut,eb,eB].join(),(g,W,H)=>{g.fillStyle='#050706';g.fillRect(0,0,W,H);const L=[['準備未了',0],['緊急ブレーキ',eb],['VCB',0],['台車',0],['火災',0],['電気機器',0],['機器開放',0],['戸じめ保安',shut],['電気ブレーキ',eB],['空ノッチ',0],['L B',0],['',0]];g.textAlign='center';g.textBaseline='middle';L.forEach((q,i)=>{if(!q[0])return;const x=(i%2?.73:.27)*W,y=(Math.floor(i/2)+.75)*H/6.6;g.fillStyle=q[1]?'#5dff7a':'#7f8782';g.font='700 '+(q[1]?40:38)+'px '+E5F();g.fillText(q[0],x,y,W*.44);});g.strokeStyle='#2a302c';g.lineWidth=3;g.strokeRect(6,6,W-12,H-12);});}}
 /* the speed screen = the earlier drawE5 (index.src.html) as it was: the user prefers it to a redrawn one (2026-12-20). Only its picture area (4,6)-(250,184) is shown; blue bar = the signal of the DS-ATC */
 const e5Fn=u=>(p,w)=>(w||500)+' '+Math.round(p*u)+'px "Chakra Petch","Hiragino Sans","Noto Sans JP",Arial,sans-serif';
 /* R5 cab (2026-12-22, user: 'put the speed meter back as before' + Railway Museum photos): one housing = labels 制限速度 / 速度計 | the earlier picture (drawE5, with the fine scale and 空線 / 本線ATC) | ATC and km/h digits */
@@ -6822,15 +6911,17 @@ function e5Head(g){const d=new Date(),w='#f4f7ff',t=fmtClock(G.time).split(':'),
   cm4T(g,String(Math.round(G.v*3.6)),620,134,78,w,'right',N,600);cm4T(g,'km/h',634,148,40,w,'left',N,600);cm4T(g,e5Ln(),800,134,56,w,'left',E5F(),600);cm4T(g,KP219(G.s).toFixed(1),1180,134,72,w,'right',N,600);cm4T(g,'km',1190,148,40,w,'left',N,600);g.restore();}
 /* side view of the ten cars, the arrow at the leading end; fill per car */
 /* 2026-12-24 (user: 17 cars on the screens while coupled): jt = number of cars in front of the joint between the mini and the E5 (0 = none), a nose on both sides of it */
-function e5Cars(g,x,y,cw,h,fill,nm,n=10,jt=0,rt=0){for(let i=0;i<n;i++){const a=x+i*cw+3,b=x+(i+1)*cw-3;g.fillStyle=fill;g.strokeStyle='#e8ecf4';g.lineWidth=3;g.beginPath();if(i===0||jt&&i===jt){g.moveTo(b,y);g.lineTo(a+cw*.55,y);g.quadraticCurveTo(a+cw*.2,y+h*.45,a,y+h*.8);g.lineTo(a,y+h);g.lineTo(b,y+h);}else if(i===n-1||jt&&i===jt-1){g.moveTo(a,y);g.lineTo(b-cw*.55,y);g.quadraticCurveTo(b-cw*.2,y+h*.45,b,y+h*.8);g.lineTo(b,y+h);g.lineTo(a,y+h);}else g.rect(a,y,b-a,h);g.closePath();g.fill();g.stroke();if(nm)cm4T(g,nm[i],(a+b)/2,y-24,jt?28:30,'#f4f7ff','center',CM4.nu,600);}
+/* regenerative brake at work (user 2026-12-24: no yellow for the air brake alone or with the brake off): not in the emergency brake, not below 15 km/h, where the air brake has taken over */
+function rgnOn(){return G.bn!==8&&!G.atcEB&&G.effB>.06&&G.v*3.6>=15;}
+function e5Cars(g,x,y,cw,h,fill,nm,n=10,jt=0,rt=0){if(nm&&!jt&&nm.length<n){cw=cw*n/nm.length;n=nm.length;}/* E4 has 8 cars, not 10 boxes */for(let i=0;i<n;i++){const a=x+i*cw+3,b=x+(i+1)*cw-3,s=nm&&nm[i]||'',tc=/^[TM]/.test(s)?s[0]==='T':n===7?i===1||i===5:n===17?(i<10?i===0||i===9:/E3/.test(MINIK(SV).k)?i===12||i===14:i===11||i===15):i===0||i===n-1;/* trailer cars have no motors: E5/E2/E7 the two ends, E6/E8 cars 12 and 16, E3-2000 cars 13 and 15, E4 by the names */g.fillStyle=tc&&(fill==='#25d84c'||fill==='#ffe06a')?'#f2f4f6':fill;g.strokeStyle='#e8ecf4';g.lineWidth=3;g.beginPath();if(i===0||jt&&i===jt){g.moveTo(b,y);g.lineTo(a+cw*.55,y);g.quadraticCurveTo(a+cw*.2,y+h*.45,a,y+h*.8);g.lineTo(a,y+h);g.lineTo(b,y+h);}else if(i===n-1||jt&&i===jt-1){g.moveTo(a,y);g.lineTo(b-cw*.55,y);g.quadraticCurveTo(b-cw*.2,y+h*.45,b,y+h*.8);g.lineTo(b,y+h);g.lineTo(a,y+h);}else g.rect(a,y,b-a,h);g.closePath();g.fill();g.stroke();if(nm)cm4T(g,nm[i],(a+b)/2,y-24,jt?28:30,'#f4f7ff','center',CM4.nu,600);}
   const X=rt?v=>2*x+n*cw-v:v=>v;g.fillStyle='#35e05a';g.beginPath();g.moveTo(X(x-(rt?40:58)),y+h*.6);g.lineTo(X(x-(rt?24:30)),y+h*.2);g.lineTo(X(x-(rt?24:30)),y+h*.45);g.lineTo(X(x-8),y+h*.45);g.lineTo(X(x-8),y+h*.75);g.lineTo(X(x-(rt?24:30)),y+h*.75);g.lineTo(X(x-(rt?24:30)),y+h);g.closePath();g.fill();}
 /* car 10 leads a down train, car 1 an up train */
 const e5Typ=()=>{const L=CAB4.d&&CAB4.d.unit?CAB4.d.unit.slice():['T1c','M2','M1','M2','M1k','M2','M1','M2','M1s','Tsc'];return CAB4.d&&CAB4.d.t2&&!UPD?L.reverse():L;};/* E2 / E3 / E4 as before; 2026-12-24 (cab list B10): car 1 left, car 10 right, arrow right on a down train (photos DSC_4185 / 4210), as on the right screen. Up train: arrow at the left end, assumed (no photo) */
 window.__e5d=()=>CAB4.d;window.__e5s=()=>({k:CAB4.k,err:CAB4.err,sv:SV,mk:MINIK,fo:FO6,ld:LD6,G,ST,SVCS,OWN});/* test hooks */
-function e5Mon(){const D=CAB4.d,n12=[1,2,3,4,5,6,7,8,9,10,11,12].map(String),w='#f4f7ff',y='#ffe94a',J=E5F(),N=CM4.nu,A=G.atc,eb=G.bn===8||G.atcEB,pw=!eb&&G.effT>.06&&G.effB<.06,br=G.effB>.06,nb=G.atcCmd>.05?(G.sys==='ATS'?'ATSB':'ATCB')+clamp(Math.round(G.atcCmd/2.7*7),1,7):'',bs=eb?'非常':G.bn>0?'B'+G.bn:nb,shut=G.door==='closed',C17=!D.e7&&FO6()>0;/* 17 cars until the mini is uncoupled */
+function e5Mon(){const D=CAB4.d,n12=[1,2,3,4,5,6,7,8,9,10,11,12].map(String),w='#f4f7ff',y='#ffe94a',J=E5F(),N=CM4.nu,A=G.atc,eb=G.bn===8||G.atcEB,pw=!eb&&G.effT>.06&&G.effB<.06,br=rgnOn(),nb=G.atcCmd>.05?(G.sys==='ATS'?'ATSB':'ATCB')+clamp(Math.round(G.atcCmd/2.7*7),1,7):'',bs=eb?'非常':G.bn>0?'B'+G.bn:nb,shut=G.door==='closed',C17=!D.e7&&FO6()>0;/* 17 cars until the mini is uncoupled */
   const k=[fmtClock(G.time),Math.round(G.v*3.6),(G.s/100)|0,G.pn,bs,Math.round(A.pat),pw,br,shut,C17,G.sys].join();
   e5Up(D.mon,k,g=>{e5Head(g);const R=(s,x,yy)=>cm4T(g,s,x,yy,50,w,'left',J,600),V=(s,x,yy)=>cm4T(g,s,x,yy,54,y,'left',N+','+J,600);R('ノッチ',30,252);V(G.pn>0?'P'+G.pn:'切',240,252);R('列番',30,326);V(trainNo(),240,326);if(G.sys!=='ATS'){R('ATC',30,400);V(Math.round(Math.min(A.pat,A.lim))+'km/h照査',240,400);}R('ブレーキ',720,252);V(bs,960,252);
-    R('戸じめ',30,540);if(C17){const cw=980/17,W=n=>n*cw,L=[];for(let i=1;i<18;i++)L.push(String(i));cm4T(g,MINIK(SV).k,260+W(13.5),452,38,w,'center',N,700);cm4T(g,'E5',260+W(5),452,38,w,'center',N,700);e5Cars(g,260,520,cw,62,shut?(pw?'#25d84c':br?'#ffe06a':'#f2f4f6'):'#0a0d16',L,17,10,!UPD);R('ユニット',30,690);g.fillStyle='#25d84c';g.fillRect(263,664,W(10)-6,22);g.fillRect(263+W(10),664,W(7)-6,22);for(let i=0;i<4;i++)cm4T(g,(i+1)+'U',260+W(10)*(i+.5)/4,716,40,w,'center',N,600);g.fillStyle='#6fb2e8';g.fillRect(0,880,1280,80);return;}cm4T(g,D.nm||(D.e7?'E7':D.e6?'E6':'E5'),720,462,38,w,'center',N,700);e5Cars(g,260,520,D.e7?81.6:D.e6?140:98,62,shut?(pw?'#25d84c':br?'#ffe06a':'#f2f4f6'):'#0a0d16',D.e7?(UPD?n12:n12.slice().reverse()):D.e6?['11','12','13','14','15','16','17']:e5Typ(),D.e7?12:D.e6?7:10,0,!D.e7&&!D.t2&&!UPD);if(D.e6||D.e7){g.fillStyle='#6fb2e8';g.fillRect(0,880,1280,80);return;}R('ユニット',30,690);g.fillStyle='#25d84c';g.fillRect(263,664,974,22);for(let i=0;i<4;i++)cm4T(g,(D.t2&&!UPD?4-i:i+1)+'U',260+122+i*245,716,40,w,'center',N,600);g.fillStyle='#6fb2e8';g.fillRect(0,880,1280,80);});
+    R('戸じめ',30,540);if(C17){const cw=980/17,W=n=>n*cw,L=[];for(let i=1;i<18;i++)L.push(String(i));cm4T(g,MINIK(SV).k,260+W(13.5),452,38,w,'center',N,700);cm4T(g,'E5',260+W(5),452,38,w,'center',N,700);e5Cars(g,260,520,cw,62,shut?(pw?'#25d84c':br?'#ffe06a':'#f2f4f6'):'#0a0d16',L,17,10,!UPD);R('ユニット',30,690);g.fillStyle='#25d84c';g.fillRect(263,664,W(10)-6,22);g.fillRect(263+W(10),664,W(7)-6,22);for(let i=0;i<4;i++)cm4T(g,(i+1)+'U',260+W(10)*(i+.5)/4,716,40,w,'center',N,600);g.fillStyle='#6fb2e8';g.fillRect(0,880,1280,80);return;}cm4T(g,D.nm||(D.e7?'E7':D.e6?'E6':'E5'),720,462,38,w,'center',N,700);e5Cars(g,260,520,D.e7?81.6:D.e6?140:98,62,shut?(pw?'#25d84c':br?'#ffe06a':'#f2f4f6'):'#0a0d16',D.e7?(UPD?n12:n12.slice().reverse()):D.e6?['11','12','13','14','15','16','17']:e5Typ(),D.e7?12:D.e6?7:10,0,!D.e7&&!D.t2&&!UPD);if(D.e6||D.e7){g.fillStyle='#6fb2e8';g.fillRect(0,880,1280,80);return;}R('ユニット',30,690);g.fillStyle='#25d84c';g.fillRect(263,664,974,22);for(let i=0,q=CAB4.k==='H4'?2:4;i<q;i++)cm4T(g,(D.t2&&!UPD?q-i:i+1)+'U',260+(i+.5)*980/q,716,40,w,'center',N,600);g.fillStyle='#6fb2e8';g.fillRect(0,880,1280,80);});
   /* right monitor as on the real E5 (hotel simulator photo): car numbers, two side views of the ten cars with a grid of cells in each car, blue band at the foot */
   /* right monitor redrawn after the hotel simulator photo (2026-12-21, user: still wrong): blue head at the top, car numbers, two thin line drawings of the ten cars (upper one ruled into small cells, lower one with a row of small squares), small labels at the left, thick light blue band at the foot. Cells white; red only for emergency */
   /* right screen = vehicle status, redrawn 2026-12-22 after the user's photo of the real E5 screens (prtimes): blue head, a row of boxed car numbers 1-10 with the arrow at the leading end, then two blocks of white status dots joined by lines (a ladder per row, one dot per car joint) with short labels on the left, the side view of the train with yellow car boxes between two dot rows, a legend, a blue band near the bottom. Labels are hard to read in the photo: ATC and S-TIMS are readable, the others are estimates */
@@ -7093,7 +7184,7 @@ const C234={on:'',T:{
     pj:[1100,840,2336,2048,2328,1955],card:[-.10,-.56],crz:[.265,.988,-.742],ato:[.80,.990,-.33],a:[1.333,1.347],
     lp:[410,1274,152,252,[514,1373],[514,1299]],key:[[[1629,1856],[1690,1867],[1701,1800],[1641,1790]],[[1707,1871],[1775,1883],[1785,1811],[1721,1802]]],
     wl:[[-.36,1.12,-.66],[.17,1.10,-.66]]},
-  e4:{nm:'E4',C:.30,sx:0,yd:1.058,top:1.293,dy:.08,bl:[-.36,.56],ml:[.21,.53],rl:[.38,.54],wa:[100,-100],wn:[[0,.908,-.418],[0,.908,-.418]],
+  e4:{nm:'E4',C:.30,sx:0,yd:1.058,top:1.293,dy:.16,bl:[-.36,.56],ml:[.21,.53],rl:[.38,.54],wa:[100,-100],wn:[[0,.908,-.418],[0,.908,-.418]],
     pj:[1024,750,2048,2048,2048,1790],card:[-.02,-.635],crz:[.353,1.061,-.736],ato:[.82,1.063,-.42],a:[1.333,1.347],
     lp:[480,1077,161,282,[589,1194],[591,1112]],key:[[[1745,1609],[1807,1615],[1822,1577],[1765,1573]],[[1836,1617],[1895,1628],[1906,1587],[1846,1581]]],
     wl:[[-.29,1.20,-.66],[.24,1.18,-.66]]},
@@ -7180,7 +7271,7 @@ async function e5oLoad(){
   const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   for(const c of h.cars){const g={};for(const k of ['o','b']){const q=c[k],w=new Int16Array(buf,q.p,q.nv*3),f=new Float32Array(q.nv*3);for(let i=0;i<f.length;i++)f[i]=w[i]/2000;
       g[k]={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(q.n,q.n+q.nv*6)),3,true),aU:new THREE.BufferAttribute(new Uint16Array(buf.slice(q.u,q.u+q.nv*4)),2,true),
-        aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}e5oFix(g.o,c.no);E5O.car[c.no]=g;if(c.no===1||c.no===10)e5oTip(g.o,c.no===10?1:-1);}
+        aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}e5oFix(g.o,c.no);e5oPl(g.b);E5O.car[c.no]=g;if(c.no===1||c.no===10)e5oTip(g.o,c.no===10?1:-1);}
   E5O.nl=h.layers;const N=1024,D=new Uint8Array(N*N*4*(h.layers+1)),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true});
   /* 2026-12-22: Image.decode() answers once per drawn frame (58 pictures = minutes on a slow device); bitmaps do not wait for frames, 3 layers read ahead */
   const pre={},get=f=>pre[f]||(pre[f]=fetch('car5/'+f).then(r=>r.blob()).then(q=>createImageBitmap(q))),pic=async f=>{const im=await get(f);delete pre[f];x.drawImage(im,0,0);im.close();return x.getImageData(0,0,N,N).data;};
@@ -7192,21 +7283,23 @@ async function e5oLoad(){
   E5O.mo=mk(false);E5O.mb=mk(true);if(H5N.size)E5O.hm=[mk(false,1),mk(true,1)];}
 /* deck floor of the model (layer 24, lower picture) is nearly black; photos of the E5 / H5 decks (Commons, looked at only) show a grey-brown speckled floor. Used outside and inside (e5int.js) */
 const E5FLR='if(LAY==24.&&UVY>.285)t5.rgb=mix(vec3(dot(t5.rgb,vec3(.333))),t5.rgb,.6)*5.;';
+/* 2026-12-24 (user: the car-number plates light by the same rule as the side displays): the digit plates of the delivered model (0.12 m squares beside the doors, y 2.963 / 3.083; car 10's picture is in layer 0, the others in 25-27) become class 6 */
+function e5oPl(b,sm=23/* layer of the no-smoking sign: 23 in the E5, 5 in the E2 */){const P=b.position.array,A=b.aA.array;for(let i=0;i<b.position.count;i++){const l=A[i*4],y=P[i*3+1];if(l!==sm&&A[i*4+2]===0&&(Math.abs(y-2.963)<.004||Math.abs(y-3.083)<.004)&&Math.abs(P[i*3])>1.55)A[i*4+2]=6;}}
 /* class of a face (aA.z): 0 paint, 1 self-lit, 2 the panels behind the window openings, 3 lamps and signs, 4 added light */
 function e5oPatch(sh,b){stPatch(sh);Object.assign(sh.uniforms,E5O.u);
   sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
-attribute vec2 aU,aD;attribute vec4 aA,aSt;attribute float aSg;varying vec2 vU5;varying vec3 vA5;`).replace('#include <begin_vertex>',`#include <begin_vertex>
-vU5=aU;vA5=aA.xzw;if(transformed.z<-12.2501)transformed.z=-12.25+(transformed.z+12.25)*(1.+2.*(aSg-floor(aSg+.5)));   /* gangway hood: as long as the gap to the next car (e5oGap) */ {float s=aA.y;bool op=aSt.x>.02,L=op&&aSt.y>0.,R=op&&aSt.y<0.;
+attribute vec2 aU,aD;attribute vec4 aA,aSt;attribute float aSg;varying vec2 vU5;varying vec3 vA5;varying float vL5;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vU5=aU;vA5=aA.xzw;vL5=step(aSg,12.5);   /* 13 = the seat signs are dark */ if(transformed.z<-12.2501)transformed.z=-12.25+(transformed.z+12.25)*(1.+2.*(aSg-floor(aSg+.5)));   /* gangway hood: as long as the gap to the next car (e5oGap) */ {float s=aA.y;bool op=aSt.x>.02,L=op&&aSt.y>0.,R=op&&aSt.y<0.;
 bool see=s<.5||(s<1.5?aSt.z>.5:s<2.5?aSt.z<-.5:s<3.5?L:s<4.5?!L:s<5.5?R:s<6.5?!R:s<7.5?aSt.w>.5:s<8.5?aSt.w<.5:s<13.5?abs(aSg-s)<.5:abs(aSt.z)<.5);
 if(!see)transformed=vec3(0.,1.,0.);else if(aD.x!=0.&&aD.y*aSt.y>0.)transformed.z+=aD.x*.001*aSt.x;}`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform mediump sampler2DArray uT;uniform float uNt;varying vec2 vU5;varying vec3 vA5;`)
+uniform mediump sampler2DArray uT;uniform float uNt;varying vec2 vU5;varying vec3 vA5;varying float vL5;`)
     .replace('#include <color_fragment>',`vec4 t5=texture(uT,vec3(vU5,floor(vA5.x+.5)));t5.a*=vA5.z/255.;float c5=floor(vA5.y+.5);if(c5<.5){float y5=dot(t5.rgb,vec3(.21,.72,.07));vec3 q5=mix(vec3(y5),t5.rgb,.86);q5.b*=1.-.16*clamp((q5.g-q5.r)*4.,0.,1.);t5.rgb=min(q5*1.3,vec3(1.05));}${b?'':'if(t5.a<.5)discard;'}
 ${E5FLR.replace(/LAY/g,'floor(vA5.x+.5)').replace(/UVY/g,'vU5.y')}
-bool w5=c5==2.;diffuseColor=vec4(c5==4.?vec3(0.):w5?t5.rgb*.035:t5.rgb,${b?'t5.a':'1.'});`)
-    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(c5==1.){material.roughness=1.;material.specularColor=vec3(0.);material.specularF90=0.;\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat=0.;\n#endif\n}')   /* 2026-12-22: the deck seen through the open door mirrored the sky (navy floor) */
+bool w5=c5==2.;diffuseColor=vec4(c5==4.?vec3(0.):w5?t5.rgb*.035:c5==6.?t5.rgb*.006*(1.-vL5):t5.rgb,${b?'t5.a':'1.'});`)
+    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(c5==1.||c5==6.){material.roughness=1.;material.specularColor=vec3(0.);material.specularF90=0.;\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat=0.;\n#endif\n}')   /* 2026-12-22: the deck seen through the open door mirrored the sky (navy floor) */
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=w5?.05:roughness;')
-    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=c5==2.?t5.rgb*vec3(1.,.93,.8)*mix(.012,.75,uNt):c5==3.?t5.rgb*mix(1.5,2.2,uNt):c5==1.?t5.rgb*mix(.35,.6,uNt):c5<.5?t5.rgb*.1*(1.-uNt):vec3(0.);')
+    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=c5==6.?t5.rgb*1.3*vL5:c5==2.?t5.rgb*vec3(1.,.93,.8)*mix(.012,.75,uNt):c5==3.?t5.rgb*mix(1.5,2.2,uNt):c5==1.?t5.rgb*mix(.35,.6,uNt):c5<.5?t5.rgb*.1*(1.-uNt):vec3(0.);')
     .replace('#include <premultiplied_alpha_fragment>',b?'if(c5==4.)gl_FragColor=vec4(t5.rgb*t5.rgb*mix(.25,.8,uNt),0.);else gl_FragColor.rgb*=gl_FragColor.a;':'');}
 function e5oInit(S){const X=S.n7={k:[],M:[],o:0,sd:0,dn:true,sp:[],c:null,t:0,v:0};for(let no=0;no<=10;no++)X.M.push(new THREE.Matrix4());
   for(let no=1;no<=10;no++){const L=[];for(const k of ['o','b']){const p=E5O.car[no][k],g=new THREE.BufferGeometry();for(const a of ['position','normal','aU','aA','aD'])g.setAttribute(a,p[a]);g.setIndex(p.ix);
@@ -7372,7 +7465,10 @@ function e7Door(c,e,sx,d){const C=c.src;if(!C.dr)return;const s=e>.001&&d<700?sx
   if(!s)return;const f=t=>t*t*(3-2*t),a=f(clamp(e/.15,0,1)),b=f(clamp((e-.12)/.88,0,1));for(const l of c.dg[s].lf){l.g.visible=e<.995;if(!l.g.visible)continue;l.g.matrix.makeTranslation(-s*l.i*a,0,l.dir*l.w*b);l.g.matrixWorldNeedsUpdate=true;}}
 /* side displays of the E6, 2026-12-24 (user: the model showed "super komachi", it must be the ordinary komachi): a picture of its own per set, drawn like the E5's (e5out.js sg5*). Layout and colours after a photo of a komachi 32 (ats-s.sakura.ne.jp, looked at only): red-pink field with the name and the number under it, destination in white, the class in green, the clover on car 11. Japanese / English 5 s each. Dot count and seconds as on the E5 (assumed) */
 function e6SgInit(o){const D=SG5.D,H=SG5.H*D,c=document.createElement('canvas');c.width=222*D;c.height=H*4;const g=o.sg={c,key:'',m:[0,1].map(()=>{const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.repeat.set(1,.25);return new THREE.MeshBasicMaterial({map:t,toneMapped:false});})};
-  for(const q of o.cars)q.gp.traverse(m=>{if(m.isMesh&&/^m(39|67)$/.test(m.material&&m.material.name||''))m.material=g.m[q.no===11?0:1];});}
+  for(const q of o.cars)q.gp.traverse(m=>{if(m.isMesh&&/^m(39|67)$/.test(m.material&&m.material.name||''))m.material=g.m[q.no===11?0:1];});
+  /* 2026-12-24 (user: the car-number plates light by the same rule as the side display): the model's plates (small quads at y 3.16-3.27 on the skin) get a self-lit copy of their picture, one per set */
+  g.pm=[];const C=[],n=new Map();for(const q of o.cars)q.gp.traverse(m=>{if(!m.isMesh||!m.material.map)return;const P=m.geometry.attributes.position;if(P.count>32)return;for(let i=0;i<P.count;i++){const x=Math.abs(P.getX(i)),y=P.getY(i);if(x<1.38||x>1.47||y<3.155||y>3.28)return;}C.push([m,q.no]);(n.get(m.material)||n.set(m.material,new Set()).get(m.material)).add(q.no);});
+  for(const [m,no] of C){const s=m.material;if(n.get(s).size>1)continue;/* a picture used on several cars is the no-smoking sign */const p=new THREE.MeshBasicMaterial({map:s.map,transparent:s.transparent,alphaTest:s.alphaTest,side:s.side,depthWrite:s.depthWrite,polygonOffset:s.polygonOffset,polygonOffsetFactor:s.polygonOffsetFactor,polygonOffsetUnits:s.polygonOffsetUnits,toneMapped:false});m.material=p;m.userData.plate=no;g.pm.push(p);}}
 function e6Sign(S,o){const L=S===OWN?SV:S.lab||{},G6=o.sg,up=(L.dest||(UPD?'\u6771\u4eac':''))==='\u6771\u4eac',nb=((L.name||'').match(/(\d+)\u53f7/)||[])[1]||'',ok=E5ICO.complete&&E5ICO.naturalWidth>0,key=[up,nb,ok,SFONT_OK].join('|');
   if(key!==G6.key){G6.key=key;const g=G6.c.getContext('2d'),{WH,GR}=SG5,PK=[214,22,98],J='700 #px "SimLcd","Hiragino Sans","BIZ UDGothic","Yu Gothic UI",sans-serif',JM='500 #px "Hiragino Sans","BIZ UDGothic","Yu Gothic UI","SimLcd",sans-serif',B='400 #px "SimDot","BIZ UDGothic","Hiragino Sans",sans-serif',E='600 #px "Helvetica Neue",Arial,sans-serif',EM='400 #px "Helvetica Neue",Arial,sans-serif';
     if(ok&&!SG5.ic){const c=document.createElement('canvas');c.width=36;c.height=18;const q=c.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(E5ICO,8,10,50,45,0,0,18,17);q.drawImage(E5ICO,78,10,44,45,18,0,18,17);SG5.ic=q.getImageData(0,0,36,18).data;}
@@ -7383,7 +7479,7 @@ function e6Sign(S,o){const L=S===OWN?SV:S.lab||{},G6=o.sg,up=(L.dest||(UPD?'\u67
       if(gr&&SG5.ic)for(let y=0;y<17;y++)for(let x=0;x<18;x++){const i=(y*36+x+18)*4/* the clover; the first 18 are the Gran Class emblem */,d=[SG5.ic[i],SG5.ic[i+1],SG5.ic[i+2]],c=d[1]>d[0]+50?[d[0]*.6+30,d[1],d[2]*.38]:d;if(Math.max(...c)>70)P.mix(148+x,29+y,c.map(v=>Math.min(255,v*1.35)),1);}
       sg5Put(g,P,0,r*SG5.H*SG5.D,27,5);}
     for(const m of G6.m)m.map.needsUpdate=true;}
-  const lit=(S.sfV||0)<16.6,en=performance.now()/1000%10<5?0:1;G6.m.forEach((m,i)=>{m.color.setHex(lit?0xffffff:0x121314);m.map.offset.y=(i*2+en)/4;});}
+  const lit=(S.sfV||0)<16.6,en=performance.now()/1000%10<5?0:1;G6.m.forEach((m,i)=>{m.color.setHex(lit?0xffffff:0x121314);m.map.offset.y=(i*2+en)/4;});for(const m of G6.pm)m.color.setHex(lit?0xffffff:0x121314);}
 /* one set of cars (own Object3D per set, geometry and materials shared) */
 function miniSet(S,k){S.mini=S.mini||{};if(S.mini[k])return S.mini[k];const M=MINI.M[k];if(M.kit)return S.mini[k]=kitSet(S,k);const o={k,cars:[],t:null};
   MINI.stG=MINI.stG||new THREE.BoxGeometry(.34,.035,.95);const sm=M.MT.steel||M.MT.lower||M.cars[0].parts[0].mat,DZ=MINIDZ[k]||{d:[]};
@@ -7400,7 +7496,9 @@ function miniZ10(){if(MINI.Z10==null){let m=0;const p=E5O.car[10]&&E5O.car[10].o
 function miniStep(S,v){S.sfV=v;const t=G.time,o=S.sfO=v<(S.sfO?7.5:6.4),d=S.sfT==null?-1:t-S.sfT;S.sfT=t;if(S.sf==null||d<0||d>20)S.sf=o?1:0;else S.sf=clamp(S.sf+(o?1:-1)*d/.7,0,1);return S.sf;}
 /* plate hinged under the door: hangs down inside the skin, swings up to level */
 function miniStepM(m,x,y,w,e){const M=MINI.M5||(MINI.M5=new THREE.Matrix4()),k=m.userData.sx;m.matrix.makeTranslation(k*x,y,m.userData.z);m.matrix.multiply(M.makeRotationZ(-k*(1-e)*Math.PI/2));m.matrix.multiply(M.makeTranslation(k*w/2,0,0));m.matrixWorldNeedsUpdate=true;}
-function miniPlace(S,o,s0,f,q,lamp11,st,sd,sf){const v=MINI.v,cp=camera.getWorldPosition(v[5]),zm=Math.tan(camera.fov*Math.PI/360)/.577,MT=MINI.M[o.k].MT;let u=0;if(o.kit)KIT.u.nt.value=Math.max(1-SKY.day,tunF);else if(o.sg)e6Sign(S,o);
+/* 2026-12-24 (user: no steps at the stations of the conventional-line sections): on the Yamagata / Akita pages the steps work only at the Shinkansen platform the line starts from */
+const miniConv=s=>{if(ROUTE.line!=='yamagata'&&ROUTE.line!=='akita')return false;const h=ST.find(q=>q.key==='fukushima'||q.key==='morioka');return !(h&&Math.abs(s-h.stopPos)<600);};
+function miniPlace(S,o,s0,f,q,lamp11,st,sd,sf){if(miniConv(s0))sf=0;const v=MINI.v,cp=camera.getWorldPosition(v[5]),zm=Math.tan(camera.fov*Math.PI/360)/.577,MT=MINI.M[o.k].MT;let u=0;if(o.kit)KIT.u.nt.value=Math.max(1-SKY.day,tunF);else if(o.sg)e6Sign(S,o);
   for(const c of o.cars){const sc=s0+q*(u+c.L/2),hb=Math.min(7.07,c.L/2-3);u+=c.L;
     n7At(sc+q*hb,f,v[0]);n7At(sc-q*hb,f,v[1]);v[2].subVectors(v[1],v[0]);const kz=clamp(v[2].length()/(2*hb),.96,1.05);v[2].normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}
     v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);const mid=v[0].add(v[1]).multiplyScalar(.5);c.gp.matrix.makeBasis(v[3],v[4],v[2].multiplyScalar(kz)).setPosition(mid);c.gp.matrixWorldNeedsUpdate=true;
@@ -7461,6 +7559,7 @@ function miniAn(a,f){const g=a.g,A=a.an;if(a.f===f)return;a.f=f;const M=MINI.M4|
 function e7Put(S,c,f,q,X){if(MINI.st.E7===3)return false;
   for(let no=1;no<=10;no++)for(const m of X.k[no])m.visible=false;for(const sp of X.sp)sp.visible=false;if(X.d)X.d.m.visible=false;if(X.d.m2)X.d.m2.visible=false;if(X.cp){X.cp.gear.visible=false;for(const m of X.cp.m)m.visible=false;}X.mc=false;S.cpv=0;
   const K7=(S===OWN?SV:S.lab)&&(S===OWN?SV:S.lab).e6?'E6':'E7';if(!miniLoad(K7)){miniHide(S);return true;}const o=miniSet(S,K7);miniHide(S,K7);
+  if(S!==OWN){const t=G.time;if(X.c!=null&&t>X.t){const v=Math.abs(c-X.c)/(t-X.t);if(v<120)X.v=v;}if(X.c==null||t!==X.t){X.c=c;X.t=t;}}   /* the speed of a passing train: its displays and plates go by it */
   S.mRear=X.dn?0:1;let s0=c-q*(25*4.5+miniZ10());if(S===OWN&&X.dn){let L=0;for(const x of o.cars)L+=x.L;s0=c+q*(25*4.5+miniZ10()-L);}/* own down train: the nose of car 12 where the E5's would be (FO220 puts the driver there) */
   miniPlace(S,o,s0,f,q,X.dn?1:2,X.psd?X.po:0,X.psd||null);return true;}   /* the car's +z looks toward Tokyo, the E5's away from it: x (and so the door side) is the other way round, hence psd without the minus of miniPut */
 MINI.t=()=>({OWN,camera,G,scene,renderer,P,STK,UPS,UP,PK,wl:s=>waitList(s)});   /* test hook */
@@ -7506,6 +7605,7 @@ async function kitParse(k,ab){const R=new Uint8Array(await new Response(new Blob
     for(const x in D){if(/^L\d/.test(x)||x==='p'||x==='g')continue;const J=join(D,[x]);V.L[x]={J,ge:J.geo()};}
     for(const [x,ds] of [['p',dk],['g',dg]]){const J=join(D,[x,...ds]);if(!J)continue;const L=V.L[x]={J,ge:J.geo()};if(ds.length){L.go={};L.lf={};for(const s of ['+','-']){L.go[s]=J.geo(y=>y===x||y[2]!==s);u.dr.forEach((d,i)=>{const nm='L'+i+s+(x==='g'?'g':'');if(D[nm])(L.lf[s]=L.lf[s]||[])[i]=J.geo(y=>y===nm);});}}}
     U.push(V);await kitIdle();}
+  if(k==='E4'){const a=H.pal.find(q=>q.n==='band'),b=H.pal.find(q=>q.n==='band_toki');if(a&&b)a.c=b.c;}
   const np=H.pal.length,T=new Float32Array(np*16);H.pal.forEach((p,i)=>T.set([...p.c,p.r,p.m,p.cc,p.cr,...p.e,p.f,p.w,0,0,0],i*16));const tex=new THREE.DataTexture(T,4,np,THREE.RGBAFormat,THREE.FloatType);tex.needsUpdate=true;
   const MT={o:kitMat(tex,{}),s:kitMat(tex,{s:1}),g:kitMat(tex,{t:1}),on:kitMat(tex,{e:1}),off:kitMat(tex,{e:0}),tl:kitMat(tex,{e:60})};MT.dk=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.25,envMap:typeof ENVT!=='undefined'?ENVT:null});/* cab screens and labels seen from outside: dark, the delivered pictures are not used (user 2026-12-22: only our own screens) */MT.sh=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   const pi=n=>H.pal.findIndex(p=>p.n===n);if(pi('lampref')>=0){const p=H.pal[pi('lampref')];MT.ref=new THREE.MeshStandardMaterial({color:new THREE.Color(...p.c.slice(0,3)),roughness:p.r,metalness:p.m,envMap:typeof ENVT!=='undefined'?ENVT:null,emissive:0xffffff});if(typeof stPatch==='function'){MT.ref.onBeforeCompile=sh=>stPatch(sh);MT.ref.customProgramCacheKey=()=>'kitref';}TRM.push(MT.ref);MT.refE=p.e;
@@ -7640,7 +7740,7 @@ function kmkShell(M,c,B){const T=B.map(()=>({1:[],'-1':[]})),v=[new THREE.Vector
       for(let i=0;i<B.length;i++){const q=B[i];if(z1<q[0]||z0>q[1]||y1<q[2]||y0>q[3])continue;T[i][s].push([X[a]*s,X[a+1],X[a+2],X[b]*s,X[b+1],X[b+2],X[d]*s,X[d+1],X[d+2]]);}}}
   return(i,s,y,z)=>{let m=0;for(const t of T[i][s]){const d=(t[5]-t[8])*(t[1]-t[7])+(t[7]-t[4])*(t[2]-t[8]);/* barycentric in (z,y) */const y1=t[1],z1=t[2],y2=t[4],z2=t[5],y3=t[7],z3=t[8],D=(y2-y3)*(z1-z3)+(z3-z2)*(y1-y3);if(Math.abs(D)<1e-10)continue;const a=((y2-y3)*(z-z3)+(z3-z2)*(y-y3))/D,b=((y3-y1)*(z-z3)+(z1-z3)*(y-y3))/D,g=1-a-b;if(a<-1e-4||b<-1e-4||g<-1e-4)continue;m=Math.max(m,a*t[0]+b*t[3]+g*t[6]);}return m;};}
 /* where: d = door, w = direction (z) toward the windows, o = metres from the door edge to the centre of the mark */
-async function kitMarks(M){const k=M.k,K=M.mk={geo:{}},big=k!=='E8',W=big?2048:1024,H=big?(k==='E7'?1024:1152):512,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;K.tx=tx;
+async function kitMarks(M){const k=M.k,full=k==='E3'||k==='E4'/* E7 / E8: number plates and side displays only */,K=M.mk={geo:{}},big=k!=='E8',W=big?2048:1024,H=big?(k==='E7'?1024:1152):512,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;K.tx=tx;
   const im=await KMK.at;let X=0,Y=0,R=0;const cell=(w,h)=>{if(X+w>W){X=0;Y+=R;R=0;}const r=[X,Y,w,h];X+=w;R=Math.max(R,h);if(Y+h>H)console.warn('kit marks: canvas full',k);return r;},in1=(r,p)=>[r[0]+p,r[1]+p,r[2]-2*p,r[3]-2*p],C={};
   if(k==='E7'){const r=cell(1028,720);kmkE7(g,im,r[0]+4,r[1]+4,2);C.logo=in1(r,4);}
   if(k==='E4'){const r=cell(1104,724);kmkMax(g,im,r[0]+4,r[1]+4,2,1.56);C.logo=in1(r,4);}
@@ -7655,9 +7755,9 @@ async function kitMarks(M){const k=M.k,K=M.mk={geo:{}},big=k!=='E8',W=big?2048:1
     if(k==='E7'){r=cell(284,312);g.drawImage(im,658,260,282,310,r[0],r[1],282,310);/* on the car: a dull bronze gold */const d=g.getImageData(r[0],r[1],284,310),a=d.data;for(let j=0;j<a.length;j+=4){const v=(a[j]+a[j+1]+a[j+2])/765;a[j]=60+128*v;a[j+1]=48+116*v;a[j+2]=26+62*v;}g.putImageData(d,r[0],r[1]);C.gc=[r[0]+2,r[1]+2,278,306];}}
   for(const c of M.cars){const jr=k!=='E7'||c.no===1||c.no===12,s=kmkNo(k,c.no),r=cell(k==='E7'||k==='E8'?300:340,k==='E8'?40:44),col=k==='E4'?'#8f93b4':'#74777c',x0=jr?58:4,w=Math.min(r[2]-x0-4,s.length*24.5);if(jr)kmkJR(g,im,r[0]+4,r[1]+6,46,28,col);kmkT(g,s,r[0]+x0,r[1]+34,w,28,'700 #px "Helvetica Neue",Arial,sans-serif',col);C['n'+c.no]=[r[0],r[1]+2,x0+w+4,36];}
   tx.needsUpdate=true;
-  const mk=(lit)=>{const m=lit?new THREE.MeshBasicMaterial({map:tx,toneMapped:false}):new THREE.MeshStandardMaterial({map:tx,roughness:.42,metalness:0,envMap:typeof ENVT!=='undefined'?ENVT:null,envMapIntensity:.7});Object.assign(m,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6});if(!lit){if(typeof stPatch==='function'){m.onBeforeCompile=sh=>stPatch(sh);m.customProgramCacheKey=()=>'kitmk';}TRM.push(m);}return m;};K.m=mk(0);if(k==='E4')K.ml=mk(1);
+  const mk=(lit)=>{const m=lit?new THREE.MeshBasicMaterial({map:tx,toneMapped:false}):new THREE.MeshStandardMaterial({map:tx,roughness:.42,metalness:0,envMap:typeof ENVT!=='undefined'?ENVT:null,envMapIntensity:.7});Object.assign(m,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6});if(!lit){if(typeof stPatch==='function'){m.onBeforeCompile=sh=>stPatch(sh);m.customProgramCacheKey=()=>'kitmk';}TRM.push(m);}return m;};K.m=mk(0);K.ml=mk(1);
   const LD=KMK.led=KMK.led||{};LD[k]={};
-  for(const c of M.cars){await kitIdle();const D=c.dr.slice().sort((a,b)=>a.z-b.z),Q=[],add=(n,z,y,w,h,lit)=>C[n]&&Q.push({r:C[n],z,y,w,h,lit}),led=kmkLed(M,c),two=D.length>1,mz=two?(D[0].z+D[D.length-1].z)/2:led?led.z:0;
+  for(const c of M.cars){await kitIdle();const D=c.dr.slice().sort((a,b)=>a.z-b.z),Q=[],add=(n,z,y,w,h,lit)=>C[n]&&(full||n==='p'+c.no)&&Q.push({r:C[n],z,y,w,h,lit:lit||n==='p'+c.no}),led=kmkLed(M,c),two=D.length>1,mz=two?(D[0].z+D[D.length-1].z)/2:led?led.z:0;
     /* the doors with their marks */
     for(const d of D){const w=Math.sign(mz-d.z)||1,at=o=>d.z+w*(d.hw+o),nose=led&&Math.abs(led.z-d.z)>9;
       if(k==='E7'){add('p'+c.no,at(.16),2.965,.125,.125);add('sm',at(.272),2.985,.086,.086);if(c.no===11||c.no===7)add('wh',at(.16),2.834,.125,.125);if(c.no===11)add('cl',at(.56),2.985,.257,.297);if(c.no===12)add('gc',at(.58),2.99,.266,.293);}
@@ -7701,10 +7801,10 @@ function kmkDraw(o,V,nx){const ok=E5ICO.complete&&E5ICO.naturalWidth>0,key=[V.nm
 function kmkInit(o){const c=o.dc=document.createElement('canvas');c.width=SG5.W*SG5.D;c.height=SG5.H*SG5.D*9;o.dt=new THREE.CanvasTexture(c);o.dt.colorSpace=THREE.SRGBColorSpace;o.dt.anisotropy=8;o.dm=new THREE.MeshBasicMaterial({map:o.dt,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6});}
 /* once per set and .1 s: what is shown now */
 function kmkTick(S,o){const t=performance.now();if(o.dT!=null&&t-o.dT<100)return;o.dT=t;const X=S.n7||{},V=o.V=kmkV(S,o.k);let nx=null;if(!V.e4){const a=X.M?sg5Nx(S,X):null;nx=a&&a[0]||null;if(V.mini&&X.dn){const F=ST.findIndex(q=>q.key==='fukushima');if(!nx||ST.findIndex(q=>q.name===nx)>F)nx='米沢';}}
-  kmkDraw(o,V,nx);o.dm.color.setHex((X.v||0)<16.6?0xffffff:0x121314);const T=t/1000%(nx?15:10);o.ph=V.e4?(T<5?0:2):T<5?0:T<10?1:2;}
+  kmkDraw(o,V,nx);const col=(X.v||0)<16.6?0xffffff:0x121314;o.dm.color.setHex(col);if(o.pm)o.pm.color.setHex(col);   /* number plates: the same rule as the display (user, 2026-12-24) */const T=t/1000%(nx?15:10);o.ph=V.e4?(T<5?0:2):T<5?0:T<10?1:2;}
 function kmkRow(o,no){const V=o.V,k=o.k;if(V.e4)return o.ph?2:no<4?1:0;if(o.ph===2)return 8;const g=k==='E7'?(no===12?1:no===11?0:posCls(V.ty,no,12)==='自由席'?3:2):no===11?0:2;return g*2+o.ph;}
 function kitDress(S,o,cc,nr){cc.upd=(S,o,c,d)=>{const K=o.M.mk,G=K&&K.geo[c.no];if(!G)return;
-    if(!c.mk){c.mk=[];if(!o.dc)kmkInit(o);G.forEach((ge,i)=>{if(!ge)return;const e=i===2?ge.clone():ge,m=new THREE.Mesh(e,i===2?o.dm:i?K.ml:K.m);m.matrixAutoUpdate=false;m.receiveShadow=i===0;m.renderOrder=i===2?1:2;m.name=['marks','plates','disp'][i];c.nr.add(m);m.updateMatrixWorld(true);if(i===2)c.dq=m;else c.mk.push(m);});}
+    if(!c.mk){c.mk=[];if(!o.dc)kmkInit(o);G.forEach((ge,i)=>{if(!ge)return;const e=i===2?ge.clone():ge,m=new THREE.Mesh(e,i===2?o.dm:i?o.pm||(o.pm=K.ml.clone())/* per set: lit by its own speed */:K.m);m.matrixAutoUpdate=false;m.receiveShadow=i===0;m.renderOrder=i===2?1:2;m.name=['marks','plates','disp'][i];c.nr.add(m);m.updateMatrixWorld(true);if(i===2)c.dq=m;else c.mk.push(m);});}
     for(const m of c.mk)m.visible=d<90;if(!c.dq)return;kmkTick(S,o);const r=kmkRow(o,c.no);if(c.dr!==r){c.dr=r;const u=c.dq.geometry.attributes.uv,q=K.geo[c.no][2].attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(5+q.getX(i)*174)/184,1-(r*58+3+(1-q.getY(i))*52)/(9*58));u.needsUpdate=true;}};}
 
 /* ---- E5 saloon interiors (Tohoku app, E5A only; 2026-12-22). Parts from tools/e5int.py -> car5/int.json + int_ao.jpg + int_seats.jpg (same binary layout as car/cars.json).
@@ -7771,8 +7871,11 @@ function e5sNotice(){const cv=document.createElement('canvas');cv.width=1024;cv.
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;E5S.M.n=e5sMat({map:t},.40);
   const X=[-1.299,-.811,-.323,.793,1.293];for(const fl of [0,1]){const P=[],U=[],N=[],C=[],q=(xc,w,y0,y1,v0,v1,ne)=>{const z=y=>ne?-(.1053+(y-.474)*.272):-(.1427+(y-.685)*.2304),c=[[xc+w/2,y0,0,v0],[xc-w/2,y0,1,v0],[xc-w/2,y1,1,v1],[xc+w/2,y1,0,v1]];for(const i of [0,1,2,0,2,3]){const e=c[i];P.push(e[0],1.28+e[1],z(e[1]));U.push(fl?1-e[2]:e[2],e[3]);N.push(0,-.225,-.974);C.push(.62,.62,.62);}};
     for(const x of X){q(x,.152,.727,.773,1-300/1080,1);q(x,.152,.703,.7185,1-440/1080,1-334/1080);q(x,.318,.464,.668,0,1-441/1080,1);}const G=new THREE.BufferGeometry();for(const [n,a,k] of [['position',P,3],['uv',U,2],['normal',N,3],['color',C,3]])G.setAttribute(n,new THREE.Float32BufferAttribute(a,k));E5I.P[fl?'s_row_nu':'s_row_n']={o:G,m:E5S.M.n};}}
+/* 2026-12-24 (user: the black grip box on the window-side corner may pinch in a little where it meets the seat): only the two window grips of row_g (|x| > 1.2), narrowed toward their own middle at the foot (to .72 of the width and depth), full size again from 6.5 cm up. The aisle parts of row_g are not touched */
+function e5sPinch(P){if(!P)return;const A=P.o.attributes.position;for(const s of [-1,1]){let x0=9,x1=-9,z0=9,z1=-9,y0=9;const I=[];for(let i=0;i<A.count;i++){const x=A.getX(i);if(x*s<1.2)continue;I.push(i);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,A.getZ(i));z1=Math.max(z1,A.getZ(i));y0=Math.min(y0,A.getY(i));}
+  const cx=(x0+x1)/2,cz=(z0+z1)/2;for(const i of I){const k=.77+.23*clamp((A.getY(i)-y0-.022)/.043,0,1);A.setX(i,cx+(A.getX(i)-cx)*k);A.setZ(i,cz+(A.getZ(i)-cz)*k);}}A.needsUpdate=true;P.o.computeVertexNormals();P.o.computeBoundingSphere();}
 function e5sLoad(){if(E5S.st)return;E5S.st=1;const cl=e5sTex('car5/e5s_cloth.png',[5,14]);E5S.M.b=e5sMat({map:e5sTex('car5/e5s_weave.jpg'),normalMap:cl,normalScale:new THREE.Vector2(.7,.7)},.60,.9);E5S.M.p=e5sMat({},.62);
-  const F=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject('no file'));Promise.all([F('car5/e5s_seat.bin'),F('car5/e5s_room.bin').catch(()=>null)]).then(async([b,c])=>{while(E5I.st==='load')await new Promise(r=>setTimeout(r,50));e5sParse(b,'s_');e5sNotice();if(c){e5sRoom();e5sParse(c,'s_');}E5S.st=2;E5I.no=0;}).catch(e=>console.warn('e5s',e));}
+  const F=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject('no file'));Promise.all([F('car5/e5s_seat.bin'),F('car5/e5s_room.bin').catch(()=>null)]).then(async([b,c])=>{while(E5I.st==='load')await new Promise(r=>setTimeout(r,50));e5sParse(b,'s_');e5sPinch(E5I.P.s_row_g);e5sNotice();if(c){e5sRoom();e5sParse(c,'s_');}E5S.st=2;E5I.no=0;}).catch(e=>console.warn('e5s',e));}
 /* polished floor: soft mirror of the two light bands (|x| .53-.77, y 3.43), worked out per pixel in the frame of the car; only the aisle is open to them, between the seats it fades */
 function e5sGloss(m){const f=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{f(sh,r);
   sh.vertexShader=sh.vertexShader.replace('void main() {','varying vec3 vE5p,vE5c;\nvoid main() {').replace('#include <project_vertex>','#include <project_vertex>\n{mat4 m5=modelMatrix;\n#ifdef USE_INSTANCING\nm5=m5*instanceMatrix;\n#endif\nvE5p=position;vE5c=(inverse(m5)*vec4(cameraPosition,1.)).xyz;}');
@@ -8544,7 +8647,7 @@ S24F.nagaoka=o=>{const {box,roofOf,sy}=o,P=s24Tag(sy.p,''),y=roofOf(o.arr.find(a
 /* Tsubame-Sanjo: red-brown patch of the floor under the benches */
 S24F.tsubamesanjo=o=>{const {box}=o,F=s24Tag(0x8a5a50,'tile');NTH.each(o,(a,p,m)=>{for(const z of p.benches)box(m.x,1.254,z+m.dz,Math.min(2.2,m.w-2.6),.012,3.4,F);});};
 /* Niigata: red and white marks at eye height on the columns */
-S24F.niigata=o=>{const {box}=o,A=s24Tag(0xc8402f,''),B=s24Tag(0xf1f1ec,'');NTH.cols(o,(x,z)=>{box(x,2.95,z,.38,.12,.38,A);box(x,3.07,z,.38,.12,.38,B);});};
+S24F.niigata=o=>{const {box}=o,A=s24Tag(0xc8402f,''),B=s24Tag(0xf1f1ec,'');const last={};NTH.cols(o,(x,z)=>{if(x in last&&Math.abs(z-last[x])<44)return;last[x]=z;box(x,2.95,z,.38,.12,.38,A);box(x,3.07,z,.38,.12,.38,B);});};
 
 /* ---- 2026-12-24 (joesta): positions by car number and the looks after photos (looked at only; URLs in w/joesta/log.md) ----
    car 1 = Tokyo end (+z); a 12-car train stands about the middle of the platform: car n centred at 162.5-25n. Waiting-room cars: third-party blog text; benches, machines and exact metres assumed. */
@@ -8885,7 +8988,7 @@ function place29(t){const E=T29.act=[];
   for(const X of E){const m=X.m;if(!m)continue;const r=ahead29(X)[0]-m.s;if(r<12000){if(r<3){m.s=Math.max(X.S[X.k].x,m.s+r-3);m.v=0;}else m.v=Math.min(m.v,fi268(m.C.F,r)*.98/3.6);X.x=m.s;X.v=m.v;}
     const n=rs268(m.v*3.6)+GRADK*m.C.g(m.s);m.eT=Math.max(0,n);m.eB=m.bD=m.v>0?Math.max(0,-n):m.C.B(5,0);tim29(X,m,t);}
   for(const X of E)row29(X,t);}
-function stop29(X,j,t){const q=X.S[j];X.dw=j;X.k=Math.max(0,j-1);X.m=null;X.x=q.x;X.v=0;X.ta=t;X.td=q.dep==null?null:Math.max(q.dep,t+(j?50:20));if(X.td!=null&&X.tr.lab.cars===17&&q.st===cut29(X.tr.lab)){const D=DAY270();X.td=Math.max(X.td,td29(X.tr.lab,!UPD,t+D,q.dep+D,D)-D);}X.delay=Math.max(0,q.dep==null?t-q.arr:X.td-q.dep);if(q.dep!=null)ste29(X,j);if(T29.log&&j)T29.log.push(['a',X,j,t-q.arr]);}
+function stop29(X,j,t){const q=X.S[j];X.dw=j;X.k=Math.max(0,j-1);X.m=null;X.x=q.x;X.v=0;X.ta=t;X.td=q.dep==null?null:Math.max(q.dep,t+(j?(typeof dw30==='function'?dw30(X.tr.lab):50):20));if(X.td!=null&&X.tr.lab.cars===17&&q.st===cut29(X.tr.lab)){const D=DAY270();X.td=Math.max(X.td,td29(X.tr.lab,!UPD,t+D,q.dep+D,D)-D);}X.delay=Math.max(0,q.dep==null?t-q.arr:X.td-q.dep);if(q.dep!=null)ste29(X,j);if(T29.log&&j)T29.log.push(['a',X,j,t-q.arr]);}
 function opt29(dt){if(!SV||G.mode!=='run')return;const t=G.time-DAY270(),O=chk271();if(T29.O!==O.S29||!O.S29||T29.sv!==SV||T29.t==null||t<T29.t-.01||t>T29.t+dt+1){T29.sv=SV;T29.t=t;place29(t);T29.O=O.S29;return;}T29.t=t;
   const E=T29.act;
   for(const X of opl29()){if(X.on||X.fin||t<X.S[0].arr)continue;const q=X.S[0];if(q.lx!=null&&E.some(Y=>Y.dw>=0&&Y.S[Y.dw].st===q.st&&Y.S[Y.dw].lx===q.lx))continue;X.on=true;stop29(X,0,t);E.push(X);E.sort((a,b)=>b.x-a.x);}
@@ -9117,7 +9220,7 @@ function asp30(){const L=sig30();if(S30.asp&&Math.abs(G.time-S30.at)<.5)return S
 function red30(){const B=TRF.block;if(!B)return null;if(!B.sg&&B.d<=0&&G.v<.1)return B.d;const L=sig30(),bt=G.s+B.gap;let x=null;for(const q of L){if(q.s>bt)break;if(q.s>G.s-5)x=q.s;}return x!=null?x-20-G.s:B.d;}
 
 /* ---- 2. ATS-P patterns. Brake of the pattern 2.2 km/h/s on the level, less on a falling grade; speed patterns act 5 km/h over the limit (both estimates: no data of the real ones) ---- */
-const DP30=2.2,OV30=5;
+const DP30=2.2,OV30=10;   /* 2026-12-24 user: ATS-P acts at limit + 10 (real check speeds are set per place and not published; +10 is the figure given for ATS-Ps) */
 function dec30(x,d){let g=Math.min(0,gradeAt(x),gradeAt(x+d*.5),gradeAt(x+d));return clamp(2.5+GRADK*g,.8,DP30);}
 const pat30=(vt,d,a)=>d<=0?vt:Math.sqrt(vt*vt+7.2*a*d);
 /* at x: lim limit; pr pattern that brakes, pt its lower speed, pk kind (v speed, r red signal, o overrun of the stop); pl pattern to drive by, tg its lower speed */
@@ -9134,14 +9237,14 @@ function upd30(){const s=G.s,v=G.v,vk=v*3.6,A=G.atc,E=G.eb30,rd=red30(),c=cur30(
   A.lim=c.lim;A.pat=c.pl;A.nextLim=c.nl;A.nextDist=c.nd;A.sig30=false;A.was30=false;A.target=c.pl<c.lim-.01?c.tg:0;A.tgS=A.target;A.stopPat=false;A.pre=TRF.block;A.dyn=c.pl<c.lim-.01;A.sig=A.sigB=0;A.latT=-1;const st=G.stopSt;if(st)A.stopDist=st.stopPos-s;
   G.sigShown=null;G.sigDisp=null;G.sigWas=null;G.sigTg=-1;G.sigLim=999;
   /* 5 s before the pattern: one stroke of the bell and the lamp */
-  const wn=v>0&&vk>5&&!S30.brk&&vk>q.w;if(wn&&!S30.warn&&G.time-S30.wt>4){FX.bell++;S30.wt=G.time;}S30.warn=wn||!!S30.brk&&S30.brk!=='o'&&S30.brk!=='e';A.yokoku=S30.warn;
+  const wn=v>0&&vk>5&&!S30.brk&&(vk>q.w||vk>c.w-5);if(wn&&!S30.warn&&G.time-S30.wt>4){FX.bell++;S30.wt=G.time;}S30.warn=wn||!!S30.brk&&S30.brk!=='o'&&S30.brk!=='e';A.yokoku=S30.warn;
   /* counted .8 s ahead: the power is still on while the brake builds up, the speed went .8 km/h over the pattern (2026-12-24) */
   if(!S30.brk&&v>0&&vk+clamp(G.acc||0,0,3)*.8>c.pr){S30.brk=c.pk;S30.to=c.pt;G.cruise=false;G.sbN=(G.sbN||0)+1;if(c.pk!=='o')FX.bell++;}
   /* a speed pattern lets go by itself at its speed; a red signal (and the overrun) not before the train stands and the driver has put the brake in */
   else if(S30.brk==='v'){if(c.pk!=='v'&&vk>c.pr)S30.brk=c.pk;else if(vk<=Math.min(c.lim,Math.max(S30.to,c.pk==='v'?Math.min(c.pt,c.pr-OV30):0)))S30.brk='';}
   else if((S30.brk==='r'||S30.brk==='o')&&v===0&&(G.bn>0||G.auto||G.ato>0))S30.brk='';
   if(E.st===2){S30.brk='e';G.cruise=false;if(v>0&&!G.atcEB){G.atcEB=true;G.atcCount++;}}else if(S30.brk==='e')S30.brk='';
-  G.atcBrake=!!S30.brk;A.stopBrk=G.atcBrake&&S30.brk!=='r';}   /* red signal: the brake follows the pattern down to the stop (full brake stood 110 m before the signal) and stays on until the train stands */
+  G.atcBrake=!!S30.brk;A.stopBrk=G.atcBrake;}   /* red signal: the brake follows the pattern down to the stop (full brake stood 110 m before the signal) and stays on until the train stands */
 
 /* ---- 3. EB, 4. dead sections ---- */
 function dead30(){if(S30.dead)return S30.dead;const L=[];for(const p of ROUTE.power||[]){if(/dead/i.test(p.type||''))L.push([p.start,p.end]);else if(p.deadSection!=null)L.push([p.deadSection,p.deadSection+8]);}
@@ -9156,7 +9259,7 @@ function pre30(dt){const E=G.eb30||(G.eb30={t:0,st:0}),b=bst30(),at=G.v<=.01&&!!
   if(G.sys!=='ATS'||G.auto||G.ato>0){if(E.st<2)E.t=E.st=0;}
   else if(E.st===2){}
   else if(E.st===1){E.t+=dt;if(E.t>=65){E.st=2;FX.toast='EB 非常ブレーキ　停車したら EB を押して戻してください';}}
-  else if(G.v*3.6>=15){E.t+=dt;if(E.t>=60){E.st=1;FX.bell++;}}else E.t=0;
+  else if(G.v*3.6>=15){E.t+=dt;if(E.t>=60){E.st=1;if(!(typeof levEbOk==='function'&&levEbOk()))FX.bell++;}}else E.t=0;
   /* dead section under the pantograph? */
   const x=G.s-PWOFF30,d=Math.max(G.v*dt,0);let D=false;for(const p of dead30())if(x+d>=p[0]&&x<=p[1])D=true;
   if(!G.auto&&!(G.ato>0)&&G.v>0)for(const p of dead30())if(S30.tell!==p[0]&&p[0]-x<Math.max(300,G.v*12)&&p[0]>x){S30.tell=p[0];if(G.pn>0)FX.toast='この先 死電区間　力行を切ってください';}
@@ -9218,11 +9321,22 @@ function spd30(g,u,F,vk){const R=(x,y,w,h)=>g.fillRect(x*u,y*u,w*u,h*u),T=(t,x,y
     const t=q[0],n=t.length>5?[t.slice(0,4),t.slice(4)]:[t];g.font=F(n[1]?16.5:20,700);n.forEach((a,k)=>T(a,x+w/2,y+h/2+.8+(n[1]?(k-.5)*18:0)));});
   g.textAlign='left';}
 /* ---- 2, 3. the switch and the EB button ---- */
+/* the EB key on the desk (user 2026-12-24): F81's panel pictures of the E3 and the E6 (so the E8 too) have it, right of the confirm knob under the watch. Its place = the middle of the key in the picture, thrown from the picture's eye onto the model */
+const EB30P={H3:[1395,1580],H6:[1364,1583],H8:[1364,1583]};
+function eb30Key(){const D=CAB4.d,p=D&&D.root&&EB30P[CAB4.k];if(!p)return null;if(D.eb30)return D.eb30;
+  const T=THREE,c=D.t2&&D.t2.pj||[1470,840],o=new T.Vector3(D.e6?.135:0,1.45,D.e6?.034:0),q=o.clone().add(new T.Vector3((p[0]-c[0])/1580,-(p[1]-c[1])/1580,-1));D.root.updateMatrixWorld(true);
+  const a=D.root.localToWorld(o),b=D.root.localToWorld(q),rc=new T.Raycaster(a,b.sub(a).normalize());rc.camera=camera;const h=rc.intersectObject(D.root,true).find(v=>v.face&&v.object.visible&&v.object.material&&!(v.object.material.opacity<.5));if(!h)return null;
+  const nr=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(nr.dot(rc.ray.direction)>0)nr.negate();
+  const mat=()=>new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,toneMapped:false}),m=new T.Mesh(new T.PlaneGeometry(.06,.055),mat()),f=new T.Mesh(new T.PlaneGeometry(.038,.034),mat());f.renderOrder=5;m.add(f);m.name='eb30 key';
+  D.root.add(m);m.position.copy(D.root.worldToLocal(h.point.clone().addScaledVector(nr,.003)));m.updateMatrixWorld(true);m.lookAt(h.point.clone().addScaledVector(nr,1));return D.eb30=m;}
+function eb30Tap(e){if(curView()!=='cab'||G.mode!=='run'||G.paused)return false;const m=eb30Key();if(!m)return false;const r=renderer.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);m.updateMatrixWorld(true);if(!rc.intersectObject(m,false).length)return false;
+  const f=m.children[0].material;m.userData.t=performance.now();f.color.setHex(0xffffff);f.opacity=.45;setTimeout(()=>{f.opacity=0;},180);if(AE&&AE.sw)AE.sw(true);op30();return true;}
+function eb30Upd(now){if(curView()!=='cab')return;const m=eb30Key();if(!m||performance.now()-(m.userData.t||-1e9)<200)return;const E=G.eb30,st=E&&G.sys==='ATS'?E.st:0,f=m.children[0].material;f.color.setHex(0xffb21e);f.opacity=st===1&&now%700<450?.55:st===2?.4:0;}
 function ui30(){if(S30.ui)return S30.ui;const e=document.createElement('style');e.textContent=
   '#ops237 #b30s.need,#ops237 #b30e.need{background:var(--warn);border-color:var(--warn);color:#231c00;opacity:1}#ops237 #b30e.em{background:#e23b2e;border-color:#e23b2e;color:#fff;opacity:1}';document.head.appendChild(e);
   const mk=(id,t,f)=>{const b=document.createElement('button');b.className='lamp';b.id=id;b.textContent=t;b.hidden=true;b.addEventListener('click',f);(OPS237.el||$('lamps')).appendChild(b);return b;};
   return S30.ui={s:mk('b30s','ATC',()=>sw30()),e:mk('b30e','EB',()=>ebKey30())};}
-function hud30(now){const U=ui30(),run=G.mode==='run',at=run&&G.v<=.01&&!!G.atStation&&G.atStation===bst30(),P=run&&G.sys==='ATS',nd=at&&need30()!==G.sys,E=G.eb30||{st:0},fl=now%700<450,h=(o,v)=>{if(o.hidden!==v)o.hidden=v;},c=(o,n,v)=>o.classList.toggle(n,!!v);
+function hud30(now){eb30Upd(now);if(typeof levEb==='function')levEb(G.mode==='run'&&!G.paused&&G.sys==='ATS'&&!!G.eb30&&G.eb30.st>0);const U=ui30(),run=G.mode==='run',at=run&&G.v<=.01&&!!G.atStation&&G.atStation===bst30(),P=run&&G.sys==='ATS',nd=at&&need30()!==G.sys,E=G.eb30||{st:0},fl=now%700<450,h=(o,v)=>{if(o.hidden!==v)o.hidden=v;},c=(o,n,v)=>o.classList.toggle(n,!!v);
   h(U.s,!at);const t=G.sys==='ATS'?'ATS-P':'ATC';if(U.s.textContent!==t)U.s.textContent=t;c(U.s,'need',nd&&fl);
   h(U.e,!(P&&E.st>0));c(U.e,'need',E.st===1&&fl);c(U.e,'em',E.st===2);
   const lb=(id,a,b)=>{const e=$(id),x=G.sys==='ATS'?b:a;if(e.textContent!==x)e.textContent=x;};lb('lAtc','ATCブレーキ','ATS-Pブレーキ');lb('lEb','ATC非常','EB非常');
@@ -9230,6 +9344,7 @@ function hud30(now){const U=ui30(),run=G.mode==='run',at=run&&G.v<=.01&&!!G.atSt
 
 /* ---- 5. the lone E6 / E8 as own train (MINI30, route.train): its nose stands at G.s, the eye 9.3 m behind (FO220). k = metres along the line (as in the route data), page = G.s of the page ---- */
 function loc30(v){return !!v&&/^[LF]$/.test(v.type||'');}
+function dw30(v){return ROUTE.train==='E8'&&loc30(v)?20:50;}
 function lab30(){const v=SVCS.find(q=>!loc30(q))||SVCS[0]||{type:'N'};return {type:v.type,dest:UPD?SYD.end[0]:'東京',cars:7,e7:1,e6:1};}
 const km30=p=>UPD?LKM-p:p,L30=149;
 /* switchback (Omagari): beyond it car 11 leads down trains, before it car 17. Up trains the other way round: in both directions the leader is car 11 once the switchback is behind the train. Lines without one: car 17 leads down, car 11 up */
@@ -10180,7 +10295,7 @@ async function e2Load(k){if(E2V.st[k])return;E2V.st[k]=1;try{
   for(const c of h.cars){const g={};for(const t of ['o','b']){const q=c[t];if(!q||!q.ni)continue;const w=new Int16Array(buf,q.p,q.nv*3),f=new Float32Array(q.nv*3);for(let i=0;i<f.length;i++)f[i]=w[i]/2000;
       g[t]={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(q.n,q.n+q.nv*6)),3,true),aU:new THREE.BufferAttribute(new Uint16Array(buf.slice(q.u,q.u+q.nv*4)),2,true),aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}R.car[c.no]=g;}
   /* where the lamps are: middle of the lit head / tail faces on each side of the two nose cars */
-  R.lp={};for(const no of [1,10])for(const st of [1,2]){const B=[[9,-9,9,-9,99,-99],[9,-9,9,-9,99,-99]];for(const t of ['o','b']){const p=R.car[no][t];if(!p)continue;for(let i=0;i<p.aA.count;i++){if(p.aA.getY(i)!==st)continue;const x=p.position.getX(i),y=p.position.getY(i),q=p.position.getZ(i),b=B[x>0?1:0];b[0]=Math.min(b[0],x);b[1]=Math.max(b[1],x);b[2]=Math.min(b[2],y);b[3]=Math.max(b[3],y);b[4]=Math.min(b[4],q);b[5]=Math.max(b[5],q);}}R.lp[no+'|'+st]=B.map(b=>b[1]<b[0]?null:[(b[0]+b[1])/2,(b[2]+b[3])/2,no===10?b[5]:b[4]]);}
+  for(const c of h.cars)if(R.car[c.no]&&R.car[c.no].b)e5oPl(R.car[c.no].b,5);   /* number plates light as the side displays */R.lp={};for(const no of [1,10])for(const st of [1,2]){const B=[[9,-9,9,-9,99,-99],[9,-9,9,-9,99,-99]];for(const t of ['o','b']){const p=R.car[no][t];if(!p)continue;for(let i=0;i<p.aA.count;i++){if(p.aA.getY(i)!==st)continue;const x=p.position.getX(i),y=p.position.getY(i),q=p.position.getZ(i),b=B[x>0?1:0];b[0]=Math.min(b[0],x);b[1]=Math.max(b[1],x);b[2]=Math.min(b[2],y);b[3]=Math.max(b[3],y);b[4]=Math.min(b[4],q);b[5]=Math.max(b[5],q);}}R.lp[no+'|'+st]=B.map(b=>b[1]<b[0]?null:[(b[0]+b[1])/2,(b[2]+b[3])/2,no===10?b[5]:b[4]]);}
   const N=1024,arr=async(p,n,al)=>{const D=new Uint8Array(N*N*4*n),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true}),get=f=>fetch('car2/'+f).then(r=>{if(!r.ok)throw f;return r.blob();}).then(createImageBitmap),A=new Set(al);
     for(let l=0;l<n;l+=3){const J=[];for(let i=l;i<Math.min(n,l+3);i++){const m=String(i).padStart(2,'0');J.push(get('e2'+p+'_c'+m+'.png'),A.has(i)?get('e2'+p+'_a'+m+'.png'):null);}const I=await Promise.all(J);
       for(let i=0;i<I.length;i+=2){const o=(l+i/2)*N*N*4;x.drawImage(I[i],0,0);I[i].close();D.set(x.getImageData(0,0,N,N).data,o);if(I[i+1]){x.drawImage(I[i+1],0,0);I[i+1].close();const a=x.getImageData(0,0,N,N).data;for(let j=0;j<a.length;j+=4)D[o+j+3]=a[j];}}}
@@ -10381,6 +10496,267 @@ e7Put=(old=>function(S,c,f,q,X){const r=old(S,c,f,q,X),own=S===OWN,L=own?SV:S.la
   const o=emuSet(S,k);emuHide(S,k);const od=own||X.dn!==UPD,m=od?1:-1,N=own?c+126.4:od?c+(UPD?120.955:270.955):c+125-(UPD?270.955:129.045);o.dbg={N,m,L,po:X.po,psd:X.psd,own,S};
   emuPlace(S,o,L,N,m,f,X.psd?X.po:0,zs=>zs===-q?X.psd:-X.psd);return true;})(e7Put);
 }
+
+/* ---- Sendai Shinkansen platforms, dense version (trial, 2026-12-24) ----
+   Added on top of the station of sta22 / sta24, into the same group (S22.g): dropped with it, built only near Sendai. Off with SAVE.sdn300=false.
+   After photos of the platforms (looked at only, nothing copied; w/sendai/log.md): plate girders with hexagonal holes, purlins, cable ladders, white conduits, rows of tubes,
+   ribbed white side walls, black departure boards with a round clock, cream columns with speakers and cameras, stands, posters. All adverts and names on them are made up.
+   All light is baked: MeshBasicMaterial with a shade per face and height; the evening is a tint of the materials plus a picture of the low sun on floor and wall.
+   Station frame: x across (arr[j].x), y above rail, z along (+z = toward Tokyo on the down page). */
+const SDN={key:'sendai',U:null};
+function sdn300(st,q,cr,g,fr,P){
+  if(SAVE.sdn300===false||st.key!==SDN.key)return;const sy=S24[q.key];if(!sy)return;const t0=performance.now();
+  const T=THREE,{sg,C}=cr,H=q.length/2,Y=1.25,X=Math.max(...cr.arr.map(a=>Math.abs(a.x)+a.w/2))+.2,plats=cr.arr.filter(a=>a.info);
+  const yc=x=>sy.y[0]+(sy.y[1]-sy.y[0])*(1-Math.min(1,Math.abs(x)/X));
+  /* model -> scene: a frame every metre, the rest along its direction */
+  const W=(x,y,z)=>{const zr=Math.round(z),f=fr(zr);return P(f,sg*(x+C),y,-sg*(z-zr));};
+  const lin=c=>[Math.pow((c>>16&255)/255,2.2),Math.pow((c>>8&255)/255,2.2),Math.pow((c&255)/255,2.2)];
+  /* ---- triangle bins: kind -> chunk -> arrays ---- */
+  const BIN={solid:[],lamp:[],ads:[],glow:[]},CH=105,bin=(k,z)=>{const i=Math.max(0,Math.min(3,Math.floor((z+H)/CH)));return BIN[k][i]||(BIN[k][i]={p:[],c:[],u:[]});};
+  function quad(k,v,col,sh,uv){const b=bin(k,(v[0][2]+v[2][2])/2),p=v.map(a=>W(a[0],a[1],a[2])),c=lin(col);for(const i of [0,1,2,0,2,3]){b.p.push(...p[i]);const s=Array.isArray(sh)?sh[i]:sh;b.c.push(c[0]*s,c[1]*s,c[2]*s);if(uv)b.u.push(...uv[i]);}}
+  /* box by centre and size; faces shaded by where they look; ao = darker at the foot; long boxes are cut along the curve */
+  function box(x,y,z,w,h,l,col,o){o=o||{};if(l>10.5){const n=Math.ceil(l/10);for(let i=0;i<n;i++)box(x,y,z-l/2+l/n*(i+.5),w,h,l/n+.02,col,o);return;}
+    const k=o.k||'solid',x0=x-w/2,x1=x+w/2,y0=y-h/2,y1=y+h/2,z0=z-l/2,z1=z+l/2,m=o.m==null?1:o.m,ft=o.ao?.66:1,S=s=>s*m,side=(s)=>[S(s*ft),S(s*ft),S(s),S(s)];
+    if(!o.nb)quad(k,[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],col,S(k==='solid'?.62:1));
+    if(!o.nt)quad(k,[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],col,S(1.06));
+    quad(k,[[x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1]],col,side(.86));quad(k,[[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]],col,side(.86));
+    if(!o.ne){quad(k,[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],col,side(.76));quad(k,[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],col,side(.76));}}
+  const col=(a)=>a;
+  /* ---- picture atlas: posters, signs, departure boards ---- */
+  const AW=2048,AH=1024,cv=document.createElement('canvas');cv.width=AW;cv.height=AH;const c2=cv.getContext('2d'),J='"Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",sans-serif',JS2='"Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif';
+  const R=(x,y,w,h,c)=>{c2.fillStyle=c;c2.fillRect(x,y,w,h);},tx=(v,x,y,s,c,al,mx,f)=>{c2.fillStyle=c;c2.font='bold '+s+'px '+(f||J);c2.textAlign=al||'center';c2.textBaseline='middle';c2.fillText(v,x,y,mx);};
+  const rect=(x,y,w,h)=>({x,y,w,h,uv(){const a=x/AW,b=(x+w)/AW,c=1-(y+h)/AH,d=1-y/AH;return [[a,c],[b,c],[b,d],[a,d]];}});
+  /* 8 made-up adverts 512 x 256 (two rows of four) */
+  let rs=7;const rnd=()=>{rs=(Math.imul(rs,1664525)+1013904223)>>>0;return rs/4294967296;};
+  const ADS=[['杜のあかり温泉','雪見の湯、仙台から40分','#1d3557','#f1e9d2',0],['ずんだ日和','枝豆から手づくり','#6ea84f','#fffbe8',1],['みちのく冬まつり','12月20日から2月14日','#8d2b2b','#ffe7b0',2],['北の海鮮 まつ波','駅前通り 朝11時から','#0f5f78','#ffffff',3],
+    ['青葉ゼミナール','冬期講習 受付中','#f4f1e8','#1b4d8a',1],['こけし珈琲','焙煎したての一杯','#4a3326','#f3dcb8',0],['ひかり通り商店街','歳末大売り出し','#d98c1f','#201a12',2],['星見高原スキー場','ナイター営業 21時まで','#20263f','#cfe3ff',3]];
+  const AD=ADS.map((a,i)=>{const r=rect((i%4)*512,Math.floor(i/4)*256,512,256),[t,s,bg,fg,pat]=a;R(r.x,r.y,512,256,bg);c2.save();c2.beginPath();c2.rect(r.x,r.y,512,256);c2.clip();c2.globalAlpha=.22;c2.fillStyle=fg;
+    if(pat===0)for(let k=0;k<6;k++){c2.beginPath();c2.arc(r.x+400+k*9,r.y+250-k*6,190-k*30,0,7);c2.fill();}
+    if(pat===1)for(let k=0;k<70;k++){c2.beginPath();c2.arc(r.x+rnd()*512,r.y+rnd()*256,4+rnd()*16,0,7);c2.fill();}
+    if(pat===2)for(let k=0;k<12;k++){c2.beginPath();c2.moveTo(r.x+256,r.y+300);c2.arc(r.x+256,r.y+300,420,Math.PI+k*.26,Math.PI+k*.26+.11);c2.fill();}
+    if(pat===3)for(let k=0;k<3;k++){c2.beginPath();c2.moveTo(r.x,r.y+256);for(let x=0;x<=512;x+=32)c2.lineTo(r.x+x,r.y+170+k*26+Math.sin(x*.02+k*2)*26);c2.lineTo(r.x+512,r.y+256);c2.fill();}
+    c2.globalAlpha=1;c2.restore();c2.strokeStyle=fg;c2.lineWidth=3;c2.strokeRect(r.x+14,r.y+14,484,228);tx(t,r.x+256,r.y+108,62,fg,'center',460,i%2?J:JS2);tx(s,r.x+256,r.y+184,30,fg,'center',450);return r;});
+  /* small plates */
+  const plate=(x,y,w,h,bg,draw)=>{const r=rect(x,y,w,h);R(x,y,w,h,bg);draw&&draw(r);return r;};
+  const PL={num:{},ped:plate(0,512,256,128,'#f7c81e',r=>{tx('足元注意',128,r.y+46,46,'#1d1d1d');tx('Watch your step',128,r.y+98,26,'#1d1d1d');}),
+    nosm:plate(256,512,256,128,'#f4f4f2',r=>{c2.strokeStyle='#c92a2a';c2.lineWidth=12;c2.beginPath();c2.arc(r.x+64,r.y+64,44,0,7);c2.moveTo(r.x+33,r.y+33);c2.lineTo(r.x+95,r.y+95);c2.stroke();tx('終日禁煙',r.x+180,r.y+46,34,'#222');tx('No smoking',r.x+180,r.y+90,22,'#222');}),
+    wc:plate(512,512,256,128,'#1f2b36',r=>{tx('← のりかえ口',r.x+128,r.y+42,34,'#fff');tx('↓ 出口 Exit',r.x+128,r.y+92,34,'#ffd33c');}),
+    map:plate(768,512,256,384,'#eef1ee',r=>{R(r.x,r.y,256,58,'#137a4c');tx('駅構内のご案内',r.x+128,r.y+30,28,'#fff');for(let k=0;k<9;k++){R(r.x+18,r.y+78+k*32,220,3,'#9aa69e');R(r.x+22+rnd()*130,r.y+86+k*32,30+rnd()*60,16,['#7fb08f','#d9b45c','#8aa6c8','#c98f86'][k&3]);}}),
+    tt:plate(1024,512,256,384,'#fbfbf8',r=>{R(r.x,r.y,256,46,'#223a5e');tx('発車時刻表',r.x+128,r.y+24,26,'#fff');for(let k=0;k<13;k++){R(r.x+10,r.y+56+k*25,236,1,'#999');tx(String(6+k),r.x+26,r.y+69+k*25,16,'#111');for(let m=0;m<6;m++)if(rnd()>.25)tx(String(Math.floor(rnd()*10))+Math.floor(rnd()*10),r.x+66+m*32,r.y+69+k*25,15,rnd()>.6?'#b8324a':'#1a6b45');}})};
+  for(let i=0;i<6;i++){const n=['11','12','13','14','仙台','Sendai'][i];PL.num[n]=plate(1280+i*128,512,128,i<4?128:256,'#146c45',r=>{if(i<4){tx(n,r.x+64,r.y+54,66,'#fff');tx('番線',r.x+64,r.y+106,24,'#fff');}else if(i===4){tx('仙',r.x+64,r.y+70,76,'#fff');tx('台',r.x+64,r.y+170,76,'#fff');}else{c2.save();c2.translate(r.x+64,r.y+128);c2.rotate(Math.PI/2);tx(n,0,0,58,'#fff');c2.restore();}});}
+  /* ---- roof: plate girders with hexagonal holes between the chords, over the whole width ---- */
+  const GC=0xc8cbc7;
+  for(let z=-H+4;z<H-2;z+=8){for(const s of [-1,1]){const n=Math.round(X/.95),dx=X/n;
+      for(let i=0;i<n;i++){const a=s*i*dx,b=s*(i+1)*dx,lo=Math.min(a,b),hi=Math.max(a,b),m=(lo+hi)/2,at=(x,v)=>yc(x)-.85+.75*v;   /* v 0 bottom chord .. 1 top */
+        const O=[[lo,0],[m,0],[hi,0],[hi,.5],[hi,1],[m,1],[lo,1],[lo,.5]],rx=.27,I=[[-.5,-.8],[0,-.8],[.5,-.8],[1,0],[.5,.8],[0,.8],[-.5,.8],[-1,0]].map(h=>[m+h[0]*rx,.5+h[1]*.33]);
+        for(let k=0;k<8;k++){const j=(k+1)%8,v=[O[k],O[j],I[j],I[k]].map(e=>[e[0],at(e[0],e[1]),z]);quad('solid',v,GC,v.map(e=>.7+.22*(e[1]-yc(e[0])+.85)).concat());}
+        /* lips of the hole */
+        for(let k of [1,3,5,7]){const j=(k+2)%8,u=I[k],w=I[j];quad('solid',[[u[0],at(u[0],u[1]),z-.05],[w[0],at(w[0],w[1]),z-.05],[w[0],at(w[0],w[1]),z+.05],[u[0],at(u[0],u[1]),z+.05]],0x878c8a,.8);}}
+      for(let i=0;i<4;i++){const a=s*X*i/4,b=s*X*(i+1)/4;for(const v of [-.86,-.09]){quad('solid',[[a,yc(a)+v,z-.14],[b,yc(b)+v,z-.14],[b,yc(b)+v,z+.14],[a,yc(a)+v,z+.14]],GC,.7);for(const e of [-.14,.14])quad('solid',[[a,yc(a)+v-.03,z+e],[b,yc(b)+v-.03,z+e],[b,yc(b)+v+.03,z+e],[a,yc(a)+v+.03,z+e]],GC,.9);}}}}
+  /* purlins, braces, deck joints */
+  for(let x=-X+.9;x<X-.5;x+=1.65){box(x,yc(x)-.05,0,.09,.14,H*2,0xcfd2cf,{nt:1,ne:1,m:.92});}
+  /* white conduits and cable ladders hung under the girders */
+  const ladder=(x,y,w)=>{for(const d of [-1,1])box(x+d*w/2,y,0,.035,.07,H*2,0x9ea3a4,{ne:1});for(let z=-H+.3;z<H;z+=.55)quad('solid',[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y,z+.05],[x-w/2,y,z+.05]],0x8d9294,.75);
+    for(const [d,c3] of [[-.12,0x2d3134],[-.02,0x3a3d40],[.11,0xc9cbc6]])box(x+d*w*1.6,y+.025,0,.05,.045,H*2,c3,{ne:1,nt:1});for(let z=-H+2;z<H;z+=8)for(const d of [-1,1])box(x+d*(w/2+.02),(y+yc(x)-.85)/2,z,.025,yc(x)-.85-y,.025,0x777c7e,{ne:1});};
+  for(const a of plats){ladder(a.x-a.w/2+.75,5.78,.42);ladder(a.x+a.w/2-.75,5.78,.42);
+    for(const d of [-.55,.55,.72])box(a.x+d,6.02,0,.07,.07,H*2,0xe4e5e0,{ne:1});}
+  for(const s of [-1,1]){ladder(s*(X-.55),5.5,.5);for(let i=0;i<3;i++)box(s*(X-.16),4.25+i*.13,0,.06,.06,H*2,i===1?0x50555a:0xc9cbc6,{ne:1});}
+  /* tubes: a middle row over each platform and short cross fittings between */
+  const tube=(x,y,z,lx,lz)=>{box(x,y+.06,z,lx+.08,.07,lz+.08,0xe6e8e4);box(x,y,z,lx,.05,lz,0xfffbee,{k:'lamp',ne:0});};
+  for(const a of plats)for(let z=-H+3;z<H-3;z+=4){tube(a.x,5.62,z,.16,2.5);if(Math.round((z+H)/4)%2)for(const d of [-1,1])tube(a.x+d*(a.w/2-2.35),5.55,z,1.15,.14);box(a.x,6.0,z,.03,.7,.03,0x9a9ea0,{ne:1});}
+  for(let x of [-X+2.2,X-2.2])for(let z=-H+6;z<H-4;z+=8)tube(x,6.3,z,.16,2.3);
+  /* ---- side walls: ribbed white metal above the glass, sill, pipes, posters ---- */
+  for(const s of [-1,1]){const wx=s*(X-.1),yg=Y+sy.w.g,top=sy.y[0]+.02;for(let z=-H+.25;z<H;z+=.5)box(wx-s*.045,(yg+.15+top)/2,z,.05,top-yg-.25,.17,0xdfe1de,{nb:1,nt:1,m:1.02});
+    box(wx-s*.09,Y+sy.w.h-.05,0,.16,.11,H*2,0xb9bfbe,{ne:1});box(wx-s*.085,.95,0,.07,.55,H*2,0x8f918b,{ne:1});
+    let n=s<0?0:3;for(let z=-H+8;z<H-6;z+=8){if(Math.round((z+H)/8)%4===0)continue;const xx=wx-s*.19,y0=Y+.45,y1=Y+1.95;box(xx+s*.04,(y0+y1)/2,z,.05,y1-y0+.12,3.12,0x9ea4a6);
+      const ad=AD[(n++*3)%8],U=ad.uv(),a=z-1.5*s,b=z+1.5*s;quad('ads',[[xx,y0,a],[xx,y0,b],[xx,y1,b],[xx,y1,a]],0xffffff,1,U);
+      box(xx-s*.03,y1+.16,z,.12,.05,2.2,0x5b6063);box(xx-s*.05,y1+.13,z,.08,.03,2.0,0xfff6da,{k:'lamp'});}}
+  /* a picture on a plane facing along -x/+x or -z/+z */
+  const picX=(r,x,y,z,w,h,d)=>quad('ads',[[x,y-h/2,z+d*w/2],[x,y-h/2,z-d*w/2],[x,y+h/2,z-d*w/2],[x,y+h/2,z+d*w/2]],0xffffff,1,r.uv());
+  const picZ=(r,x,y,z,w,h,d)=>quad('ads',[[x-d*w/2,y-h/2,z],[x+d*w/2,y-h/2,z],[x+d*w/2,y+h/2,z],[x-d*w/2,y+h/2,z]],0xffffff,1,r.uv());
+  /* ---- on the platforms ---- */
+  const solid=(x,z,w,l)=>s22Solid([x,1.9,z,w,1.2,l,0]);
+  const nums=[['11','12'],['13','14']];let adn=1;
+  plats.forEach((a,pi)=>{const p=a.info,dz=p.localZ||0,h=p.length/2,x=a.x,free=z=>p.fixtures.every(f=>Math.abs(f.z-z)>6)&&Math.abs(z-p.room)>6&&p.vending.every(v=>Math.abs(v-z)>1)&&p.benches.every(v=>Math.abs(v-z)>2);
+    let k=0;for(let z0=-h+4;z0<h-2;z0+=8){if(!free(z0))continue;k++;const z=z0+dz,top=yc(x)-.8;
+      /* the column of sta24 stands here (0.36 square): base plate, conduit, and what hangs on it */
+      box(x,Y+.06,z,.5,.12,.5,0x8d908c,{ao:1});box(x,Y+.36,z,.42,.46,.42,0x6f7573,{ao:1,nt:0});
+      box(x+.2,(Y+top)/2,z+.175,.03,top-Y,.04,0x9b9f9c,{ne:1});
+      for(const d of [-1,1])picX(PL.num[nums[pi][d<0?0:1]],x+d*.186,Y+1.72,z,.3,.3,d);
+      if(k%3===1){for(const d of [-1,1])picZ(PL.num['仙台'],x,Y+2.35,z+d*.186,.26,.52,d);box(x-.245,Y+.95,z,.12,.3,.2,0xb52a2c);box(x-.31,Y+.95,z,.012,.08,.12,0xf4f4f2);}
+      if(k%3===2){for(const d of [-1,1]){box(x+d*.3,4.35,z,.24,.06,.06,0x7c8082);box(x+d*.5,4.3,z,.26,.3,.3,0xc9ccc8);box(x+d*.645,4.3,z,.03,.24,.24,0x4a4f52);box(x+d*.66,4.3,z,.01,.1,.1,0x23272a);}}
+      if(k%4===3){const s=(k%8===3)?1:-1;box(x,4.95,z+s*.45,.06,.06,.6,0x9da0a0);box(x,4.84,z+s*.72,.14,.16,.2,0xeeeeea);box(x,4.83,z+s*.83,.09,.09,.02,0x15181b);}
+      if(k%5===0){box(x,Y+1.15,z+.215,.3,.42,.07,0xd8dbd8);box(x,Y+1.24,z+.254,.16,.1,.012,0x1e8f55,{k:'lamp'});}}
+    /* posters on the outer faces of the stair parapets */
+    for(const f of p.fixtures)if(f.kind==='stairs'){const z=f.z+dz;for(const d of [-1,1]){const xx=x+d*1.375;for(const [o,r] of [[-2.6,AD[(adn++*5)%8]],[2.4,AD[(adn++*5)%8]]]){box(xx-d*.008,Y+.55,z+o,.012,.78,1.5,0x3d4245);picX(r,xx,Y+.55,z+o,1.42,.71,d);}picX(PL.ped,xx,Y+.82,z-4.4,.5,.25,d);}
+      picZ(PL.wc,x,Y+.66,z+5.12,1.2,.6,1);}
+    /* stands with the station plan / time table, sorted waste, benches' neighbours */
+    let m=0;for(let z0=-h+12;z0<h-10;z0+=8){if(!free(z0)||!free(z0+4)||!free(z0-4))continue;m++;const z=z0+4+dz;if(!free(z0+4))continue;
+      if(m%3===1){const d=m%2?1:-1;box(x,Y+1.12,z,.1,1.3,1.0,0x2f3437,{ao:1});for(const s of [-1,1])picX(m%6===1?PL.map:PL.tt,x+s*.056,Y+1.16,z,.8,1.14,s);box(x,Y+.24,z,.08,.48,.08,0x50565a);box(x,Y+.03,z,.4,.06,.7,0x50565a);solid(x,z,.4,1.1);}
+      else if(m%3===2){for(let i=0;i<3;i++){const zz=z-.46+i*.46;box(x,Y+.5,zz,.42,.98,.44,0xb9bfbd,{ao:1});box(x,Y+1.02,zz,.46,.07,.46,[0x2a64b8,0x2f9a55,0xd08a1c][i]);for(const s of [-1,1])box(x+s*.214,Y+.74,zz,.008,.1,.22,0x17191b);}solid(x,z,.46,1.42);}}
+    /* floor: drain covers and manholes (flat) */
+    for(let z0=-h+7;z0<h-4;z0+=11.5){const z=z0+dz;if(p.fixtures.some(f=>Math.abs(f.z-z0)<6))continue;box(x+((Math.round(z0)&1)?1.5:-1.6),Y+.009,z,.5,.006,.5,0x7b7e7a,{ne:0,m:1});box(x+((Math.round(z0)&1)?1.5:-1.6),Y+.013,z,.34,.004,.34,0x666a67);}
+    /* signal heads and mirrors at both ends */
+    for(const e of [-1,1]){const z=dz+e*(h-1.2);for(const d of [-1,1]){const xx=x+d*(a.w/2-.55);box(xx,Y+1.55,z,.09,3.1,.09,0x8b9092,{ao:1});box(xx,Y+3.25,z,.34,.56,.26,0x1a1d20);for(const s of [-1,1])box(xx,Y+3.36,z+s*.14,.14,.14,.02,d<0?0x2bd06a:0xf0a020,{k:'lamp'});}}});
+  /* ---- the pictures that change ---- */
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
+  /* ---- shade on the floor: contact shadows from everything solid, wear, drains; a second picture: light ---- */
+  const MW=2048,MH=256,mk=f=>{const c=document.createElement('canvas');c.width=MW*f;c.height=MH*f*plats.length;c.getContext('2d').scale(f,f);return c;},sc=mk(1),s=sc.getContext('2d'),ec=mk(.5),e=ec.getContext('2d'),lc=mk(.5),l=lc.getContext('2d');
+  const rects=[];{const seen=new Set();for(const list of S22.ht.values())for(const r of list){if(seen.has(r))continue;seen.add(r);rects.push(r);}}
+  plats.forEach((a,pi)=>{const p=a.info,dz=p.localZ||0,h=p.length/2,w=a.w,x0=a.x-w/2,U=z=>(z-dz+h)/(2*h)*MW,V=x=>pi*MH+(x-x0)/w*MH,ku=MW/(2*h),kv=MH/w;
+    for(const c of [s,e,l]){c.save();c.beginPath();c.rect(0,pi*MH,MW,MH);c.clip();}
+    /* contact shadows: each soft step is filled once over all footprints, so overlapping ones do not turn black */
+    for(let i=0;i<6;i++){const m=.3-i*.055;s.fillStyle='rgba(20,22,26,.065)';s.beginPath();for(const r of rects){const cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,rw=r[1]-r[0]-.44,rl=r[3]-r[2]-.44;if(cx<x0||cx>x0+w||Math.abs(cz-dz)>h||rw>w*.8||rl<=0||rw<=0)continue;s.roundRect(U(cz-rl/2-m),V(cx-rw/2-m),(rl+2*m)*ku,(rw+2*m)*kv,Math.max(1,m*kv));}s.fill();}
+    /* grime: specks, gum spots, a darker walking line */
+    for(let i=0;i<1000;i++){const u=rnd()*MW,v=pi*MH+rnd()*MH,d=rnd();s.fillStyle=d<.05?'rgba(30,28,26,.3)':'rgba(70,62,52,'+(.02+rnd()*.035)+')';s.beginPath();s.ellipse(u,v,d<.05?.7:1+rnd()*5,d<.05?1.6:2+rnd()*9,0,0,7);s.fill();}
+    for(const d of [-1,1]){const g2=s.createLinearGradient(0,V(a.x+d*1.9)-26,0,V(a.x+d*1.9)+26);g2.addColorStop(0,'rgba(60,55,48,0)');g2.addColorStop(.5,'rgba(60,55,48,.09)');g2.addColorStop(1,'rgba(60,55,48,0)');s.fillStyle=g2;s.fillRect(0,V(a.x+d*1.9)-26,MW,52);}
+    /* lamp pools (light picture) */
+    for(let z=-h+3;z<h-3;z+=4){const u=U(z+dz),v=V(a.x);for(const o of [0,-(w/2-1.6),w/2-1.6]){const vv=v+o*kv,g2=l.createRadialGradient(0,0,0,0,0,1);g2.addColorStop(0,o?'rgba(255,244,214,.11)':'rgba(255,244,214,.16)');g2.addColorStop(1,'rgba(255,244,214,0)');l.save();l.translate(u,vv);l.scale(2.4*ku,1.5*kv);l.fillStyle=g2;l.beginPath();l.arc(0,0,1,0,7);l.fill();l.restore();}}
+    /* low evening sun from the west windows (-x on the down page's frame): slanting stripes between the mullions */
+    const west=pi===0?1:.55;for(let z=-h-4;z<h;z+=2){const u=U(z+dz),sk=2.6*ku,g2=e.createLinearGradient(0,pi*MH,0,pi*MH+MH);g2.addColorStop(0,'rgba(255,150,60,'+.62*west+')');g2.addColorStop(.55,'rgba(255,140,55,'+.36*west+')');g2.addColorStop(1,'rgba(255,130,50,'+.08*west+')');e.fillStyle=g2;
+      e.beginPath();e.moveTo(u,pi*MH);e.lineTo(u+1.25*ku,pi*MH);e.lineTo(u+1.25*ku+sk,pi*MH+MH);e.lineTo(u+sk,pi*MH+MH);e.fill();}
+    for(const r of rects){const cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2;if(cx<x0+1||cx>x0+w-1||Math.abs(cz-dz)>h||r[1]-r[0]>2.5||r[3]-r[2]>4)continue;const u=U(cz),v=V(cx),len=4.2;e.save();e.globalCompositeOperation='destination-out';e.fillStyle='rgba(0,0,0,.8)';e.beginPath();e.moveTo(u-.22*ku,v);e.lineTo(u+.22*ku,v);e.lineTo(u+.22*ku+len*.75*ku,v+len*.6*kv);e.lineTo(u-.22*ku+len*.75*ku,v+len*.6*kv);e.fill();e.restore();}
+    for(const f of p.fixtures)for(const c of [s,e,l]){if(f.kind==='ev')continue;c.clearRect(U(f.z+dz-5.05),V(a.x-1.33),10.1*ku,2.66*kv);}
+    for(const c of [s,e,l])c.restore();});
+  const own=[];
+  function decal(canvas,y,blend,order){const pos=[],uv=[];plats.forEach((a,pi)=>{const p=a.info,dz=p.localZ||0,h=p.length/2,n=Math.ceil(2*h/5),x0=a.x-a.w/2,x1=a.x+a.w/2,va=1-pi/plats.length,vb=1-(pi+1)/plats.length;
+      for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,z0=dz-h+2*h*u0,z1=dz-h+2*h*u1,q4=[W(x0,y,z0),W(x0,y,z1),W(x1,y,z1),W(x1,y,z0)],t4=[[u0,va],[u1,va],[u1,vb],[u0,vb]];for(const k of [0,1,2,0,2,3]){pos.push(...q4[k]);uv.push(...t4[k]);}}});
+    const B=new T.BufferGeometry();B.setAttribute('position',new T.Float32BufferAttribute(pos,3));B.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+    const m=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,blending:blend,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});const mm=new T.Mesh(B,m);mm.renderOrder=order;mm.frustumCulled=false;g.add(mm);own.push(mm);return mm;}
+  const SH=decal(sc,1.2585,T.NormalBlending,1),LP=decal(lc,1.259,T.AdditiveBlending,2),EV=decal(ec,1.2595,T.AdditiveBlending,3);
+  /* the sun on the inside of the east wall */
+  {const wc=document.createElement('canvas');wc.width=256;wc.height=128;const c=wc.getContext('2d'),g2=c.createLinearGradient(0,0,0,128);g2.addColorStop(0,'rgba(255,150,70,0)');g2.addColorStop(.35,'rgba(255,150,70,.75)');g2.addColorStop(1,'rgba(255,120,50,.55)');c.fillStyle=g2;
+    for(let i=0;i<4;i++){c.beginPath();c.moveTo(i*64,128);c.lineTo(i*64+40,128);c.lineTo(i*64+58,0);c.lineTo(i*64+18,0);c.fill();}
+    const map=new T.CanvasTexture(wc);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;const pos=[],uv=[];for(let z=-H;z<H-1;z+=8){const x=X-.33,q4=[W(x,Y+.1,z),W(x,Y+.1,z+8),W(x,6.6,z+8),W(x,6.6,z)],t4=[[0,0],[1,0],[1,1],[0,1]];for(const k of [0,1,2,0,2,3]){pos.push(...q4[k]);uv.push(...t4[k]);}}
+    const B=new T.BufferGeometry();B.setAttribute('position',new T.Float32BufferAttribute(pos,3));B.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const mm=new T.Mesh(B,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));mm.renderOrder=3;g.add(mm);own.push(mm);SDN.wall=mm;}
+  const wallSun=SDN.wall;
+  /* ---- meshes ---- */
+  const MS={solid:new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),lamp:new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}),ads:new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide})};
+  let tris=0;for(const k of ['solid','lamp','ads'])for(const b of BIN[k]){if(!b||!b.p.length)continue;const B=new T.BufferGeometry();B.setAttribute('position',new T.Float32BufferAttribute(b.p,3));B.setAttribute('color',new T.Float32BufferAttribute(b.c,3));if(k==='ads')B.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));B.computeBoundingSphere();tris+=b.p.length/9;const m=new T.Mesh(B,MS[k]);g.add(m);own.push(m);}
+  /* ---- time of day: the light of the hour on everything that is not a lamp or a lit board ---- */
+  const base=new Map();g.traverse(o=>{const m=o.material;if(!m||base.has(m)||m===MS.lamp||(m.emissiveIntensity>1.2)||o===SH||o===LP||o===EV||o===wallSun)return;base.set(m,{c:m.color.clone(),e:m.emissive?m.emissive.clone():null,env:m.envMapIntensity});});
+  const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};let lk='';
+  function light(){const tod=SAVE.tod!=null&&G.mode==='run'?SAVE.tod:(((G.time||0)/3600)%24+24)%24,eve=sm(15.2,16.3,tod)*(1-sm(17.9,18.8,tod)),night=Math.max(sm(17.6,19,tod),1-sm(5,6.5,tod));const k=eve.toFixed(2)+night.toFixed(2);if(k===lk)return;lk=k;
+    const tr=1-.1*eve-.12*night,tg=1-.28*eve-.13*night,tb=1-.48*eve-.11*night;
+    for(const [m,o] of base){m.color.setRGB(o.c.r*tr,o.c.g*tg,o.c.b*tb);if(o.e)m.emissive.setRGB(o.e.r*tr,o.e.g*tg,o.e.b*tb);if(m===MS.ads)m.color.setRGB(o.c.r*(1-.12*eve),o.c.g*(1-.2*eve),o.c.b*(1-.3*eve));}
+    EV.visible=wallSun.visible=eve>.02;EV.material.opacity=eve*.85;wallSun.material.opacity=eve*.7;LP.material.opacity=.45+.55*Math.max(eve*.8,night);SH.material.opacity=.95;}
+  light();
+  g.userData.sdn=light;
+  SDN.U={tris:tris|0,ms:Math.round(performance.now()-t0)};
+}
+window.__sdn=SDN;
+
+/* ---- floor31, 2026-12-24 (user: more floor paint and stickers; "Welcome to Tochigi" at Oyama) ----
+   Notes and photo pages: w/floor/log.md, raw/research/floor_marks.md. All drawn here; no photo pixels, no logos.
+   Car stickers stand at the doors of n7Gates(stop point), the same list as the fence openings. One canvas and one mesh per station (built with the station, dropped with it).
+   Off with SAVE.floor31=false (SAVE.floor30=false switches both off). */
+/* stations floor30 does not draw: sticker style. s = after that station's photos (2014-2017), the others are assumed. [style, style for E7 pages] */
+const F31={oyama:'oyama',nasushiobara:'white',utsunomiya:'dark',shinshirakawa:'dark',koriyama:'yw',fukushima:'yw',shiroishizao:'num',furukawa:'dark',kurikomakogen:'dark',ichinoseki:'dark',
+ mizusawaesashi:'dark',kitakami:'dark',shinhanamaki:'dark',morioka:'dark',iwatenumakunai:'dark',ninohe:'dark',hachinohe:'dark',shichinohetowada:'dark',shinaomori:'dark',
+ okutsugaruimabetsu:'dark',kikonai:'dark',shinhakodatehokuto:'dark',kumagaya:'e7',honjowaseda:'e7',takasaki:'e7',jomokogen:'e7',echigoyuzawa:'e7',urasa:'e7',nagaoka:'e7',tsubamesanjo:'e7',niigata:'e7',
+ annakaharuna:'e7',karuizawa:'e7',sakudaira:'e7',ueda:'e7',nagano:'e7',iiyama:'e7',joetsumyoko:'e7',itoigawa:'e7',kurobeunazukionsen:'e7',toyama:'e7',shintakaoka:'e7',kanazawa:'e7'};
+const F31ON=()=>SAVE.floor30!==false&&SAVE.floor31!==false;
+/* the tactile strip goes where the photos have it (.92 m from the edge, stickers on its track side): only floor30's edge is used for these */
+for(const k in F31)if(!F30[k]){const t=.92;Object.defineProperty(F30,k,{enumerable:true,get:()=>F31ON()?{t,edge:1,ext:1}:undefined});}
+function floor31(st,q,cr,g,at3){
+ if(!F31ON()||q.key==='sendai')return;/* Sendai is another worker's */
+ const PX=440,W=2048,H=2048,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),J='"Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",sans-serif',cell=new Map();let sx=4,sy=4,sh=0;
+ const pic=(k,w,h,f,s)=>{let e=cell.get(k);if(e)return e;s=s||(w>1.3?PX*.55:PX);const pw=Math.round(w*s),ph=Math.round(h*s);if(sx+pw+4>W){sx=4;sy+=sh+8;sh=0;}if(sy+ph>H-4)return null;c.save();c.beginPath();c.rect(sx,sy,pw,ph);c.clip();c.translate(sx,sy);f(pw,ph);c.restore();e={w,h,u0:sx/W,u1:(sx+pw)/W,v1:1-sy/H,v0:1-(sy+ph)/H};cell.set(k,e);sx+=pw+8;sh=Math.max(sh,ph);return e;};
+ const tx=(v,x,y,s,col,al,mx,b)=>{c.fillStyle=col||'#fff';c.font=(b||'bold ')+s+'px '+J;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(v,x,y,mx);};
+ const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+ const flat=(n,col)=>pic('f'+n,.04,.04,(w,h)=>R(0,0,w,h,col));
+ /* side view of a long nose, one colour */
+ const nose=(x,y,w,h,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y+h);c.lineTo(x+w,y+h);c.lineTo(x+w,y);c.lineTo(x+w*.45,y);c.quadraticCurveTo(x+w*.25,y+h*.15,x,y+h*.85);c.closePath();c.fill();c.fillStyle='rgba(20,24,30,.85)';for(let k=0;k<4;k++)c.fillRect(x+w*(.52+k*.115),y+h*.22,w*.065,h*.22);};
+ const e7=!!E7L,nc=e7?12:10,form=nc+'両編成';
+ const car=(st0,n)=>{const s=e7?'e7':st0;
+  if(s==='oyama')return pic('o'+n,.35,.45,(w,h)=>{R(0,0,w,h,'#f1f3ef');R(0,0,w,h*.52,'#2f7d5a');tx(form,w/2,h*.1,h*.085,'#fff','center',w*.92);tx('やまびこ なすの',w/2,h*.25,h*.085,'#fff','center',w*.94);nose(w*.1,h*.34,w*.8,h*.13,'#e9ecea');tx(n,w*.42,h*.77,h*.42,'#1f5e42');tx('号車',w*.82,h*.86,h*.1,'#1f5e42');});
+  if(s==='dark')return pic('d'+n,.45,.45,(w,h)=>{c.fillStyle='#4a4f55';c.beginPath();c.roundRect(0,0,w,h,h*.08);c.fill();tx(form,w/2,h*.13,h*.12,'#fff','center',w*.9);nose(w*.12,h*.25,w*.76,h*.17,'#f0f1f0');tx(n,w*.4,h*.72,h*.5);tx('号車',w*.8,h*.82,h*.13);});
+  if(s==='yw')return pic('y'+n,.7,.35,(w,h)=>{R(0,0,w,h,'#f3f2ec');R(0,0,w,h*.34,'#d9c25a');tx(form,w/2,h*.18,h*.22,'#2a2b2d','center',w*.9);tx(n,w*.34,h*.69,h*.6,'#1d2024');tx('号車',w*.66,h*.72,h*.26,'#1d2024');});
+  if(s==='num')return pic('n'+n,.3,.25,(w,h)=>{R(0,0,w,h,'#4b4f52');tx(n,w/2,h*.54,h*.86);});
+  if(s==='white')return pic('w'+n,.35,.45,(w,h)=>{R(0,0,w,h,'#eef0ee');c.strokeStyle='#2f7d5a';c.lineWidth=h*.05;c.strokeRect(h*.025,h*.025,w-h*.05,h*.95);tx(form,w/2,h*.17,h*.11,'#1f5e42','center',w*.85);tx(n,w/2,h*.54,h*.5,'#1f5e42');tx('号車',w/2,h*.87,h*.12,'#1f5e42');});
+  return pic('e'+n,.8,.3,(w,h)=>{R(0,0,w,h,'#2e9a6a');tx(n,w*.32,h*.53,h*.86,'#fff','center',w*.5);tx('Car No.',w*.74,h*.27,h*.22);tx('号車',w*.74,h*.64,h*.42);});};
+ const pos=[],uv=[],Y=1.2685;
+ /* quad: middle x,z; w along [rx,rz] (the text's right), h along its up */
+ const put=(e,x,z,rx,rz,w,h,lift)=>{if(!e)return;const hw=(w||e.w)/2,hh=(h||e.h)/2,ux=rz,uz=-rx,P=(a,b)=>at3(x,z,a*hw*rx+b*hh*ux,Y+(lift||0),a*hw*rz+b*hh*uz),A=P(-1,-1),B=P(1,-1),D=P(1,1),E=P(-1,1);pos.push(...A,...B,...D,...A,...D,...E);uv.push(e.u0,e.v0,e.u1,e.v0,e.u1,e.v1,e.u0,e.v0,e.u1,e.v1,e.u0,e.v1);};
+ /* a line along the platform, in pieces of 6 m so that it follows the curve */
+ const line=(e,x,z0,z1,w,lift)=>{const n=Math.ceil((z1-z0)/6),d=(z1-z0)/n;for(let i=0;i<n;i++)put(e,x,z0+d*(i+.5),0,1,d+.01,w,lift);};
+ const own=F31[q.key],t=((typeof F30E!=='undefined'&&F30E[q.key])||F30[q.key]||{t:.55}).t,
+   sp=E7L&&SV&&SV.e7?SP17(st,SV)-e34Sp(SV,st):SPF(st),doors=[];
+ for(const G7 of n7Gates(sp))if(G7.n&&G7.d)G7.d.forEach((o,i)=>doors.push({z:S22.zs(G7.s+o),n:G7.n[i]}));
+ window.__f31Z=doors.map(D=>+D.z.toFixed(1));/* test hook */
+ const WH=flat('w','#e8e9e4'),IN=flat('i','#dca82e');
+ const pink=pic('pk',.6,.1,(w,h)=>{R(0,0,w,h,'#e58aa6');tx('あぶないので下がってください',w/2,h*.55,h*.62,'#3a1620','center',w*.95);});
+ const stop=pic('st',.6,.6,(w,h)=>{R(0,0,w,h,'#17181a');c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.strokeStyle='#e8a51e';c.lineWidth=w*.07;for(let k=-8;k<16;k+=2){c.beginPath();c.moveTo(k*w*.12,0);c.lineTo(k*w*.12+h,h);c.stroke();}c.restore();R(w*.09,h*.09,w*.82,h*.82,'#ee8c1d');
+   c.fillStyle='#1c1d1f';for(const [fx,fy,a] of [[.39,.45,-.12],[.61,.38,.12]]){c.beginPath();c.ellipse(w*fx,h*fy,w*.075,h*.14,a,0,7);c.fill();c.beginPath();c.ellipse(w*fx-w*a*.18,h*(fy+.2),w*.052,h*.055,0,0,7);c.fill();}
+   c.strokeStyle='#c4271f';c.lineWidth=w*.055;c.beginPath();c.arc(w/2,h*.45,w*.31,0,7);c.moveTo(w*.28,h*.23);c.lineTo(w*.72,h*.67);c.stroke();tx('立ち止まらないでください',w/2,h*.85,h*.07,'#1c1d1f','center',w*.78);});
+ /* escalator landing: blue band with three white pictures */
+ const band=pic('es',1.8,.35,(w,h)=>{R(0,0,w,h,'#1a5fc0');const s=h*.8;['手すりに\nつかまる','黄色い線の\n内側に','かけ込み\n禁止'].forEach((v,i)=>{const x=w*(i+.5)/3-s*1.05;R(x,h*.1,s,s,'#fff');c.strokeStyle='#1a5fc0';c.fillStyle='#1a5fc0';c.lineWidth=s*.08;c.lineCap='round';c.beginPath();c.arc(x+s*.5,h*.1+s*.22,s*.1,0,7);c.fill();c.beginPath();c.moveTo(x+s*.5,h*.1+s*.36);c.lineTo(x+s*.5,h*.1+s*.64);c.moveTo(x+s*.5,h*.1+s*.64);c.lineTo(x+s*(i===2?.22:.36),h*.1+s*.88);c.moveTo(x+s*.5,h*.1+s*.64);c.lineTo(x+s*(i===2?.78:.64),h*.1+s*.88);c.moveTo(x+s*(i?.26:.22),h*.1+s*(i?.52:.4));c.lineTo(x+s*.5,h*.1+s*.42);c.lineTo(x+s*.76,h*.1+s*(i?.52:.62));c.stroke();v.split('\n').forEach((u,j)=>tx(u,x+s*1.62,h*(.34+j*.34),h*.2,'#fff','center',s*1.1));});});
+ const exit=pic('ex',.9,.9,(w,h)=>{R(0,0,w,h,'#f2c11d');c.fillStyle='#1b2430';c.beginPath();c.moveTo(w*.5,h*.07);c.lineTo(w*.8,h*.36);c.lineTo(w*.61,h*.36);c.lineTo(w*.61,h*.55);c.lineTo(w*.39,h*.55);c.lineTo(w*.39,h*.36);c.lineTo(w*.2,h*.36);c.closePath();c.fill();tx('出口 のりかえ',w/2,h*.69,h*.13,'#1b2430','center',w*.9);tx('Exit / Transfer',w/2,h*.85,h*.095,'#1b2430','center',w*.9);},PX*.6);
+ const lift=pic('ev',.7,.7,(w,h)=>{R(0,0,w,h,'#1c4fa0');c.strokeStyle='#fff';c.lineWidth=w*.035;c.strokeRect(w*.2,h*.1,w*.6,h*.6);c.fillStyle='#fff';for(const x of [.38,.62]){c.beginPath();c.arc(w*x,h*.3,w*.06,0,7);c.fill();c.fillRect(w*(x-.075),h*.39,w*.15,h*.22);}tx('エレベーター',w/2,h*.85,h*.12,'#fff','center',w*.92);},PX*.6);
+ const near=n=>pic('nr'+n,.9,.32,(w,h)=>{R(0,0,w,h,'#2b3036');tx(n,w*.2,h*.53,h*.74,'#ffd23c');tx('号車付近',w*.66,h*.35,h*.3);tx('Car '+n+' area',w*.66,h*.72,h*.2);},PX*.6);
+ const mor=(a,b,right)=>pic('mr'+right,1.5,.3,(w,h)=>{R(0,0,w,h,'#eef0ee');c.strokeStyle='#17181a';c.lineWidth=h*.07;c.strokeRect(h*.035,h*.035,w-h*.07,h*.93);tx(a+'号車〜'+b+'号車',w*(right?.43:.57),h*.54,h*.46,'#17181a','center',w*.66);c.fillStyle='#d0322c';const s=right?1:-1,x=w*(right?.87:.13);c.beginPath();c.moveTo(x+s*h*.34,h*.5);c.lineTo(x,h*.18);c.lineTo(x,h*.38);c.lineTo(x-s*h*.36,h*.38);c.lineTo(x-s*h*.36,h*.62);c.lineTo(x,h*.62);c.lineTo(x,h*.82);c.closePath();c.fill();},PX*.6);
+ const down=n=>pic('dn'+n,.6,2,(w,h)=>{c.fillStyle='#4a4f55';c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,h*.78);c.lineTo(w*.5,h);c.lineTo(0,h*.78);c.closePath();c.fill();const v=String(n)+'号車',step=h*.72/v.length;for(let i=0;i<v.length;i++)tx(v[i],w/2,h*.05+step*(i+.5),Math.min(w*.7,step*.92),'#f0a830');},PX*.3);
+ const tri=n=>pic('tr'+n,.22,.4,(w,h)=>{c.fillStyle='#c9a93a';c.beginPath();c.moveTo(w/2,0);c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fill();tx(n,w/2,h*.68,h*.34,'#17181a');});
+ const plats=cr.arr.map((a,j)=>({a,j})).filter(p=>p.a.info);
+ for(const {a,j} of plats){const P=a.info,dz=P.localZ||0,h=P.length/2,F=P.fixtures,hasQ=F30[q.key]&&F30[q.key].q;
+  /* is the floor open here (stairs, escalator, lift)? */
+  const taken=(z,m)=>F.some(f=>Math.abs(f.z+dz-z)<m);
+  for(const d of [-1,1]){const T=cr.arr[j+d];if(!T||T.v==='P')continue;const ex=a.x+d*a.w/2,X=m=>ex-d*m;
+   /* guide line of the warning blocks (the raised bar on their platform side) */
+   line(IN,X(t+.215),dz-h+.6,dz+h-.6,.045,-.001);
+   /* stickers at the doors */
+   const zs=[];
+   if(own){let last=-1e9;for(const D of doors.filter(D=>Math.abs(D.z-dz)<h-1.2).sort((p,r)=>p.z-r.z)){const e=car(own,D.n);if(!e)continue;
+      const room=t-.17-.33,k=Math.min(1,Math.max(.6,room/e.h)),ew=e.w*k,eh=e.h*k;let z=D.z;if(z-ew/2<last+.04)z=last+.04+ew/2;last=z+ew/2;zs.push(D.z);
+      put(e,X(t-.17-eh/2),z,0,d,ew,eh,.001);
+      if(q.key==='shinaomori')put(tri(D.n),X(t-.17-.2),z+.5,0,d,.22,.38,.002);}
+     /* waiting lines: two white lines from the warning blocks into the platform, closed at the far end */
+     if(!hasQ){let lz=-1e9;for(const z of zs){if(z-lz<2.6)continue;lz=z;const free=a.w/2-(t+.3);const L=Math.min(taken(z,6.4)?a.w/2-t-.3-1.55:1.8,free-.15);if(L<.8)continue;const x0=t+.3;
+        for(const s of [-.62,.62])put(WH,X(x0+L/2),z+s,-d,0,L,.05);put(WH,X(x0+L),z,0,1,1.29,.05);put(WH,X(x0+L*.5),z,-d,0,L*.62,.035);}}
+   }else for(let z=dz-h+9;z<dz+h-6;z+=25)zs.push(z);
+   /* cautions where no door opens: between the cars */
+   const S=zs.slice().sort((p,r)=>p-r);let last=-1e9,n=0;for(let i=1;i<S.length;i++){const z=(S[i-1]+S[i])/2;if(S[i]-S[i-1]<6||z-last<22)continue;last=z;const odd=n++&1;put(odd?stop:pink,X(own&&!odd?t-.17-.12:t+.62),z,0,d,null,null,.001);}
+   if(q.key==='shinaomori'&&own){let lz=-1e9;for(const D of doors.slice().sort((p,r)=>p.z-r.z)){if(D.z-lz<24||Math.abs(D.z-dz)>h-3||taken(D.z,7)||a.w<6)continue;lz=D.z;put(down(D.n),X(Math.min(a.w/2-.7,t+2.6)),D.z,0,-d,null,null,.001);}}
+  }
+  /* stairs, escalators, lifts: what leads there, on the floor in front of the open end */
+  const track=[-1,1].filter(d=>cr.arr[j+d]&&cr.arr[j+d].v!=='P');
+  for(const f of F){const z=f.z+dz;if(Math.abs(f.z)>h-9)continue;
+   if(f.kind==='ev'){put(lift,a.x,z-2.6,-1,0,null,null,.002);continue;}
+   if(f.kind==='up')continue;
+   if(f.kind==='es')put(band,a.x,z-5.6,-1,0,null,null,.002);
+   put(exit,a.x,z-(f.kind==='es'?6.55:6),-1,0,null,null,.002);
+   if(own){let best=null;for(const D of doors)if(!best||Math.abs(D.z-z)<Math.abs(best.z-z))best=D;if(best&&Math.abs(best.z-z)<14)put(near(best.n),a.x,z-(f.kind==='es'?7.35:6.75),-1,0,null,null,.002);}
+  }
+  /* Morioka: long white direction plates in the middle (photo of 2023) */
+  if(q.key==='morioka'&&own&&!e7){const ev=F.length?Math.min(...F.map(f=>f.z))+dz:dz;for(const [k,e] of [mor(11,17,1),mor(1,10,0)].entries())put(e,a.x+(k?1:-1)*Math.min(1.25,a.w/2-1.6),ev-11,0,k?1:-1,null,null,.002);}
+ }
+ if(!pos.length)return;const B=new THREE.BufferGeometry(),N=new Float32Array(pos.length);for(let i=1;i<N.length;i+=3)N[i]=1;B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.name='floor31';g.add(e);
+}
+{const f30=floor30;floor30=function(st,q,cr,g,at3){const o=F30[q.key];if(!(o&&o.ext))f30(st,q,cr,g,at3);try{floor31(st,q,cr,g,at3);}catch(e){console.error('floor31 '+e.stack);}};}
+/* ---- Oyama, platform of track 1: red-brown brick round the stairs and the escalator, and the banner on the track side of the escalator's wall
+   (photo: shinjuku-3chome.hatenablog.jp/entry/K193/Kana_BD, 2022; looked at only, sizes by eye; the logos of the banner are left out) ---- */
+function f31Banner(R,t,h,g){const w=1024,T=(v,x,y,s,col,mx,it)=>{g.fillStyle=col;g.font=(it?'italic ':'')+'bold '+s+'px "Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v,x,y,mx);};
+ g.fillStyle='#f6f5f0';g.fillRect(0,0,w,h);const k=h/180;
+ for(let i=0;i<44;i++){const x=(i*173+29)%w,y=((i*67+11)%180)*k,s=(9+i%3*2)*k;g.fillStyle=['#f6c3bd','#f4b9cc','#d3e4b4','#f3d9b0'][i%4];g.beginPath();
+  if(i%4===0){g.moveTo(x-s,y-s*.5);g.quadraticCurveTo(x,y-s,x+s,y-s*.5);g.quadraticCurveTo(x+s*.6,y+s*.9,x,y+s*1.2);g.quadraticCurveTo(x-s*.6,y+s*.9,x-s,y-s*.5);}
+  else for(let p=0;p<5;p++){const a=p*1.2566;g.ellipse(x+Math.cos(a)*s*.6,y+Math.sin(a)*s*.6,s*.55,s*.34,a,0,7);}g.fill();}
+ T('Welcome to Tochigi!',w*.43,h*.27,h*.33,'#2b3040',w*.78,true);T('ようこそ栃木へ!!',w*.69,h*.71,h*.35,'#e0262c',w*.55);
+ /* two strawberry-headed riders on a green train */
+ const x0=26,y0=h*.79;g.fillStyle='#eef1ee';g.beginPath();g.moveTo(x0,y0+h*.15);g.lineTo(x0,y0);g.lineTo(x0+215,y0);g.quadraticCurveTo(x0+300,y0+h*.09,x0+335,y0+h*.15);g.closePath();g.fill();
+ g.fillStyle='#2f9a62';g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+215,y0);g.quadraticCurveTo(x0+265,y0+h*.05,x0+288,y0+h*.085);g.lineTo(x0,y0+h*.07);g.closePath();g.fill();g.fillStyle='#e0527a';g.fillRect(x0,y0+h*.078,305,h*.018);
+ for(const [dx,cap] of [[95,0],[180,1]]){const x=x0+dx,y=y0-h*.22;g.strokeStyle='#22242a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(x,y+h*.08);g.lineTo(x+4,y+h*.18);g.lineTo(x+26,y+h*.18);g.moveTo(x+2,y+h*.11);g.lineTo(x+32,y+h*.07);g.stroke();
+  g.fillStyle='#d8302c';g.beginPath();g.moveTo(x-22,y-8);g.quadraticCurveTo(x,y-30,x+22,y-8);g.quadraticCurveTo(x+14,y+20,x,y+26);g.quadraticCurveTo(x-14,y+20,x-22,y-8);g.fill();
+  g.fillStyle='#fbe3cf';g.beginPath();g.arc(x,y+2,13,0,7);g.fill();g.fillStyle='#2f8a3c';g.fillRect(x-12,y-24,24,7);g.fillStyle='#22242a';for(const e of [-5,5]){g.beginPath();g.arc(x+e,y,2.4,0,7);g.fill();}}
+}
+{const p=S24F.oyama;S24F.oyama=o=>{if(p)p(o);if(!F31ON())return;const {box,sign,arr,roofOf}=o,BR=s24Tag(0x6c3a33,''),MO=s24Tag(0xcbbfb2,''),CP=s24Tag(0xa9adae,'');
+ for(const a of arr){if(!a.info||a.w>7.5)continue;const P=a.info,dz=P.localZ||0,x=a.x,sd=roofOf(a).sd;
+  for(const f of P.fixtures){if(f.kind==='ev'||f.kind==='up')continue;const z=f.z+dz+.05,L=9.96;
+   for(const d of [-1,1]){box(x+d*1.335,1.945,z,.07,1.39,L,BR);for(let j=1;j<10;j++)box(x+d*1.3715,1.25+j*.139,z,.004,.012,L,MO);for(let k=0;k<22;k++)for(let j=0;j<10;j++)box(x+d*1.3718,1.25+j*.139+.07,z-L/2+.2+k*.45+(j&1?.22:0),.004,.127,.012,MO);box(x+d*1.31,2.665,z,.16,.05,L+.06,CP);}
+   box(x,1.945,z+L/2,2.74,1.39,.07,BR);for(let j=1;j<10;j++){box(x,1.25+j*.139,z+L/2+.037,2.74,.012,.004,MO);for(let k=0;k<6;k++)box(x-1.17+k*.45+(j&1?.22:0),1.25+j*.139+.07,z+L/2+.037,.012,.127,.004,MO);}box(x,2.665,z+L/2,2.78,.05,.16,CP);
+   if(f.kind==='es'&&sd){const d=-sd;sign(x+d*1.381,1.25+.79,z,5.6,.98,d*Math.PI/2,'f31_tochigi',f31Banner,1024);}
+  }
+ }};}
 
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
@@ -14056,7 +14432,7 @@ function render(dt){
       if(STW.ws!==STW.st||d>Math.max(160,G.v*2)){STW.ws=STW.st;STW.wh=d<0;}
       if(run&&!STW.wh&&d<G.v*.6){STW.wh=true;if(G.v>14)sfxWhoosh(G.v,(d+OKB()+f9+l9)/G.v/SAVE.accel);}
       {const hd=s-OKB()+f9,n=hd>=sv9?Math.min(n9+1,Math.floor((hd-sv9)/25)+1):0;if(E5A&&run&&AE&&AE.puff&&G.v>12&&STW.pn!=null&&n>STW.pn&&n-STW.pn<3)for(let j=STW.pn;j<n;j++)AE.puff((plat(sv9)-STW.lat)*STW.sg>=0?.45:-.45,G.v,j===0||j===n9?1.3:1);STW.pn=n;}
-      if(E5A&&run){const st=ST.find(q=>Math.abs(q.km*1000-sv9)<320),PA=(k,ds,v)=>{if(!st||v<20)return;const tt=ds/v;if(tt>22&&tt<38&&STW.pa!==k){STW.pa=k;say('まもなく、列車が通過します。危ないですから、黄色い線の内側まで、お下がりください。');}};if(st){if(!st.stop)PA('o'+st.key+Math.floor(G.time/600),sv9-s,G.v);for(const tr of TRF.list){if(tr.s==null||tr.s>sv9||!tr.S||tr.S.some(z=>z.st===st))continue;PA('t'+(tr.id||tr.name)+st.key,sv9-tr.s,tr.v);}}}   /* 2026-12-22 (user: no passing announcement at the stations): on the platform, about 30 s before a train runs through, the station announcement is read out (own wording, JR East style; the device voice, like ttsAnn) */   /* 2026-12-22 E5: a puff at the nose, each car joint and the tail as they pass the listener */
+      if(E5A&&run){const st=ST.find(q=>Math.abs(q.km*1000-sv9)<320),PA=(k,ds,v)=>{if(!st||v<20)return;const tt=ds/v;if(tt>22&&tt<38&&STW.pa!==k){STW.pa=k;/* 2026-12-24 (user): no device voice for passing trains - only the sound of the train itself */}};if(st){if(!st.stop)PA('o'+st.key+Math.floor(G.time/600),sv9-s,G.v);for(const tr of TRF.list){if(tr.s==null||tr.s>sv9||!tr.S||tr.S.some(z=>z.st===st))continue;PA('t'+(tr.id||tr.name)+st.key,sv9-tr.s,tr.v);}}}   /* 2026-12-22 (user: no passing announcement at the stations): on the platform, about 30 s before a train runs through, the station announcement is read out (own wording, JR East style; the device voice, like ttsAnn) */   /* 2026-12-22 E5: a puff at the nose, each car joint and the tail as they pass the listener */
       if(run&&G.v>6){lv=q*(.4+.6*clamp(G.v/90,0,1))*nr;pan=(plat(sv9)-STW.lat)*STW.sg>=0?.35:-.35;hz=G.v/25;}
       if(AE&&AE.own){pw=1/(1+Math.pow(Math.hypot(dx,3)/13,1.7));AE.own(pw,pw*(1-clamp((G.v*3.6-70)/60,0,1)));}}else if(AE&&AE.own)AE.own(1,1);
     if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=ov+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+90&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
@@ -14266,7 +14642,7 @@ function buildAudio(ctx){
   let v5=null;const V5={};const SB=k=>(v5&&v5.on&&v5.B[k])||(smp&&smp[k]);E.v5make=(B,ch,k)=>{V5[k]=t5Engine(ctx,B,LP.eqIn||bus,bus,(k,r)=>play(k,r,bus),ch);V5[k].k=k;};
   E.ding=()=>{if(!(v5&&v5.on&&v5.B.ding))return false;playPk('ding',.3);return true;};   /* 2026-12-21: E5 ATC bell = Ding.wav of the handed-over E5 data */   /* v222: the 500 series' own recordings take the place of the common ones */
   const play=(k,rms,dest)=>{const b=SB(k);return b?start(b,Math.min(rms/b.rms,.9/b.pk),dest):null;};
-  const playPk=(k,pk)=>{const b=SB(k);return b?start(b,pk/b.pk):null;};
+  const playPk=(k,pk)=>{const b=SB(k);return b?start(b,pk/b.pk):null;}; if(typeof levInit==='function')levInit(ctx,start);
   E.setVol=v=>P(out.gain,clamp(v,0,1)*0.9,.06);
   /* v201: the way in for the in-car announcements (same volume knob as everything else) */
   if(!TOHOKU){const an=gain(1),al=ctx.createDynamicsCompressor();al.threshold.value=-8;al.knee.value=6;al.ratio.value=12;al.attack.value=.003;al.release.value=.2;const av=gain(.32);/* v239 (user: announcements far too loud, half is fine): .5; v249 (user: still too loud, smaller): .32 */an.connect(al);al.connect(av);av.connect(out);E.ann=an;}
@@ -14443,7 +14819,7 @@ function buildAudio(ctx){
       for(let b=0;b<(nb||2);b++)for(const ax of [0,2.5]){const tt=t0+(b*17.5+ax)/v,q=L*(b?.7:1);tone(92,tt,.11*q,.003,.035);tone(184,tt,.04*q,.002,.02);const sj=burst(pink,tt,.06),fj=filt('bandpass',1250,1.2);sj.connect(fj);shot(fj,tt,.16*q,.001,.004,.012).connect(bus);}};
   // レバーの操作音(ユーザー:「レバーの操作オンかな」)。段ごとのつめに落ちる「カチ」。録音は使わず合成: 短い雑音(つめの当たり)+低い胴鳴り。
   // k=0 ブレーキ設定器(重め)、1 マスコン(軽め)、2 レバーサ。音色・大きさは推定(実車の測定値は見つからなかった)。運転台視点だけ鳴らす
-  E.notch=function(k,lev,d){if(v5&&v5.on){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on');if(v5.B[nm]){playPk(nm,(k===0&&d==='max')?.34:.2);return;}}   /* 2026-12-21: the E5 data's own handle sounds */
+  E.notch=function(k,lev,d){if(typeof levPlay==='function'&&levPlay(ctx,start,k,d))return;if(v5&&v5.on){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on');if(v5.B[nm]){playPk(nm,(k===0&&d==='max')?.34:.2);return;}}   /* 2026-12-21: the E5 data's own handle sounds */
     const t=ctx.currentTime+.012,L=(lev||1)*(k===0?.05:k===1?.036:.045),s=burst(pink,t,.05),f=filt('bandpass',k===0?2300:k===1?3100:2600,1.4);s.connect(f);shot(f,t,L*2.2,.001,.002,.007).connect(sfx);
     tone(k===0?310:k===1?430:360,t,L*.55,.001,.012,sfx);if(k===0)tone(150,t+.004,L*.4,.002,.02,sfx);};
   /* v16 gate close (estimated, synthesized): warning beeps + rolling noise + end thump, played together with the door-close chime */
@@ -14462,7 +14838,7 @@ function buildAudio(ctx){
     E.thump=function(){play('point',.07,bus);};
     E.door=function(closing,view){const V=view==='pax'||view==='ext'?view:'cab',f=filt('lowpass',V==='cab'?(E5A?7000:2600):12000,.5);f.connect(sfx);play(closing?'doorcls':'dooropn',(V==='pax'?.075:V==='ext'?.065:E5A?.1:.045)/* 2026-12-22 E5 (user: the door sound after closing is not heard in the cab): louder and less muffled in the cab */*(closing&&v5&&v5.on&&v5.k==='5'&&v5.B.doorcls?.42:1)/* v235 (user: the closing door of the 500 series is too loud; volume only) */,f);
       if(v5&&v5.on&&v5.k==='5'&&v5.B[closing?'doorcls':'dooropn']){const t=ctx.currentTime+.03,g=gain(V==='pax'?1:V==='ext'?.9:.65);g.connect(f);ctone(t,558,.13,.34,.34,1.16,g);ctone(t+.33,442,.10,.45,.22,.9,g);ctone(t+1.17,558,.13,.40,.36,1.5,g);ctone(t+1.6,442,.10,.55,.26,1.3,g);}};   /* v224 (user: his 500 series door recordings have no chime, play it together with them): times and pitches measured on a real V set, synthesized */
-    E.notch=function(k,lev,d){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on'),b=SB(nm);if(b)playPk(nm,(k===0&&d==='max')?.34:.2);};
+    E.notch=function(k,lev,d){if(typeof levPlay==='function'&&levPlay(ctx,start,k,d))return;const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on'),b=SB(nm);if(b)playPk(nm,(k===0&&d==='max')?.34:.2);};
     E.sw=function(on){playPk(on?'sw0':'sw1',.22);};
     /* v73 (user's assignment): klaxon1 loops while the horn button is held, klaxon2 is the tail on release; ding = the bell when the ATC indication changes (replaces the synthesized bell); halt = alarm when the ATC limit drops or the ATC brake comes on; pip = operation click */
     E.hornOn=function(){const b=SB('klaxon1');if(!b||hornN)return;hornN=start(b,.6/b.pk);hornN.s.loop=true;if(b.le){hornN.s.loopStart=b.ls;hornN.s.loopEnd=b.le;}};
@@ -14501,7 +14877,7 @@ const EMB=(()=>{try{return !TOHOKU&&window.parent!==window&&window.parent.__host
 let AC=null,AE=null,BUS280=null;const auPrev={tun:false,v:0,zone:0};
 /* E5系のドアの案内音声(「ドアが閉まります」など)。録音は組み込まず、端末の読み上げ機能で話す */
 let sayPrimed=false;
-function say(txt){try{const sp=window.speechSynthesis;if(!sp||SAVE.mute||G.paused)return;const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';u.rate=1.05;u.pitch=1.2;u.volume=clamp(SAVE.vol*(TOHOKU?1.3:.65),0,1);
+function say(txt){try{const sp=window.speechSynthesis;if(!sp||SAVE.mute||G.paused||/Headless/.test(navigator.userAgent))return;const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';u.rate=1.05;u.pitch=1.2;u.volume=clamp(SAVE.vol*(TOHOKU?1.3:.65),0,1);
   const v=sp.getVoices().find(v=>/^ja/i.test(v.lang));if(v)u.voice=v;if(TOHOKU){sp.cancel();sp.speak(u);return;}
   /* v201: Safari swallows a text spoken right after cancel(), and drops one nobody holds on to. The running sound steps back while the voice reads */
   ANW.utt=u;u.onstart=()=>{ANW.tts=performance.now()+6e4;};u.onend=u.onerror=()=>{ANW.tts=0;};const go=()=>{try{sp.resume();sp.speak(u);}catch(e){}};if(sp.speaking||sp.pending){sp.cancel();setTimeout(go,150);}else go();}catch(e){}}
@@ -14621,7 +14997,7 @@ function drawCabE5(W,H){
     row('列番',trainNo(),y+34);row('列車',SV.name,y+52);row('時刻',Math.floor(tt/3600)%24+':'+p2(Math.floor(tt%3600/60))+':'+p2(tt%60),y+70);row('キロ程',KP219(G.s).toFixed(1)+' km',y+88);
     if(!title){let nx=null;for(const st of ST){if(st.stopPos>G.s+5.5&&!st.out){nx=st;break;}}if(nx){row('次駅',nx.name+(nx.stop?'　停車':'　通過'),y+106,nx.stop?'#ffe14a':'#fff');row('あと',distText(nx.stopPos-G.s),y+124);}
       row('ノッチ',G.pn>0?(G.pcut?'切(連動)':'P'+G.pn):'切',y+146);row('ブレーキ',G.atcEB?'非常':G.bn===8?'非常':G.bn>0?'B'+G.bn:'運転',y+164,G.atcEB?'#ffb332':'#fff');}
-    const pwr=G.effT>.05,rgn=G.effB>.05&&vk>3,ux=x+8,cw=(w-16)/NCAR,uy=y+h-34;g.fillStyle='#bcd0ff';g.font=F(8,500);g.textAlign='left';T(pwr?'力行':rgn?'回生':'',ux,uy-9);
+    const pwr=G.effT>.05,rgn=rgnOn(),ux=x+8,cw=(w-16)/NCAR,uy=y+h-34;g.fillStyle='#bcd0ff';g.font=F(8,500);g.textAlign='left';T(pwr?'力行':rgn?'回生':'',ux,uy-9);
     for(let i=0;i<NCAR;i++){g.fillStyle=(i===0||i===NCAR-1)?'#e9eef5':pwr?'#63e06f':rgn?'#e8e23a':'#e9eef5';R(ux+i*cw+.6,uy,cw-1.2,13);g.fillStyle='#0c1f66';g.font=F(7,700);g.textAlign='center';T(i+1,ux+i*cw+cw/2,uy+7);}}
   g.textAlign='left';}
 function drawCab(W,H){
@@ -15189,8 +15565,7 @@ function e34Mb(M){const K=M.mk;if(E34.mb||!K||!K.ml||!K.geo[8])return E34.mb||(K
   for(let no=1;no<=8;no++){const x=(no-1)*128,P=sg5P(24,24);g.fillStyle='#10121e';g.fillRect(x+2,2,124,124);sg5T(P,String(no+8),12,12,20,20,[255,150,30],'700 #px "Helvetica Neue",Arial,sans-serif',.45);for(let v=0;v<24;v++)for(let u=0;u<24;u++){g.fillStyle=P.a[(v*24+u)*3]>60?'#ff9620':'#1c1c24';g.beginPath();g.arc(x+7+u*4.96,7+v*4.96,2,0,7);g.fill();}
     const G=K.geo[no].slice();if(G[1]){const e=G[1]=G[1].clone(),u=e.attributes.uv,m=[9,-9,9,-9];for(let i=0;i<u.count;i++){m[0]=Math.min(m[0],u.getX(i));m[1]=Math.max(m[1],u.getX(i));m[2]=Math.min(m[2],u.getY(i));m[3]=Math.max(m[3],u.getY(i));}for(let i=0;i<u.count;i++)u.setXY(i,(x+2+124*(u.getX(i)-m[0])/(m[1]-m[0]))/1024,(2+124*(u.getY(i)-m[2])/(m[3]-m[2]))/128);u.needsUpdate=true;}geo[no]=G;}
   const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;const ml=K.ml.clone();ml.map=tx;return E34.mb={geo,m:K.m,ml,tx};}
-/* kitmk.js (marks and side displays of the kit trains; written 2026-12-22, never in the build before) dresses the E3 and the E4 only: E34.all=true would dress the E7 / E8 as well (not looked at) */
-kitMarks=(o=>function(M){return M.k==='E3'||M.k==='E4'||E34.all?o(M):null;})(kitMarks);kitDress=(o=>function(S,q,...z){if(q.k==='E3'||q.k==='E4'||E34.all)o(S,q,...z);})(kitDress);
+/* 2026-12-24: every kit train gets its side displays and number plates (E7 / E8 had neither); the other marks stay E3 / E4 only (kitmk.js) */
 /* displays: Max とき / たにがわ, where to; the second set (cars 9 - 16) reserved */
 kmkV=(o=>function(S,k){const V=o(S,k);if(k==='E4'){const L=(S===OWN?SV:S.lab)||{};if(/たにがわ/.test(L.name||''))V.nm='たにがわ';if(V.de!=='東京'&&L.dest)V.de=L.dest;}return V;})(kmkV);
 kmkRow=(o=>function(q,no){return q.e34b?q.ph?2:0:o(q,no);})(kmkRow);
@@ -15252,10 +15627,10 @@ function pause274(on){M274.fr=0;$('vpick').hidden=true;if(on&&M274.init)page274(
 function idle274(t){if(!G.paused||G.mode!=='run'||!M274.init||!$('menu').classList.contains('on'))return false;if(M274.fr<3){M274.fr++;return false;}if(t-M274.rt<250)return true;M274.rt=t;return false;}
 /* ---- views ---- */
 const VN274={cab:['運転席','前','計器','手元','後ろ','右後ろ'],ext:['後ろから','前から','真横','上空','線路脇','台車','空撮','ホーム']};
-const CL274={H:['#1d9a78','#ee5c94'],S:['#f1f4f6','#1f5fae'],A:['#f1f4f6','#1f5fae'],a:['#f1f4f6','#1f5fae'],R:['#d9e6ec','#2c4474'],V:['#c3ccd6','#3c66b0'],W:['#c3ccd6','#3c66b0'],E:['#c9ccce','#f0b400']};
+const CL274={H:['#1d9a78','#ee5c94'],S:['#f1f4f6','#1f5fae'],A:['#f1f4f6','#1f5fae'],a:['#f1f4f6','#1f5fae'],R:['#d9e6ec','#2c4474'],V:['#c3ccd6','#3c66b0'],W:['#c3ccd6','#3c66b0'],E:['#c9ccce','#f0b400'],E4:['#f1f4f6','#ee8f9e']};
 function car274(no,n,c){const [b,l]=CL274[c]||CL274.S,e=no===1?1:no===n?2:0,lg=c==='V'||c==='W'?28:22,p=e?'M62 3H'+lg+'C'+(lg-9)+' 4 4 13 2 18.5C1 21.5 3 23 6 23H62Z':'M2 3H62V23H2Z',w=[];for(let x=e?lg+6:7;x<57;x+=7)w.push('<rect x="'+x+'" y="8" width="4.4" height="4.6" rx="1"/>');
   return '<svg viewBox="0 0 64 26" preserveAspectRatio="none" aria-hidden="true"'+(e===2?' style="transform:scaleX(-1)"':'')+'><path d="'+p+'" fill="'+b+'"/><path d="M'+(e?13:2)+' 15.4H62" stroke="'+l+'" stroke-width="2.4"/><g fill="#26313c">'+w.join('')+'</g></svg>';}
-function pick274(){const P=$('vpick');if(!P.hidden){P.hidden=true;return;}const cur=curView(),n=ONC(),c=E5A?'H':ownTy220(),si=SAVE.seats||{},me=carNo235();
+function pick274(){const P=$('vpick');if(!P.hidden){P.hidden=true;return;}const cur=curView(),n=ONC(),c=E5A?(e34T(SV)?'E4':'H'):ownTy220(),si=SAVE.seats||{},me=carNo235();
   const row=v=>'<div class="vr">'+VN274[v].map((t,i)=>'<button type="button" data-v="'+v+'" data-i="'+i+'"'+(cur===v&&(si[v]|0)===i?' class="on"':'')+'>'+t+'</button>').join('')+'</div>';
   let h='';for(let i=1;i<=n;i++)h+='<button type="button" data-v="pax" data-i="'+i+'" aria-label="'+i+'号車"'+(cur==='pax'&&me===i?' class="on"':'')+'>'+car274(i,n,c)+'<b'+(posCls(SV.type,i,SV.cars,SV.ser).startsWith('グ')?' class="g"':'')+'>'+i+'</b></button>';
   P.innerHTML='<h3>運転台</h3>'+row('cab')+(SV.e7?'':'<h3>客室</h3><div class="tr">'+h+'</div>')+'<h3>車外</h3>'+row('ext');P.hidden=false;const w=SV.e7?0:P.querySelector('.tr').clientWidth;P.style.setProperty('--n',n>8&&w/n<43?8:n);}
@@ -15358,7 +15733,7 @@ $('btnView').addEventListener('click',()=>{if(G.mode==='run')viewPick();});$('bt
     if(pts.size===2){const a=[...pts.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}try{view.setPointerCapture(e.pointerId);}catch(_){ }});
   view.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
     if(pts.size===1){if(moved>4)lookBy(dx,dy);}else if(pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd>0&&d>0)zoomBy(d/pd);pd=d;}});
-  const up=e=>{if(!pts.delete(e.pointerId))return;if(moved<8&&pts.size===0&&cfmHit(e)){CFM.t=performance.now();atcConfirm();if(AE&&AE.sw)AE.sw(true);return;}if(moved<8&&pts.size===0&&!TOHOKU&&CAB4.st==='ok'&&curView()==='cab'&&(cabVTap(e)||e.type==='pointerup'&&near280(e,document)||cab4VisTap(e))){lastTap=0;return;}if(moved<8&&pts.size===0){if(e.type==='pointerup'&&near280(e,document)){lastTap=0;return;}const n=performance.now();if(n-lastTap<340){seatApply(curView(),false);lastTap=0;}else lastTap=n;}};
+  const up=e=>{if(!pts.delete(e.pointerId))return;if(moved<8&&pts.size===0&&typeof eb30Tap==='function'&&eb30Tap(e)){lastTap=0;return;}if(moved<8&&pts.size===0&&cfmHit(e)){CFM.t=performance.now();atcConfirm();if(AE&&AE.sw)AE.sw(true);return;}if(moved<8&&pts.size===0&&!TOHOKU&&CAB4.st==='ok'&&curView()==='cab'&&(cabVTap(e)||e.type==='pointerup'&&near280(e,document)||cab4VisTap(e))){lastTap=0;return;}if(moved<8&&pts.size===0){if(e.type==='pointerup'&&near280(e,document)){lastTap=0;return;}const n=performance.now();if(n-lastTap<340){seatApply(curView(),false);lastTap=0;}else lastTap=n;}};
   view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
   view.addEventListener('wheel',e=>{if(G.mode!=='run')return;e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0012));},{passive:false});}$('cPatBtn').addEventListener('click',()=>{SAVE.pat=SAVE.pat===false;persist();});
 $('card').addEventListener('click',()=>{cardHide=0;$('card').style.display='none';});$('btnGo').addEventListener('click',()=>{if(TOHOKU||!go281())go();});$('btnPause').addEventListener('click',()=>pause(true));$('btnResume').addEventListener('click',()=>{initAudio();pause(false);});
@@ -15760,7 +16135,7 @@ let last=0;
 function atcPatAt(x){const zi=_zi;let lim=limitAt(x),raw=999;
   for(let j=_zi;j<Z.length;j++){const z=Z[j],d=z.start-x;if(d>9500)break;const prev=(j>0&&Z[j-1].end>=z.start-60)?Z[j-1].limit:LMX220(z.start);if(z.limit<prev||z.limit<lim){const vp=patV(z.limit,d);if(vp<raw)raw=vp;}}
   const st=atcSt203();
-  if(st&&(TOHOKU||E5A)){const dT=st.stopPos-900-x;raw=Math.min(raw,dT>0?patV(ENTRY,dT):ENTRY);}
+  if(st&&(TOHOKU||E5A)){const dT=st.stopPos-hzD(st)-x;raw=Math.min(raw,dT>0?patV(ENTRY,dT):ENTRY);}
   else if(st){const d30=st.stopPos-D30-x,dT=st.stopPos-900-x;raw=Math.min(raw,d30>0?patV(30,d30):30,dT>0?patV(70,dT):d30>0?70:999);}
   const pre=G.atc.pre;if(pre)raw=Math.min(raw,patV(0,Math.max(0,pre.d-(x-G.s))));
   _zi=zi;return [lim,Math.min(lim,raw)];}
