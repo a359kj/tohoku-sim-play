@@ -8410,7 +8410,7 @@ function jpDraw(st,en){const c=st.cfg,now=G.time,FJ='"SimDot","DotGothic16","Hir
     T('乗車口案内',149,20,21,'#eceeef',600,106);T('Train Information',260,23,13,'#dfe2e3',500,104);
     for(const [t,xx] of [['種　別',100],['時　刻',194],['行　先',278],['記　事',354]])T(t,xx,39,9.5,'#d5d8da',500,40,'center');
     for(let i=0;i<2;i++){const yc=y0+67+i*50-y0;T(i?'次発':'先発',11,yc-7,17,'#e6e8ea',600,36);T(i?'2nd':'1st',12,yc+10,11,'#d5d8da',500);T('号車',461,yc-7,15,'#e6e8ea',600,34);T('Car No.',461,yc+8,9.5,'#d5d8da',500,40);}
-    R.forEach((r,i)=>{const v=v29(r[1],st),yc=67+i*50,m=/^(\D+?)(\d+)号?/.exec(v.name||'')||[],ty=m[1]||v.name||'',h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),no=jpCar(st,v,b.s),
+    R.forEach((r,i)=>{/* 2026-12-25 user: over each car the board names that car's own train (1-10 Hayabusa, 11-17 Komachi) */const cp=cpl29(r[1],st),n0=jpCar(st,r[1],b.s),v=cp&&n0!=null?Object.assign({},r[1],n0>10?{name:cp.B.name,dest:cp.B.dest}:{name:cp.A.name,dest:cp.A.dest}):v29(r[1],st),yc=67+i*50,m=/^(\D+?)(\d+)号?/.exec(v.name||'')||[],ty=m[1]||v.name||'',h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),no=jpCar(st,v,b.s),
       cl=no==null?'':no>10&&MK29(v)?no===11?'グリーン':'指定席':e2Is(v)?e2Cls(v.type,no):posCls(v.type||'N',no,v.cars,v.ser),dst=v.dest||'',de=ST.find(s=>s.name===dst)||{};
       T(en?(JPTN[ty]||ty):ty,55,yc+1,35,JPTC[ty]||TYC[v.type]||'#e8e8e8',400,94,'left',FJ);T(h+':'+String(mi).padStart(2,'0'),239,yc+1,36,'#f2eef6',400,86,'right',FJ);T(en?(ro(de)||dst):dst,241,yc+1,35,'#f2eef6',400,73,'left',FJ);
       const CL=cl==='自由席'?['自由席','Non-Res.','#5ce07a']:cl==='グリーン'?['グリーン','Green','#5ce07a']:cl==='グランクラス'?['グランクラス','GranClass','#e8c868']:cl?['指定席','Reserved','#ff6a3a']:['','',''];
