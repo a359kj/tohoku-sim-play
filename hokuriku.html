@@ -7448,14 +7448,15 @@ function e5oFix(p,no){const D=p.aD,Z=p.position;/* 2026-12-24 (5) the dark panel
     for(let i=0;i<m-1;i++){const a=b+i*2;if(s>0)ix.push(a,a+1,a+3,a,a+3,a+2);else ix.push(a,a+3,a+1,a,a+2,a+3);}}
   Object.assign(p,na);p.nCap=n0;const I=new Uint32Array(p.ix.count+ix.length);I.set(p.ix.array);I.set(ix,p.ix.count);p.ix=new THREE.BufferAttribute(I,1);}
 async function e5oLoad(){
-  const h=await (await fetch('car5/e5o.json')).json(),s=atob(h.b64),z=new Uint8Array(s.length);for(let i=0;i<s.length;i++)z[i]=s.charCodeAt(i);h.b64=null;
+  const J=n=>fetch('car5/e5o.json',n?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw new Error('e5o.json '+r.status);return r.json();}).catch(e=>n>=3?Promise.reject(e):new Promise(r=>setTimeout(r,800*(n+1))).then(()=>J(n+1)));
+  const h=await J(0),s=atob(h.b64),z=new Uint8Array(s.length);for(let i=0;i<s.length;i++)z[i]=s.charCodeAt(i);h.b64=null;
   const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   for(const c of h.cars){const g={};for(const k of ['o','b']){const q=c[k],w=new Int16Array(buf,q.p,q.nv*3),f=new Float32Array(q.nv*3);for(let i=0;i<f.length;i++)f[i]=w[i]/2000;
       g[k]={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(q.n,q.n+q.nv*6)),3,true),aU:new THREE.BufferAttribute(new Uint16Array(buf.slice(q.u,q.u+q.nv*4)),2,true),
         aA:new THREE.BufferAttribute(new Uint8Array(buf.slice(q.a,q.a+q.nv*4)),4),aD:new THREE.BufferAttribute(new Int16Array(buf.slice(q.d,q.d+q.nv*4)),2),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(q.i,q.i+q.ni*4)),1)};}e5oFix(g.o,c.no);e5oPl(g.b);E5O.car[c.no]=g;if(c.no===1||c.no===10)e5oTip(g.o,c.no===10?1:-1);}
   E5O.nl=h.layers;const N=1024,D=new Uint8Array(N*N*4*(h.layers+1)),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true});
   /* 2026-12-22: Image.decode() answers once per drawn frame (58 pictures = minutes on a slow device); bitmaps do not wait for frames, 3 layers read ahead */
-  const pre={},get=f=>pre[f]||(pre[f]=fetch('car5/'+f).then(r=>r.blob()).then(q=>createImageBitmap(q))),pic=async f=>{const im=await get(f);delete pre[f];x.drawImage(im,0,0);im.close();return x.getImageData(0,0,N,N).data;};
+  const pre={},one=(f,n)=>fetch('car5/'+f,n?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.blob();}).then(q=>createImageBitmap(q)).catch(e=>n>=3?Promise.reject(e):new Promise(r=>setTimeout(r,800*(n+1))).then(()=>one(f,n+1))),get=f=>pre[f]||(pre[f]=one(f,0)),pic=async f=>{const im=await get(f);delete pre[f];x.drawImage(im,0,0);im.close();return x.getImageData(0,0,N,N).data;};
   for(let l=0;l<h.layers;l++){for(let k=l;k<Math.min(l+3,h.layers);k++)for(const c of 'ca')get('e5o_'+c+String(k).padStart(2,'0')+'.png').catch(()=>{});const n=String(l).padStart(2,'0'),o=l*N*N*4;D.set(await pic('e5o_c'+n+'.png'),o);const a=await pic('e5o_a'+n+'.png');for(let i=0;i<a.length;i+=4)D[o+i+3]=a[i];}
   D.set(h5Logo(x),h.layers*N*N*4);   /* H5 emblem (h5.js) */
   const t=new THREE.DataArrayTexture(D,N,N,h.layers+1);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;E5O.u.uT.value=t;
@@ -10720,7 +10721,7 @@ async function e2Load(k){if(E2V.st[k])return;E2V.st[k]=1;try{
   const N=1024,arr=async(p,n,al)=>{const D=new Uint8Array(N*N*4*n),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true}),get=f=>fetch('car2/'+f).then(r=>{if(!r.ok)throw f;return r.blob();}).then(createImageBitmap),A=new Set(al);
     for(let l=0;l<n;l+=3){const J=[];for(let i=l;i<Math.min(n,l+3);i++){const m=String(i).padStart(2,'0');J.push(get('e2'+p+'_c'+m+'.png'),A.has(i)?get('e2'+p+'_a'+m+'.png'):null);}const I=await Promise.all(J);
       for(let i=0;i<I.length;i+=2){const o=(l+i/2)*N*N*4;x.drawImage(I[i],0,0);I[i].close();D.set(x.getImageData(0,0,N,N).data,o);if(I[i+1]){x.drawImage(I[i+1],0,0);I[i+1].close();const a=x.getImageData(0,0,N,N).data;for(let j=0;j<a.length;j+=4)D[o+j+3]=a[j];}}}
-    const t=new THREE.DataArrayTexture(D,N,N,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null;};return t;};
+    const t=new THREE.DataArrayTexture(D,N,N,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;};
   const own=await arr(h.tex[1][0],h.tex[1][1],h.tex[1][2]);if(!E2V.sh)E2V.sh=arr(h.tex[0][0],h.tex[0][1],h.tex[0][2]);const sh=await E2V.sh;R.ns=h.tex[0][1];
   while(!E5O.mo)await new Promise(r=>setTimeout(r,200));
   const mk=b=>{const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.34,metalness:0,clearcoat:.8,clearcoatRoughness:.16,envMap:ENVT,envMapIntensity:1.25});if(b){m.transparent=true;m.premultipliedAlpha=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-8;}
