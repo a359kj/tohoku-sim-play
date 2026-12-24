@@ -10830,6 +10830,55 @@ function f31Banner(R,t,h,g){const w=1024,T=(v,x,y,s,col,mx,it)=>{g.fillStyle=col
   }
  }};}
 
+/* ================= lineside signs (w/signs, 2026-12-24) =================
+   All signs near the train are one merged mesh (one draw call, one canvas atlas), rebuilt every 400 m. s runs in the driving direction, so both directions come out the same way.
+   Sh = Shinkansen 停車場接近標識: upright plate, red-orange / black bands (illustrations + the museum plate the user showed). Position (LS.APP m before the outermost turnout) = ESTIMATE.
+   Lm = Shinkansen 停止限界標識: orange square on its corner, black cross (illustrations). Position (30 m beyond the stop mark) = ESTIMATE.
+   Za = zairai 停車場接近標 before a station without sidings (no home signal): orange-yellow plate, black slant (photo isok.jp, railway not given). 400 m before = ESTIMATE.
+   Kp = 距離標 (zairai, every 500 m), Gr = 勾配標 (zairai, arm at 30 deg): form after ja.wikipedia 鉄道標識, sizes = ESTIMATE. */
+const LS={APP:1500,L:null,mesh:null,at:-1e9};
+function lsList(){if(LS.L)return LS.L;const L=[],ats=s=>sys30(s)==='ATS',S=ST.filter(q=>q.km*1000>=-1&&q.km*1000<=LKM+1).slice().sort((a,b)=>a.km-b.km),one=s=>!!(SYD&&SYD.single||singleAt(s));
+  S.forEach((st,i)=>{const c=st.km*1000,prev=i?S[i-1].km*1000:null,sp=st.stopPos!=null?st.stopPos:c;
+    if(!ats(c-300)){if(prev!=null){const h=HZ_TAB[st.key],d=(h&&h[UPD?1:0])||900;let s=c-d-LS.APP;if(s<prev+400)s=(prev+c-d)/2;if(s>prev+250&&s>30)L.push({s,k:'Sh',at:st.key});}
+      if(sp+30<LKM)L.push({s:sp+30,k:'Lm',at:st.key,st});}
+    else{const loop=!!(st.cfg&&(st.cfg.tr||[]).length)||st.kind==='signal';if(prev!=null&&!loop&&i<S.length-1){const s=sp-400;if(s>prev+250&&s>30&&ats(s))L.push({s,k:'Za',at:st.key});}}});
+  for(let v=1;v*500<LKM;v++){const s=UPD?LKM-v*500:v*500;if(s>5&&s<LKM-5&&ats(s))L.push({s,k:'Kp',t:String(v/2|0),h:v%2?'½':'',l:UPD?(one(s)?2.7:6.9):-2.7});}
+  const G0=R.gradients;for(let i=1;i<G0.length;i++){const s=G0[i].start,a=G0[i-1].permil,b=G0[i].permil;if(s>5&&s<LKM-5&&ats(s)&&Math.abs(b-a)>=.05)L.push({s,k:'Gr',p:b,l:UPD?(one(s)?2.7:6.9):-2.7});}
+  return LS.L=L.sort((a,b)=>a.s-b.s);}
+/* atlas 8 x 4 cells of 128 x 256; cells 0..4 fixed, the others are texts of the signs in sight */
+function lsAtlas(){const cv=document.createElement('canvas');cv.width=1024;cv.height=1024;LS.cv=cv;LS.g=cv.getContext('2d');LS.tx=new THREE.CanvasTexture(cv);LS.tx.anisotropy=8;LS.cell={};LS.n=0;
+  const g=LS.g;lsCell('Sh',(W,H)=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#111214':'#e8481c';g.fillRect(0,i*H/5,W,H/5+1);}});
+  lsCell('Za',(W,H)=>{g.fillStyle='#f29a12';g.fillRect(0,0,W,H);g.fillStyle='#111214';g.beginPath();g.moveTo(0,H*.95);g.lineTo(0,H*.72);g.lineTo(W,H*.05);g.lineTo(W,H*.28);g.fill();});
+  lsCell('Lm',(W,H)=>{g.clearRect(0,0,W,H);g.save();g.beginPath();g.moveTo(W/2,0);g.lineTo(W,H/2);g.lineTo(W/2,H);g.lineTo(0,H/2);g.clip();g.fillStyle='#ee6a1a';g.fillRect(0,0,W,H);g.fillStyle='#111214';g.fillRect(W*.43,0,W*.14,H);g.fillRect(0,H*.465,W,H*.07);g.restore();});
+  lsCell('grey',(W,H)=>{g.fillStyle='#8a9092';g.fillRect(0,0,W,H);});}
+function lsCell(key,draw){let i=LS.cell[key];if(i!=null)return i;i=LS.n++%32;LS.cell[key]=i;const g=LS.g;g.save();g.translate((i%8)*128,(i>>3)*256);g.beginPath();g.rect(0,0,128,256);g.clip();g.clearRect(0,0,128,256);draw(128,256);g.restore();LS.tx.needsUpdate=true;return i;}
+function lsBuild(s0){const T=THREE,g0=()=>LS.g,P=[],N=[],U=[];if(!LS.cv)lsAtlas();
+  for(const k of Object.keys(LS.cell))if(!/^(Sh|Za|Lm|grey)$/.test(k))delete LS.cell[k];LS.n=4;
+  const L=lsList();let lo=0,hi=L.length;while(lo<hi){const m=(lo+hi)>>1;if(L[m].s<s0-100)lo=m+1;else hi=m;}
+  pathAt(s0);const ox=_p.x,oy=_p.y,oz=_p.z;LS.o=[ox,oy,oz];LS.count={};
+  for(;lo<L.length&&L[lo].s<s0+2800;lo++){const q=L[lo],f=((q.s%50)+50)%50,w={s:q.s,x:q.s+(f<4?4-f:f>46?54-f:0),l:null};   /* not inside a mast of the overhead line (every 50 m) */
+    if(q.st){/* stop limit: beside the track this train uses in the station */w.x=q.s;w.l=((q.st.cfg&&q.st.cfg.ox)||0)-2.15;w.y=pf30(q.s,w.l)?1.1:-.35;}else stand30(w,q.l!=null?q.l:-2.9,-.35);pathAt(w.x);const c=Math.cos(_p.th),z=Math.sin(_p.th),bx=_p.x+c*w.l-ox,by=_p.y+w.y-oy,bz=_p.z+z*w.l-oz;
+    /* local: a = to the right, y up, d = toward the coming train */
+    const V=(a,y,d)=>[bx+c*a-z*d,by+y,bz+z*a+c*d],nf=[-z,0,c],
+      quad=(pts,cell,uv)=>{const u0=(cell%8)/8,v0=1-(cell>>3)/4,I=[0,1,2,0,2,3];for(const k of I){P.push(...V(...pts[k]));N.push(...nf);U.push(u0+uv[k][0]/8,v0-(1-uv[k][1])/4);}},
+      FULL=[[.01,.01],[.99,.01],[.99,.99],[.01,.99]],rect=(a0,a1,y0,y1,d,cell)=>quad([[a0,y0,d],[a1,y0,d],[a1,y1,d],[a0,y1,d]],cell,FULL),
+      post=(h,r,d)=>rect(-r,r,0,h,d,LS.cell.grey),
+      plate=(wd,y0,y1,cell)=>{rect(-wd/2,wd/2,y0,y1,0,cell);if(cell!==LS.cell.Lm)quad([[wd/2,y0,-.012],[-wd/2,y0,-.012],[-wd/2,y1,-.012],[wd/2,y1,-.012]],LS.cell.grey,FULL);};
+    LS.count[q.k]=(LS.count[q.k]||0)+1;
+    if(q.k==='Sh'){post(1.45,.04,-.03);plate(.55,1.35,2.65,LS.cell.Sh);}
+    else if(q.k==='Za'){post(1.8,.04,-.03);plate(.5,1.75,2.75,LS.cell.Za);}
+    else if(q.k==='Lm'){post(1.25,.03,-.01);plate(.8,1.15,1.95,LS.cell.Lm);}
+    else if(q.k==='Kp'){const cell=lsCell('K'+q.t+q.h,(W,H)=>{const g=g0();g.fillStyle='#e9ebe7';g.fillRect(0,0,W,H);g.fillStyle='#101214';g.textAlign='center';g.textBaseline='middle';g.font='800 76px sans-serif';const d=[...q.t];d.forEach((ch,i)=>g.fillText(ch,W/2,48+i*70));if(q.h){g.font='800 64px sans-serif';g.fillText(q.h,W/2,48+d.length*70);}});
+      rect(-.11,.11,0,1.15,0,cell);}
+    else{const t=Math.abs(q.p)<.05?'L':String(Math.round(Math.abs(q.p)*10)/10),cell=lsCell('G'+t,(W,H)=>{const g=g0();g.fillStyle='#e9ebe7';g.fillRect(0,0,W,H);g.fillStyle='#101214';g.save();g.translate(W/2,H/2);g.scale(.25,1);/* the cell is shown 4 x as wide as high */g.textAlign='center';g.textBaseline='middle';g.font='800 200px sans-serif';g.fillText(t,0,8,440);g.restore();});
+      post(1.25,.05,-.01);const A=Math.abs(q.p)<.05?0:q.p>0?Math.PI/6:-Math.PI/6,ca=Math.cos(A),sa=Math.sin(A),R2=(u,v)=>[u*ca-v*sa,1.2+u*sa+v*ca,0];quad([R2(0,-.09),R2(.72,-.09),R2(.72,.09),R2(0,.09)],cell,FULL);}}
+  if(!LS.mesh){const m=new T.MeshLambertMaterial({map:LS.tx,emissive:0xffffff,emissiveMap:LS.tx,emissiveIntensity:.3,alphaTest:.5,side:T.DoubleSide});LS.mesh=new T.Mesh(new T.BufferGeometry(),m);LS.mesh.frustumCulled=false;LS.mesh.matrixAutoUpdate=true;scene.add(LS.mesh);}
+  const G1=new T.BufferGeometry();G1.setAttribute('position',new T.Float32BufferAttribute(P,3));G1.setAttribute('normal',new T.Float32BufferAttribute(N,3));G1.setAttribute('uv',new T.Float32BufferAttribute(U,2));
+  LS.mesh.geometry.dispose();LS.mesh.geometry=G1;LS.mesh.visible=P.length>0;LS.at=s0;}
+function lsUpdate(s){if(!LS.mesh||s<LS.at-50||s>LS.at+400)lsBuild(s);const o=LS.o;LS.mesh.position.set(o[0]-cam.x,o[1]-cam.y,o[2]-cam.z);}
+viewUpdate=(o=>function(s,...a){o(s,...a);lsUpdate(s);})(viewUpdate);
+window.__ls={LS,lsList,lsBuild};
+
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
     if(!buf||!im||!cabG){CABM.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
@@ -11575,7 +11624,7 @@ function updateTrf(s){
     set.ty=n7Ty(tr);set.lab=tr.svc;set.cars.instanceMatrix.needsUpdate=true;if(N7.ok)n7Put(set,tr.s-N7MID,tf,true);else carbSet(set);noseM(set.nose,lo,tf,Math.PI);if(set.head)noseM(set.head,lo+NCAR*25,tf,0);
     if(set.dl){const b=tr.dw>=0?tr.S[tr.dw]:null,tt=G.time-(tr.delay||0),o5=!TOHOKU&&b&&b.st?od252(b.st,trfLat(tr,b.s),G.time,tr.ta==null?tt:tr.ta,b.dep!=null?tr.td:tr.svc.e7&&!UPD?tr.ta+58:UPD?1e9:tr.ta+146,5.6):[0,null],op=!TOHOKU?(b&&b.st&&tr.ta!=null&&G.time>tr.ta+3&&(b.dep==null?UPD||G.time<tr.ta+(tr.svc.e7?50:138):G.time<tr.td-8)?1:0):b&&b.st&&tt>b.arr+3&&(b.dep==null||tt<b.dep-8)?1:0,dtt=Math.max(0,Math.min(.2,G.time-(set.dTm||G.time)));set.dTm=G.time;set.dO=TOHOKU?clamp((set.dO||0)+(op?1:-1)*dtt/2.4,0,1):o5[0];   /* v222 (user: doors sometimes stay half open): the opening follows from the train's own times. It was counted up in steps of at most .2 s while that set was being drawn, so a train that came into view, or a faster clock, left the doors half way */if(b&&b.st&&b.st===OTD.st&&(o5[1]==null?op||set.dO>0:o5[1]))OTD.L.push([trfLat(tr,b.s),Math.max(op,set.dO),set.ty,o5[1]]);doorsSet(set,set.dO,b&&b.st?platSide(b.st,trfLat(tr,b.s)):0,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);}
     covSet(set,true,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);   /* v158: stopping trains open their doors while they stand */
-    const vs=TOHOKU?s:(VS||s),ov=!TOHOKU&&tr.v>G.v,rl9=Math.abs(G.v-tr.v);   /* v203 (user: an odd "vooon" when the train that overtook us has just gone): the mark was cleared 50 m behind its tail but the sound was allowed up to 60 m, so it started 6-16 times on top of itself over those 10 m. Now once: when its head comes by (it overtakes us) or when we reach its tail (we overtake it) */
+    const pv9=E5A&&pf231(),vs=TOHOKU?s:pv9?STW.s:(VS||s),ov=!TOHOKU&&tr.v>(pv9?0:G.v),rl9=Math.abs((pv9?0:G.v)-tr.v);   /* v203 (user: an odd "vooon" when the train that overtook us has just gone): the mark was cleared 50 m behind its tail but the sound was allowed up to 60 m, so it started 6-16 times on top of itself over those 10 m. Now once: when its head comes by (it overtakes us) or when we reach its tail (we overtake it) */
     if(!tr.wh&&(ov?lo<vs:lo<vs+60)&&tr.s>vs&&rl9>22){tr.wh=true;if(AE&&(TOHOKU||tr.v>=2))AE.whoosh(trfLat(tr,s)>=plat(s)?.65:-.65,rl9,TOHOKU?0:(ov?vs-tr.s+398:tr.s+6-vs)/rl9/SAVE.accel);if(G.v<1&&tr.v>20)showToast(tr.name+' が通過します');}if(tr.wh&&(lo>vs+(TOHOKU?50:80)||tr.s<vs-50))tr.wh=false;}}
 /* 駅の小物(1駅ぶんを作って、いちばん近い駅に置く): 可動柵(ホームドア。自列車が止まる側は扉に合わせて開閉する)、号車の札、自動販売機、ベンチ、駅員と乗客。
    絵は1枚のキャンバスに描く(写真・ロゴは使わない)。人は板に描いた絵で、いつもカメラのほうを向く */
@@ -14507,16 +14556,19 @@ function render(dt){
       if(E5A&&run){const st=ST.find(q=>Math.abs(q.km*1000-sv9)<320),PA=(k,ds,v)=>{if(!st||v<20)return;const tt=ds/v;if(tt>22&&tt<38&&STW.pa!==k){STW.pa=k;/* 2026-12-24 (user): no device voice for passing trains - only the sound of the train itself */}};if(st){if(!st.stop)PA('o'+st.key+Math.floor(G.time/600),sv9-s,G.v);for(const tr of TRF.list){if(tr.s==null||tr.s>sv9||!tr.S||tr.S.some(z=>z.st===st))continue;PA('t'+(tr.id||tr.name)+st.key,sv9-tr.s,tr.v);}}}   /* 2026-12-22 (user: no passing announcement at the stations): on the platform, about 30 s before a train runs through, the station announcement is read out (own wording, JR East style; the device voice, like ttsAnn) */   /* 2026-12-22 E5: a puff at the nose, each car joint and the tail as they pass the listener */
       if(run&&G.v>6){lv=q*(.4+.6*clamp(G.v/90,0,1))*nr;pan=(plat(sv9)-STW.lat)*STW.sg>=0?.35:-.35;hz=G.v/25;}
       if(AE&&AE.own){pw=1/(1+Math.pow(Math.hypot(dx,3)/13,1.7));AE.own(pw,pw*(1-clamp((G.v*3.6-70)/60,0,1)));}}else if(AE&&AE.own)AE.own(1,1);
-    if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=ov+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+90&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
+    if(E5A&&AE&&AE.psg)AE.psg(pv);
+    const CJ=(o,d,len,rel,pan)=>{if(!E5A||!run||!AE||!AE.car)return;const N=Math.max(1,Math.round(len/25)),n=d<0?-1:d>=len?N:Math.floor(d/(len/N)),p=o._cj;o._cj=n;if(p==null||n===p||Math.abs(n-p)>3||rel<8)return;const k=Math.max(n,p);if(k>=0&&k<=N)AE.car(pan,rel,(pv?1:.7)*(k===0||k===N?1.3:1));};
+    if(run&&!TOHOKU)for(const w of UPW.on){CJ(w.q,sv9-w.lo,w.hi-w.lo,ov+w.v,.6);if(w.v<.5)continue;const rel=ov+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+90&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
       if(w.lo<sv9&&w.hi>sv9){const k=clamp(rel/90,0,1),l2=Math.max(Math.min(.25,.013*rel),k*(.4+.6*k));if(l2>lv){lv=l2;pan=.7;hz=rel/25;}}}
+    if(run&&UP.on){const h=UP.s+n7H8(UPS.ty);CJ(UP,sv9-h,UP.s+(404.7-n7H8(UPS.ty,1))-h,ov+UP.v,.6);}
     if(run&&UP.on&&UP.s+n7H8(UPS.ty)<sv9&&UP.s+(TOHOKU?UP.len||TLEN:404.7-n7H8(UPS.ty,1))>sv9){const rel=ov+UP.v;lv=clamp(rel/150,.1,1);lv=lv*(.35+.65*lv);pan=.7;hz=rel/25;}
-    if(run)for(const tr of TRF.vis){const rel=Math.abs(ov-tr.v),dl=pv?trfLat(tr,sv9)-STW.lat:trfLat(tr,s)-pl0,h8=SANYO||JN?n7H8(n7Ty(tr)):0,h9=E5A?n7H8('',1):h8;if(tr.s-(TOHOKU?TLEN:398-h8)<sv9&&tr.s+(TOHOKU?0:6-h9)>sv9&&rel>6&&Math.abs(dl)<16&&(TOHOKU||tr.v>=2||ov<2)){const l2=clamp(rel/90,.1,1)*(.4+.6*clamp(rel/90,0,1));if(l2>lv){lv=l2;pan=dl>=0?.7:-.7;hz=rel/25;}}}
+    if(run)for(const tr of TRF.vis){const rel=Math.abs(ov-tr.v),dl=pv?trfLat(tr,sv9)-STW.lat:trfLat(tr,s)-pl0,h8=SANYO||JN?n7H8(n7Ty(tr)):0,h9=E5A?n7H8('',1):h8;if(Math.abs(dl)<16&&tr.v>=2)CJ(tr,tr.s+6-h9-sv9,404-h9-h8,rel,dl>=0?.6:-.6);if(tr.s-(TOHOKU?TLEN:398-h8)<sv9&&tr.s+(TOHOKU?0:6-h9)>sv9&&rel>6&&Math.abs(dl)<16&&(TOHOKU||tr.v>=2||ov<2)){const l2=clamp(rel/90,.1,1)*(.4+.6*clamp(rel/90,0,1));if(l2>lv){lv=l2;pan=dl>=0?.7:-.7;hz=rel/25;}}}
     if(AE&&AE.pass)AE.pass(tunF>.5?lv*1.25:lv,pan,hz);
     if(AE&&AE.appr){/* v241: only for a listener who stands still: on the platform, or (quieter) in the own train while it stands; never the own train heard from inside */let bq=0,bd=0,bp=0;const cand=(d,v,p)=>{if(!(d>0&&d<420&&v>8))return;const k=clamp(v/90,0,1),q=k*(.4+.6*k),w=q*Math.pow(10,-.004*d);if(w>bq*Math.pow(10,-.004*bd)){bq=q;bd=d;bp=p;}};
       if(run&&!TOHOKU&&(pv||G.v<.5)){if(pv)cand(sv9-s,G.v,(plat(sv9)-STW.lat)*STW.sg>=0?.3:-.3);for(const w of UPW.on)cand(w.lo-sv9,w.v,.4);if(UP.on)cand(UP.s+n7H8(UPS.ty)-sv9,UP.v,.4);
         for(const tr of TRF.vis){const dl=pv?trfLat(tr,sv9)-STW.lat:trfLat(tr,s)-pl0;if(Math.abs(dl)<16)cand(sv9-tr.s-6+(SANYO||JN?n7H8(n7Ty(tr),1):0),tr.v,dl>=0?.4:-.4);}}
       AE.appr(pv?bq:bq*.35,bd,bp);}
-    if(AE&&AE.stn){/* v210 (user: no wind noise when the own train runs through a station): Tokaido silent; also no passing sound for a train that stands at the platform (tr.v < 2) */const sd=run&&(TOHOKU||E5A)?stDiv(s):null,k=sd?clamp(G.v/78,0,1)*sd[1]:0,xo=E5A&&run&&curView()==='ext'&&!pv?clamp(G.v/90,0,1)*.55:0;AE.stn(Math.max(k*k*(.25+.75*k),xo*xo),G.v/10);if(E5A&&AE.own&&!pv)AE.own(1,curView()==='ext'?.7:1);}}   /* 2026-12-22 E5 (user: outside views sound like the inside of the car; no 'shu shu' running through a station): the station run-through wind is on for E5 in every view, and in the outside views (not the platform) the wind of the own train is added and the inside-only part of its sound (ownB) is lowered */
+    if(AE&&AE.stn){/* v210 (user: no wind noise when the own train runs through a station): Tokaido silent; also no passing sound for a train that stands at the platform (tr.v < 2) */const sd=run&&(TOHOKU||E5A)?stDiv(s):null,k=sd?clamp(G.v/78,0,1)*sd[1]:0,xo=E5A&&run&&curView()==='ext'&&!pv?clamp(G.v/90,0,1)*.55:0;AE.stn(Math.max(k*k*(.25+.75*k),xo*xo)*(E5A&&pv?pw:1),G.v/10);if(E5A&&AE.own&&!pv)AE.own(1,curView()==='ext'?.7:1);}}   /* 2026-12-22 E5 (user: outside views sound like the inside of the car; no 'shu shu' running through a station): the station run-through wind is on for E5 in every view, and in the outside views (not the platform) the wind of the own train is added and the inside-only part of its sound (ownB) is lowered */
   }
   tilesUpdate(dt);rmUpdate(dt);
   if(window.LOOK183)LOOK183.frame(dt);if(!TOHOKU)ocFrame239(dt);ppRender(dt);
@@ -14636,7 +14688,8 @@ function buildAudio(ctx){
       for(let c=0;c<2;c++){const n=ctx.createBufferSource(),hp=FL('highpass',230,.5),bd=FL('bandpass',700,.5),hs=FL('bandpass',2300,.6),hg=ctx.createGain(),gu=ctx.createGain(),gs=ctx.createBufferSource(),gg=ctx.createGain();n.buffer=pk;n.loop=true;n.loopEnd=pk._loopEnd;n.start(0,c*2.3);
         gs.buffer=gb;gs.loop=true;gs.start(0,c*1.1);gg.gain.value=.34;gs.connect(gg);gg.connect(gu.gain);hg.gain.value=.34;n.connect(hp);hp.connect(bd);hp.connect(hs);bd.connect(gu);hs.connect(hg);hg.connect(gu);gu.connect(mg,0,c);wind.b.push(bd);wind.h.push(hs);}
       mg.connect(wind.lp);wind.lp.connect(wind.g);wind.g.connect(c2);}
-   const brown=makeNoise(ctx,'brown',5,11),pink=makeNoise(ctx,'pink',5,23);
+   let px=xb,pxS=bus;if(E5A){px=ctx.createGain();px.gain.value=.85;const a=ctx.createBiquadFilter(),b=ctx.createBiquadFilter();a.type='highshelf';a.frequency.value=4200;a.gain.value=-6;b.type='lowpass';b.frequency.value=8500;b.Q.value=.5;px.connect(a);a.connect(b);b.connect(out);pxS=px;}   /* passing sounds get their own way to the output: in the common compressor they were pushed down under the running sound */
+    const brown=makeNoise(ctx,'brown',5,11),pink=makeNoise(ctx,'pink',5,23);
   const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g;};
   const filt=(type,f,q)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;return b;};
   const loop=(buf,off)=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=0;s.loopEnd=buf._loopEnd;s.start(0,off);return s;};
@@ -14853,7 +14906,7 @@ function buildAudio(ctx){
       pon(t+.3,PON.filter(p=>p[0]!==1353.2).map(p=>[p[0],Math.max(p[1],p[2])]),.15,.006,1.25,1.33,.012,b);};
   }
   const passF=filt('bandpass',900,.6),passG=gain(0),passLG=gain(0),passL=osc('sine',4),passPan=ctx.createStereoPanner?ctx.createStereoPanner():null;
-  passL.connect(passLG);passLG.connect(passG.gain);chain(loop(pink,3.3),passF,passG);if(passPan){passG.connect(passPan);passPan.connect(xb);}else passG.connect(xb);
+  passL.connect(passLG);passLG.connect(passG.gain);chain(loop(pink,3.3),passF,passG);if(passPan){passG.connect(passPan);passPan.connect(px);}else passG.connect(px);
   E.pass=function(lv,pan,hz){P(passG.gain,lv*.59,.06);P(passLG.gain,lv*.14,.06);P(passL.frequency,clamp(hz||4,1,14),.1);P(passF.frequency,380+lv*1050,.12);if(passPan)P(passPan.pan,pan||0,.12);};   // 列車が横にいるあいだ鳴り続ける
   /* v241 (user: clearly too silent, a little ambient sound would be fine): quiet sounds of the place, only while nothing louder runs. out = the air under the platform roof and the far town (two different noises left / right, falling about 3 dB an octave as measured on a quiet platform after a train had gone), wavering slowly; ppl = murmur of people far away (noise in the voice range, each band with its own syllable rhythm, no words); vm = hum of the vending machines (twice and four times the mains frequency);
      cabin = air conditioning inside the standing train, about 16 dB under the running sound at 270 km/h (level estimated) */
@@ -14865,23 +14918,25 @@ function buildAudio(ctx){
     [[2,1],[4,.45],[6,.16]].forEach(([k,a])=>chain(osc('sine',k*DRV.line),gain(a),aV));chain(loop(pink,3.8),filt('highpass',90,.5),filt('lowpass',1300,.4),aC);
     E.amb=function(o,p,v,c){P(aO.gain,o,.5);P(aP.gain,p,.6);P(aV.gain,v,.5);P(aC.gain,c,.5);};}
   /* v241 (user: the passing sound from an earlier stage, as the train comes in: the air being pushed and the rails ringing). Measured on two platform videos at 320 km/h (only measured, nothing embedded): the sound rises from about 300 m / 3 s before the head, 1-4 kHz by about 7 dB a second (.08 dB a metre), the low part more slowly (.05); tones near 1.2 and 2.5 kHz stand out. q = level beside the train, d = metres from its head to the listener */
-  const apA=gain(0),apAF=filt('bandpass',240,.5),apR=gain(0),apS=gain(0),apP=ctx.createStereoPanner?ctx.createStereoPanner():null,apO=apP||xb,apN=loop(pink,1.7),apM=loop(pink,4.1);if(apP)apP.connect(xb);
+  const apA=gain(0),apAF=filt('bandpass',240,.5),apR=gain(0),apS=gain(0),apP=ctx.createStereoPanner?ctx.createStereoPanner():null,apO=apP||px,apN=loop(pink,1.7),apM=loop(pink,4.1);if(apP)apP.connect(px);
   chain(apN,apAF,apA,apO);chain(apM,filt('bandpass',2200,.8),apR,apO);{const r1=filt('bandpass',1210,22),r2=filt('bandpass',2480,30);apM.connect(r1);apM.connect(r2);r1.connect(apS);r2.connect(apS);apS.connect(apO);}
   E.appr=function(q,d,pan){const on=q>0&&d<420,e=on?q*clamp((420-d)/120,0,1):0,h=on?Math.pow(10,-.004*d):0,l=on?Math.pow(10,-.0025*d):0;P(apA.gain,e*l*.42,on?.08:.2);P(apR.gain,e*h*.4,on?.08:.2);P(apS.gain,e*Math.pow(h,.7)*.9,on?.08:.2);P(apAF.frequency,180+(on?260*l:0),.15);if(apP)P(apP.pan,pan||0,.15);};
   /* v50: the sound of running through a station (platform roofs and walls throw the noise back): louder and higher with speed, fluttering at the rate the roof posts go by */
-  const stnF=filt('bandpass',900,.5),stnG=gain(0),stnLG=gain(0),stnL=osc('sine',6);stnL.connect(stnLG);stnLG.connect(stnG.gain);chain(loop(pink,2.1),stnF,stnG);stnG.connect(bus);
-  E.puff=function(pan,rel,L){const t=ctx.currentTime+.01,K=clamp(rel/90,.2,1.2),s=burst(pink,t,.6),f=filt('bandpass',700+700*K,1.1),g=shot(f,t,.32*K*(L||1),.012,.03,.07+.06/K);s.connect(f);let o=xb;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.value=clamp(pan||0,-1,1);pn.connect(xb);o=pn;}g.connect(o);};   /* 2026-12-22 (user: the 'shu shu' of a passing train): a short puff of wind at each car joint going by the listener (assumed sound, not a recording) */
-  E.stn=function(lv,hz){P(stnG.gain,lv*.5,.12);P(stnLG.gain,lv*.16,.12);P(stnL.frequency,clamp(hz||4,.5,18),.1);P(stnF.frequency,500+lv*1300,.15);};
+  const stnF=filt('bandpass',900,.5),stnG=gain(0),stnLG=gain(0),stnL=osc('sine',6);stnL.connect(stnLG);stnLG.connect(stnG.gain);chain(loop(pink,2.1),stnF,stnG);stnG.connect(pxS);
+  E.puff=function(pan,rel,L){const t=ctx.currentTime+.01,K=clamp(rel/90,.2,1.2),s=burst(pink,t,.6),f=filt('bandpass',700+700*K,1.1),g=shot(f,t,.32*K*(L||1),.012,.03,.07+.06/K);s.connect(f);let o=px;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.value=clamp(pan||0,-1,1);pn.connect(px);o=pn;}g.connect(o);};   /* 2026-12-22 (user: the 'shu shu' of a passing train): a short puff of wind at each car joint going by the listener (assumed sound, not a recording) */
+  E.car=function(pan,rel,L){const t=ctx.currentTime+.01,v=Math.max(rel,12),K=clamp(rel/90,.3,1.3),A=K*(L||1);let o=px;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.value=clamp(pan||0,-1,1);pn.connect(px);o=pn;}const w=burst(pink,t,.6),f=filt('bandpass',500+600*K,.9);w.connect(f);shot(f,t,.42*A,.02,.02,.04+.05/K).connect(o);for(const x of [0,2.5,7.5,10]){const tt=t+x/v,b=burst(brown,tt,.2),lf=filt('lowpass',170,.7),c=burst(pink,tt,.08),cf=filt('bandpass',1300,1.4);b.connect(lf);shot(lf,tt,.8*A,.004,.006,.022).connect(o);c.connect(cf);shot(cf,tt,.2*A,.001,.004,.012).connect(o);}};   /* another train going past: at its nose, each car joint and its tail a gust and the four axles of the two bogies there (synthesized, spacing from the 25 m car / 2.5 m wheelbase; level estimated) */
+    E.psg=function(pv){if(px!==xb)P(px.gain,pv?3.4:.85,.15);};   /* standing on a platform the passing train is the main sound there */
+    E.stn=function(lv,hz){const k=E5A?3.2:1;P(stnG.gain,lv*.5*k,.12);P(stnLG.gain,lv*.16*k,.12);P(stnL.frequency,clamp(hz||4,.5,18),.1);P(stnF.frequency,500+lv*1300,.15);};
   /* v203 (user: the wind noise stops at about car 4 of the oncoming train, cars 4 to 1 pass in silence): T = seconds until its tail is past the listener; the noise is held until then (it had a fixed length) */
   E.whoosh=function(pan,rel,T){rel=rel>0?rel:140;const K=clamp(rel/140,.18,1.25),X=clamp(140/rel,.7,3.4),FQ=.5+.5*Math.min(K,1.15),LV=clamp(K*K,.1,1.2)*1.4;   /* v261 (user: passing sound a little louder): x1.4 (+3 dB) */   /* v49: follows the closing speed (m/s): slow = long, low and quiet; fast = short, sharp and loud */
     const H=T>0?clamp(T,1.2*X,30):0,t=ctx.currentTime+.02,s=burst(pink,t,Math.max(3.4*X,H?H+1.4:0)),bp=filt('bandpass',500*FQ,.7);
-    if(NW){const p0=pan||.6;let o=xb;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(p0*.15,t);pn.pan.linearRampToValueAtTime(p0,t+.5*X);pn.pan.linearRampToValueAtTime(p0*.4,t+2.4*X);pn.connect(xb);o=pn;}   // v38: pressure thud + a band that drops in pitch (Doppler), swinging across the stereo field
+    if(NW){const p0=pan||.6;let o=px;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(p0*.15,t);pn.pan.linearRampToValueAtTime(p0,t+.5*X);pn.pan.linearRampToValueAtTime(p0*.4,t+2.4*X);pn.connect(px);o=pn;}   // v38: pressure thud + a band that drops in pitch (Doppler), swinging across the stereo field
       const s2=burst(pink,t,2.8*X),d=filt('bandpass',1500*FQ,4);d.frequency.setValueAtTime(1500*FQ,t);d.frequency.setValueAtTime(1500*FQ,t+.4*X);d.frequency.exponentialRampToValueAtTime(500*FQ,t+.85*X);s2.connect(d);shot(d,t,.5*LV,.3*X,.3*X,.4*X).connect(o);
-      if(K>.3){const s3=burst(brown,t+.28,1.4),f3=filt('lowpass',95,.7);s3.connect(f3);shot(f3,t+.28,1.5*LV,.025,.05,.18).connect(xb);tone(52,t+.3,.7*LV,.012,.11,xb);tone(34,t+.3,.5*LV,.02,.17,xb);}}   // v56: heavier pressure pulse
+      if(K>.3){const s3=burst(brown,t+.28,1.4),f3=filt('lowpass',95,.7);s3.connect(f3);shot(f3,t+.28,1.5*LV,.025,.05,.18).connect(px);tone(52,t+.3,.7*LV,.012,.11,px);tone(34,t+.3,.5*LV,.02,.17,px);}}   // v56: heavier pressure pulse
     bp.frequency.setValueAtTime(500*FQ,t);bp.frequency.linearRampToValueAtTime(1300*FQ,t+.9*X);if(H){bp.frequency.linearRampToValueAtTime(950*FQ,t+H);bp.frequency.linearRampToValueAtTime(560*FQ,t+H+.5);}else bp.frequency.linearRampToValueAtTime(600*FQ,t+3*X);
     const g=gain(0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55*LV,t+.45*X);g.gain.setTargetAtTime(.4*LV,t+.5*X,.4*X);g.gain.setTargetAtTime(0,t+(H||1.9*X),H?.16:.3*X);
     s.connect(bp);bp.connect(g);
-    if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime((pan||.6)*.4,t);pn.pan.linearRampToValueAtTime(pan||.6,t+1.2*X);g.connect(pn);pn.connect(xb);}else g.connect(xb);};
+    if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime((pan||.6)*.4,t);pn.pan.linearRampToValueAtTime(pan||.6,t+1.2*X);g.connect(pn);pn.connect(px);}else g.connect(px);};
   E.boom=function(k){const t=ctx.currentTime+.02,s=burst(brown,t,3.2),f=filt('lowpass',95,.7);s.connect(f);shot(f,t,.9*k,.09,.05,.45).connect(bus);
     {const sp2=burst(pink,t,.9),fp=filt('lowpass',320,.6);sp2.connect(fp);shot(fp,t,.6*k,.02,.05,.14).connect(bus);}   // v56: the short 'bof' of the air being pushed in
     if(NW){const o=ctx.createOscillator();o.frequency.setValueAtTime(82,t);o.frequency.exponentialRampToValueAtTime(40,t+.5);shot(o,t,.5*k,.03,.06,.22).connect(bus);o.start(t);o.stop(t+2.6);}   // v38: 40-80 Hz punch of the pressure wave
@@ -14970,7 +15025,7 @@ function mediaBless(){for(const a of [ANN.el,DOORSND.open,DOORSND.close,SP280]){
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(G.mode!=='title'||AC)initAudio();try{mediaBless();}catch(e){}},true));
 /* v231: standing on a platform (view 'on the platform') the sounds of the own cab are not heard */
 const pf231=()=>!TOHOKU&&curView()==='ext'&&!!LOOK.T&&!!LOOK.T.stn&&!!STW.st;
-const sfxBell=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bell();},sfxBellUp=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&G.v>2)AE.whoosh(.65,r,T);};
+const sfxBell=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bell();},sfxBellUp=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&(G.v>2||E5A&&r>20))AE.whoosh(.65,r,T);};
 /* v212 (user: the other trains should use the same brake sounds and so on, but not simply as loud): up to two other trains near the listener get the own train's recordings (motor, regeneration, rub before the stop, brake release, doors), by their own speed and acceleration.
    Level and treble fall with the distance to the nearest point of the train, again inside the cab / saloon, and at speed our own running noise covers them */
 const OTHS=[null,null],OTHM=new Map();
