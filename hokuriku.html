@@ -7529,7 +7529,7 @@ function miniZ10(){if(MINI.Z10==null){let m=0;const p=E5O.car[10]&&E5O.car[10].o
 /* put the E8 from s0 on (its car-11 end; q = +1 when s grows toward Aomori). Each car's +z (car 11's nose) looks back toward Tokyo.
    lamp11: 0 off (coupled) / 1 tail; car 17 leads with its head lamps. st: step out 0..1, sd = platform side as a world vector (or null) */
 /* steps, 2026-12-24 (user: they flap shut at 20-30 km/h after leaving and open the same way while slowing down; ja.wikipedia E3: they turn up from below the doors, on both sides of the train; JNS forum: worked by the speed): v m/s -> 0 folded .. 1 out, about .7 s for the movement */
-function miniStep(S,v){S.sfV=v;const t=G.time,o=S.sfO=v<(S.sfO?7.5:6.4),d=S.sfT==null?-1:t-S.sfT;S.sfT=t;if(S.sf==null||d<0||d>20)S.sf=o?1:0;else S.sf=clamp(S.sf+(o?1:-1)*d/.7,0,1);return S.sf;}
+function miniStep(S,v){S.sfV=v;if(window.akNoStep&&akNoStep()){S.sfT=null;return S.sf=0;}   /* stations of the conventional line: the platform reaches the narrow car, the step stays folded */const t=G.time,o=S.sfO=v<(S.sfO?7.5:6.4),d=S.sfT==null?-1:t-S.sfT;S.sfT=t;if(S.sf==null||d<0||d>20)S.sf=o?1:0;else S.sf=clamp(S.sf+(o?1:-1)*d/.7,0,1);return S.sf;}
 /* plate hinged under the door: hangs down inside the skin, swings up to level */
 function miniStepM(m,x,y,w,e){const M=MINI.M5||(MINI.M5=new THREE.Matrix4()),k=m.userData.sx;m.matrix.makeTranslation(k*x,y,m.userData.z);m.matrix.multiply(M.makeRotationZ(-k*(1-e)*Math.PI/2));m.matrix.multiply(M.makeTranslation(k*w/2,0,0));m.matrixWorldNeedsUpdate=true;}
 /* 2026-12-24 (user: no steps at the stations of the conventional-line sections): on the Yamagata / Akita pages the steps work only at the Shinkansen platform the line starts from */
@@ -9704,7 +9704,7 @@ if(SYD&&SYD.single){
         a.row=best||{none:1};a.from=0;}
       const q=a.row,m=window.AKMEET&&AKMEET.state&&AKMEET.state.station===k;
       if(q.none||m||akBusy(sc)){a.S.cars.visible=false;EMU.hide(a.S);continue;}   /* never beside / inside another train at the same station */
-      if(!a.S.cars.parent)scene.add(a.S.cars);const lat=LOC[k]*(UPD?-1:1),h=q.own?1:-1,L=a.lab&&a.lab.no===q.r[2]?a.lab:(a.lab={type:'F',name:'普通'+q.r[2]+'M',dest:q.r[3],no:q.r[2]});
+      if(!a.S.cars.parent)scene.add(a.S.cars);const lat=LOC[k]*(UPD?-1:1)*(window.akRevOn&&k==='omagari'?-1:1),h=q.own?1:-1,L=a.lab&&a.lab.no===q.r[2]?a.lab:(a.lab={type:'F',name:'普通'+q.r[2]+'M',dest:q.r[3],no:q.r[2]});
       a.S.cars.visible=EMU.put(a.S,'701-5000',L,sc+h*20,h,lat);}}
   /* real map: the Komachi line is a ground-level line with level crossings: no Shinkansen walls, and no fence across a crossing (as on the Yamagata page) */
   if(typeof rmBar==='function'&&typeof rmFence==='function'){rmBar=()=>0;rmFence=(orig=>function(a,b,...r){for(const c of ROUTE.crossings||[])if(c.s>a.s-6&&c.s<b.s+6)return;return orig(a,b,...r);})(rmFence);}
@@ -9872,7 +9872,72 @@ if(SYD&&SYD.single){
       else{for(let z=-L/2+2;z<L/2-1;z+=3.2){box(x+sg*.17,Y+1.6,zm+z,.05,1.2,1.8,s24Tag(0x3c474e,'glassd'));if(H>6)box(x+sg*.17,Y+4.7,zm+z,.05,1.2,1.8,s24Tag(0x3c474e,'glassd'));}box(x+sg*3.6,H+.15,zm,7.4,.3,L+.6,R);box(x-sg*.5,3.95,zm,1.4,.12,L*.8,R);}}
   };
 }
-
+/* ---- Omagari is a dead end where the train turns back (route.json reverse). In page metres the line runs on straight past the station, while the real line folds back over itself there:
+   the real map was warped from both halves at once (buildings lay across the track, the cab was inside a wall). Two consistent worlds instead: the page carries the map straight on (rmFoldStep); this block only turns the station and draws the dead end. Before the change of cabs (A)
+   beyond the station (the real town beyond the buffer stop); after it (B) the same is true behind the train, and the station is turned by 180 degrees (platforms on the same physical side of the train).
+   Buffer stops and the station house at the dead end are drawn by this page. Place of the dead end: stubBeyondCentre of the data; sizes and looks by eye */
+if(SYD&&SYD.single&&ROUTE.reverse&&ROUTE.reverse.station==='omagari'&&ST.some(q=>q.key==='omagari')){
+  const st=ST.find(q=>q.key==='omagari'),K=st.km*1000,STUB=90,C=st.cfg,KEYS=['up','tr','pl','ox','pedge','edge','board','left','right','extL','extR','sx','alt'];
+  let A0=null,B0=null;
+  function cfgB(){A0={};for(const k of KEYS)A0[k]=C[k];const lo=Math.min(...[0,A0.up,...A0.tr.map(t=>t[0])].map(x=>-x-2.6).concat(A0.pl.map(q=>-q[1]))),hi=Math.max(...[0,A0.up,...A0.tr.map(t=>t[0])].map(x=>-x+2.6).concat(A0.pl.map(q=>-q[0])));
+  B0={up:-A0.up,tr:A0.tr.map(t=>[-t[0],t[1]]),pl:A0.pl.map(q=>[-q[1],-q[0]]),ox:-A0.ox||0,pedge:-A0.pedge,edge:-A0.edge,board:-A0.board,left:lo,right:hi,extL:Math.max(0,-lo-3.6+.5),extR:Math.max(0,hi-7.8+.5),sx:-A0.sx||0,alt:-A0.alt||0};}
+  let rv=0;
+  const beyond=s=>(s-K)*(rv?-1:1);
+  /* the folded real map itself is handled by the page (rmFoldStep) */
+  function apply(v){if(v===rv)return;if(v)cfgB();rv=v;window.akRevOn=!!v;const src=v?B0:A0;for(const k of KEYS)C[k]=src[k];
+    const on=RM.on;if(on)rmStop();s22Drop();if(on)rmSync();else rebuildChunks();endDrop();}
+  const _cr=s22Cross;s22Cross=function(t,q){if(t!==st||!rv)return _cr(t,q);const keep={};for(const k of KEYS){keep[k]=C[k];C[k]=A0[k];}const cr=_cr(t,q);for(const k of KEYS)C[k]=keep[k];cr.sg=-cr.sg;return cr;};
+  /* no rails, masts or narrow line of our pair beyond the dead end */
+  const mine=l=>Math.abs(l)<.5||Math.abs(l-(rv?4.9:-4.9))<.5;
+  const _tr=window.akTracks;window.akTracks=(a,b,tracks)=>{if(_tr)_tr(a,b,tracks);const m=(a+b)/2;if(beyond(m)>STUB&&beyond(m)<3000)for(let i=tracks.length-1;i>=0;i--)if(mine((tracks[i][0]+tracks[i][1])/2))tracks.splice(i,1);};
+  const _nr=window.akNarrow;if(_nr)window.akNarrow=s=>!rv&&s>K?null:_nr(s);
+  const _ms=window.akMast;window.akMast=function(f,sp,...r){if(beyond(sp)>STUB-4&&beyond(sp)<400)return;return _ms(f,sp,...r);};
+  /* the dead end */
+  let E=null;const BOXG=new THREE.BoxGeometry(),MAT=new Map(),M=c=>{let m=MAT.get(c);if(!m){m=new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});MAT.set(c,m);}return m;};
+  function endDrop(){if(!E)return;scene.remove(E);E.traverse(o=>{if(o.userData.own){o.material.map.dispose();o.material.dispose();o.geometry.dispose();}});E=null;}
+  function endBuild(){const sg=rv?-1:1,s=K+sg*STUB;pathAt(s);const o={x:_p.x,y:_p.y,z:_p.z},f=mkFrame(s,o.x,o.y,o.z),g=new THREE.Group(),X=new THREE.Vector3(f.nx,0,f.nz).normalize(),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3().crossVectors(X,Y),R=new THREE.Matrix4().makeBasis(X,Y,Z),F=new THREE.Vector3(f.dx,0,f.dz).normalize().multiplyScalar(sg);
+    const at=(l,y,d)=>new THREE.Vector3(f.x,f.y+y,f.z).addScaledVector(X,l*sg).addScaledVector(F,d);   /* l as before the change (mirrored after it), d metres beyond the buffer line */
+    const b=(l,y,d,w,h,len,c)=>{const e=new THREE.Mesh(BOXG,M(c));e.scale.set(w,h,len);e.position.copy(at(l,y,d));e.quaternion.setFromRotationMatrix(R);e.frustumCulled=false;g.add(e);};
+    const sign=(l,y,d,w,h,px,draw)=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);const q=c.getContext('2d');draw(q,c.width,c.height);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}));const N=F.clone().negate(),U=new THREE.Vector3().crossVectors(Y,N);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(U,Y,N));m.position.copy(at(l,y,d));m.userData.own=1;m.frustumCulled=false;g.add(m);};
+    const text=(s1,col,bg,sz)=>(q,w,h)=>{q.fillStyle=bg;q.fillRect(0,0,w,h);q.fillStyle=col;q.textAlign='center';q.textBaseline='middle';q.font='700 '+Math.round(h*sz)+'px sans-serif';q.fillText(s1,w/2,h*.54,w*.96);};
+    for(const l of [0,-4.9]){for(const e of [-.72,.72]){b(l+e,.3,-.3,.16,.7,.3,0x4a4c4e);b(l+e,.35,.2,.12,.14,1.4,0x5a4438);}for(let i=0;i<8;i++)b(l-1.05+i*.3,.82,-.45,.3,.34,.24,i%2?0x1c1c1c:0xe8b818);b(l,1.12,-.45,.16,.2,.14,0xc8261c);}
+    /* floor of the dead end at platform height and the station house: white wall, window band, doors to the gates, canopy */
+    b(.1,.6,1.2,13.6,1.2,2.4,0x8c8a86);b(.1,4,7.6,13.8,8,10,0xdcdedc);b(.1,8.15,7.6,14.3,.3,10.5,0x8a9094);
+    b(.1,3.05,2.56,12.6,2.7,.08,0x3a4a56);for(let l=-6.1;l<=6.4;l+=1.55)b(l,3.05,2.5,.1,2.7,.1,0xc8ccd0);b(.1,1.75,2.5,12.6,.1,.1,0xc8ccd0);b(.1,4.45,2.5,12.6,.14,.12,0xc8ccd0);
+    for(const l of [-2.3,2.4])b(l,2.35,2.46,1.8,2.3,.06,0x22262a);b(.1,4.75,1.4,13.6,.16,2.6,0xb8bcbe);for(const l of [-6.4,-2.3,2.4,6.5])b(l,2.95,.35,.2,3.5,.2,0xeeeeea);
+    sign(.1,6.3,2.55,7.2,1.3,1024,(q,w,h)=>{text('大曲駅','#15181b','#f8f9f5',.62)(q,w,h*.72);q.fillStyle='#1f7f45';q.fillRect(0,h*.72,w,h*.28);q.fillStyle='#fff';q.font='700 '+Math.round(h*.2)+'px sans-serif';q.fillText('Ōmagari',w/2,h*.87);});
+    sign(.1,4.1,2.42,3.6,.46,768,text('改札口　出口 Exit','#15181b','#f2c230',.66));
+    g.userData={o};scene.add(g);return g;}
+  const _su3=s22Update;s22Update=function(s,cx,cy,cz,dt){const S=window.__ats30&&window.__ats30.S30,want=G.s>K+250?1:G.s<K-250?0:S&&S.rv?1:0;   /* by where the train is: a jump or a start beyond Omagari must not keep the dead-end map (the whole line beyond would be a straight line into the hills) */
+    if(G.mode==='run'&&want!==rv)apply(want);
+    _su3(s,cx,cy,cz,dt);
+    if(Math.abs(s-K)<2500&&G.mode==='run'){if(!E)E=endBuild();E.position.set(E.userData.o.x-cx,E.userData.o.y-cy,E.userData.o.z-cz);}else endDrop();};
+  /* before a run the map is in the state A, too (the table is prepared before the real map is first set up) */
+  
+  window.AKREV={get rv(){return rv;},apply,K,STUB};
+}/* ---- the conventional line (all stations but Morioka): staff only on platforms and at the places of a 7-car train, no step under the doors, its own stop target ---- */
+if(SYD&&SYD.single){
+  const onPf=(st,s,l,m)=>{const q=s22Of(st),cr=q&&st.cfg&&s22Cross(st,q);if(!cr)return false;const x=cr.sg*l-cr.C,z=cr.sg*(st.km*1000-s);return cr.arr.some(a=>a.info&&Math.abs(x-a.x)<=a.w/2-(m||.3)&&Math.abs(z-(a.info.localZ||0))<=a.info.length/2-.5);};
+  window.akOnPf=(st,s,l)=>st.key==='morioka'||onPf(st,s,l);
+  window.akStaff=(st,sp)=>st.key==='morioka'?null:[sp-4,sp-75,sp-146];
+  const mo=ST.find(q=>q.key==='morioka');window.akNoStep=()=>!!mo&&Math.abs(G.s-mo.stopPos)>600;
+  /* stop target of the conventional line: a plate with a Z (user). Its drawing is an assumption (white plate, black letter) */
+  let Z=null,zk='';const zDrop=()=>{if(!Z)return;scene.remove(Z);Z.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});Z=null;zk='';};
+  function zBuild(st,ud){zDrop();const c=st.cfg,E=c.pedge,sg=E<c.ox?-1:1,cx=E+sg*STOPL,s=SPF(st)+STOPM-FOE5+tg5Own(st).at,f=mkFrame(s,ud.x,ud.y,ud.z),H=STOPH,g=new THREE.Group();
+    const cv=document.createElement('canvas');cv.width=cv.height=128;const q=cv.getContext('2d');q.fillStyle='#f4f4ee';q.fillRect(0,0,128,128);q.strokeStyle='#111';q.lineWidth=8;q.strokeRect(4,4,120,120);q.fillStyle='#111';q.font='900 100px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Z',64,70);
+    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const F=new THREE.Vector3(f.dx,0,f.dz).normalize(),Y=new THREE.Vector3(0,1,0),N=F.clone().negate(),U=new THREE.Vector3().crossVectors(Y,N),R=new THREE.Matrix4().makeBasis(U,Y,N);
+    const add=(geo,mat,y,d)=>{const m=new THREE.Mesh(geo,mat);m.quaternion.setFromRotationMatrix(R);m.position.set(f.x+f.nx*cx+F.x*d,f.y+y,f.z+f.nz*cx+F.z*d);m.frustumCulled=false;g.add(m);};
+    add(new THREE.PlaneGeometry(.55,.55),new THREE.MeshBasicMaterial({map:tx,color:0xd8d8d8}),H,-.02);
+    add(new THREE.BoxGeometry(.58,.58,.02),new THREE.MeshBasicMaterial({color:0x222426}),H,0);
+    const roof=stRoofAt(st,s),top=roof?stRoofY(st,cx):H,bot=roof?H:1.2;add(new THREE.BoxGeometry(.05,Math.max(.05,top-bot),.05),new THREE.MeshBasicMaterial({color:0x8a8d90}),(top+bot)/2,0);
+    scene.add(g);Z=g;}
+  const _tu=tg5Update;tg5Update=function(st,ud,cx,cy,cz){if(!st||st.key==='morioka'||!st.stop||!st.cfg||!st.cfg.pl){if(Z)zDrop();return _tu(st,ud,cx,cy,cz);}
+    _tu(null,ud,cx,cy,cz);const k=[st.key,st.cfg.pedge,SPF(st).toFixed(1),ud.x.toFixed(1),ud.z.toFixed(1),tg5Own(st).at.toFixed(1)].join();if(k!==zk){zBuild(st,ud);zk=k;}Z.position.set(ud.x-cx,ud.y-cy,ud.z-cz);};
+  window.akZ=()=>Z;
+}/* test hook: does the 148.65 m train stand fully along a platform, and is a platform closer to a track than half the car */
+if(SYD&&SYD.single)window.akFit=()=>ST.filter(st=>st.cfg&&st.cfg.pl&&st.key!=='morioka').map(st=>{const q=s22Of(st);if(!q)return [st.key,'no sta22 data'];const cr=s22Cross(st,q),k=st.km*1000,head=SPF(st),tail=head-148.65,ox=st.cfg.ox||0,tr=[0,...(st.cfg.tr||[]).map(t=>t[0])],clash=[];let best=null;
+  for(const a of cr.arr){if(!a.info)continue;const x=(a.x+cr.C)*cr.sg,z=a.info.localZ||0,h=a.info.length/2,s0=Math.min(k-cr.sg*(z+h),k-cr.sg*(z-h)),s1=s0+2*h,lo=x-a.w/2,hi=x+a.w/2;for(const t of tr){const g=t<lo?lo-t:t>hi?t-hi:-1;if(g<1.55)clash.push([+t.toFixed(1),+lo.toFixed(1),+hi.toFixed(1)]);}const g=ox<lo?lo-ox:ox-hi;if(g>0&&g<2.3&&(!best||g<best.g))best={g,s0,s1};}
+  return [st.key,st.stop?'stop':'pass',best?{rear:+(tail-best.s0).toFixed(1),front:+(best.s1-head).toFixed(1),gap:+best.g.toFixed(2),ox:+ox.toFixed(1)}:'no platform',clash];});
 /* ---- sta_yam: the stations of the Yamagata Shinkansen page (Fukushima - Shinjo) ----
    Kind of roof and colours of the ten Tsubasa stations after platform photos (looked at only; lines/yamagata/data/looks.json).
    Stations of local trains only: a short platform with a small shelter or nothing (lines/yamagata/data/looks.json "others").
@@ -11971,11 +12036,11 @@ function stKitBuild(st){const N22=!!s22Of(st),k=st.km*1000,c=st.cfg,ud=STK.userD
       if(n%3===1){const m=Math.floor(rp()*3);boxq(f,mid-.36,mid+.36,0,1.0,1.83,[m*170/1024+.003,.502,(m+1)*170/1024-.003,.748],[.52,.72],dir);if(rp()<.6){const m2=(m+1)%3;boxq(f,mid-.36,mid+.36,1.08,2.08,1.83,[m2*170/1024+.003,.502,(m2+1)*170/1024-.003,.748],[.52,.72],dir);}}
       else{boxq(f,mid-.24,mid+.24,0,1.9,.42,[.6,.72,.62,.74],[.6,.72],dir);boxq(f,mid-.05,mid+.05,0,1.9,.82,[.6,.72,.62,.74],[.6,.72],dir);boxq(f,mid-.2,mid+.2,.15,.25,.4,[.68,.72,.7,.74],[.68,.72],dir);boxq(f,mid-.2,mid+.2,1.65,1.75,.4,[.68,.72,.7,.74],[.68,.72],dir);}}
     // 乗客(止まる駅は乗車位置に並ぶ。ほかはまばら)
-    const man=(s,l,mine,tg)=>{if(N22&&!s22Free(st,s,l))return;const p=P(fr(s),l,Y),o={q:mine?rp():null,x:p[0],y:p[1],z:p[2],t:2+Math.floor(rp()*6),sc:.92+rp()*.13};if(tg){const q=P(fr(tg[0]),tg[1],Y);o.tx=q[0];o.tz=q[2];}ud.ppl.push(o);};   /* v158: tg = the car door this passenger walks to when boarding */
+    const man=(s,l,mine,tg)=>{if(N22&&!s22Free(st,s,l))return;if(window.akOnPf&&!akOnPf(st,s,l))return;const p=P(fr(s),l,Y),o={q:mine?rp():null,x:p[0],y:p[1],z:p[2],t:2+Math.floor(rp()*6),sc:.92+rp()*.13};if(tg){const q=P(fr(tg[0]),tg[1],Y);o.tx=q[0];o.tz=q[2];}ud.ppl.push(o);};   /* v158: tg = the car door this passenger walks to when boarding */
     if(st.stop)for(const e of [[A,1,tA],[B,-1,tB]]){if(!e[2])continue;const own=Math.abs(e[0]-OE)<.05,go=own?GO:null,g8=pf===2&&!go?sanGates(st,e[0]):null,GP=go||GD;for(const gs of go||g8?[...go||g8].filter(g=>!g[1].shut&&!g[1].nv).map(g=>g[0]):gates){if(own&&!TOHOKU)for(const dd of GP.get(gs).d){if(rp()<.45)continue;const n=1+Math.floor(rp()*2);for(let j=0;j<n;j++){const a=P(fr(gs+dd),e[0]-e[1]*.5,Y),b=P(fr(gs+dd+(rp()-.5)*5),e[0]+e[1]*(3+rp()*4),Y);ud.alt.push({x0:a[0],z0:a[2],x1:b[0],z1:b[2],y:a[1],t:2+Math.floor(rp()*6),sc:.92+rp()*.13,dl:j*1.1+rp()*2});}}   /* v158: passengers getting off: out of each car door into the platform, then gone */
         if(rp()>(own?.7:.3))continue;const n=1+Math.floor(rp()*3);for(let j=0;j<n;j++){const so=(rp()-.5)*2.4;man(gs+so,e[0]+e[1]*((!TOHOKU&&st.name==='熱海'?2.4:1.25)+j*.62+rp()*.2),own,own?[gs+(GP.has(gs)?GP.get(gs).d[so<0?0:GP.get(gs).d.length-1]:so<0?-1.2:1.2),e[0]-e[1]*.6]:null);}}}
     for(let i=0,n=st.stop?5:2;i<n;i++)man(k-185+rp()*370,(A+B)/2+(rp()-.5)*Math.max(.5,B-A-4));}
-  for(const s of [sp-6,sp-130,sp-262,sp-25*NCAR+8]){if(s<a0||s>a1)continue;const p=P(fr(s),OE+osg*1.2,Y);ud.ppl.push({x:p[0],y:p[1],z:p[2],t:s>sp-140?0:1,sc:1});}       // 駅員(自分の線のホーム)
+  for(const s of window.akStaff&&akStaff(st,sp)||[sp-6,sp-130,sp-262,sp-25*NCAR+8]){if(s<a0||s>a1||window.akOnPf&&!akOnPf(st,s,OE+osg*1.2))continue;const p=P(fr(s),OE+osg*1.2,Y);ud.ppl.push({x:p[0],y:p[1],z:p[2],t:s>sp-140?0:1,sc:1});}       // 駅員(自分の線のホーム)
   const set=(m,T)=>{const g=m.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(T.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T.uv,2));g.deleteAttribute('normal');g.computeVertexNormals();m.visible=T.pos.length>0;m.userData.lv=T.mv?{p:new Float32Array(T.pos),v:new Float32Array(T.mv),o:0}:null;m.position.set(0,0,0);
     if(SANYO||JN){let p=m.userData.gl;if(T.g&&!p){p=m.userData.gl=new THREE.Mesh(new THREE.BufferGeometry(),STK.userData.glm||(STK.userData.glm=new THREE.MeshPhongMaterial({color:0xb9cdd2,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,specular:0xffffff,shininess:80})));p.frustumCulled=false;p.renderOrder=3;m.add(p);}
       if(p){p.visible=!!T.g;if(T.g){p.geometry.dispose();const q=p.geometry=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(T.g.pos,3));q.computeVertexNormals();p.userData.lv=T.g.mv?{p:new Float32Array(T.g.pos),v:new Float32Array(T.g.mv),o:0}:null;}}}};   // 法線は作り直す(前の駅より頂点が増えると、古い短い配列のままでは足りず真っ黒になる)
