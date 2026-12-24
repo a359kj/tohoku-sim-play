@@ -4558,7 +4558,7 @@ function jwBuild(st,ud){const D=jwPlan(st),k=st.km*1000,pos=[],uv=[],ty=D.ty;
         for(const d of [-.13,.13])box(f,l+d-.008,l+d+.008,Y+h,RY,-.008,.008,SL);}});}
   if(!jwM){const c=document.createElement('canvas');c.width=c.height=JWS;jwC=c.getContext('2d');jwT=new THREE.CanvasTexture(c);jwT.colorSpace=THREE.SRGBColorSpace;jwT.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     jwM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:jwT,side:THREE.DoubleSide,toneMapped:false}));jwM.frustumCulled=false;jwM.userData={};scene.add(jwM);}
-  const g=jwM.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));jwM.userData.st=st;D.S.forEach(s=>add275(s,jwM));jwD=D;jwKey='';jwNext=0;}
+  const g=jwM.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));jwM.userData.st=st;D.S.forEach(s=>add275(s,jwM));jwD=D;jwKey='';jwNext=0;for(const q of jwS)q.key='';}
 /* ---- drawing ---- */
 const JF='"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif',JFD='"SimDot","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
 const jHM=t=>Math.floor(t/3600)%24+':'+String(Math.floor(t%3600/60)).padStart(2,'0');
@@ -4585,7 +4585,7 @@ function jPanF(g,x0,y0,st,d,rows,nt,en,bl){g.fillStyle='#0e0f12';g.fillRect(x0,y
     const fr=jwFree(v);jTx(g,r.l?(en?'Delay:about '+r.l+'min':'遅れ約'+r.l+'分'):en?(fr?'Non-Reserved:'+fr:'All Reserved Cars'):(fr?'自由席'+fr+'号車':'全車指定席'),x0+722,y+31,286,r.l?'#ff6a50':'#ffe9f2','600 34px '+JF);
     if(i<2){const st2=i===0&&nt?null:jwStops(v,st,r.o===1);if(i===0&&nt){if(bl)jTx(g,nt==='P'?(en?'A train is passing. Please stand back.':'列車が通過します。ご注意ください。'):(en?'The train is arriving. Please stand back.':'列車がまいります。ご注意ください。'),x0+26,y+79,970,'#ffcf6a','600 30px '+JF);}
       else if(st2)jTx(g,(en?'Stops : ':'停車駅 : ')+jPage(st2[en?1:0],30,850),x0+26,y+79,970,'#f3ecff','600 30px '+JF);}}
-  g.fillStyle='rgba(0,0,0,.2)';for(let x=x0+12;x<x0+1012;x+=4)g.fillRect(x,Y,1,290);for(let y=Y;y<Y+290;y+=4)g.fillRect(x0+12,y,1000,1);}
+  g.fillStyle='rgba(0,0,0,.2)';jwScan(g,x0+12,1000,Y,290);}
 function jSeg3(v,t,en,no,hk,l,cs=v.cars||16){const m=/^(\D+)(\d+)号?/.exec(v.name)||[,v.name,''],c=JL3[v.type]||JG,nc=hk?c:JG,fr=jwFree(v);return [[en?JTE[v.type]:m[1],0,50,c],[en?m[2]:m[2]+'号',50,46,nc,'r'],[jHM(t),102,42,hk?c:JO,'r'],[en?jwEn(v.dest):v.dest,150,74,JG],l?[en?'Delay '+l+'min':'遅れ'+l+'分',230,86,'#ff3524']:[fr?(en?'car '+fr:fr+'号車'):(en?'Reserved':'全車指定'),230,86,JG],[cs===''?'':cs+(en?'cars':'両'),318,30,JG,'r'],[no==null?'':String(no),350,18,JO,'r']];}
 function jPan3(g,x0,y0,st,d,rows,nt,en,bl){g.fillStyle='#141416';g.fillRect(x0,y0,JPW,JPH);jHead(g,x0+150,y0+14,st,d,262);const k=2.72,X=x0+10,Y=y0+154;
   [[4,'列車名','Train Name'],[104,'時刻','Departure Time'],[150,'行先','Destination'],[232,'自由席号車','Non-reserved'],[322,'編成','Cars'],[350,'のりば','']].forEach(h=>{const w=jTx(g,h[1],X+h[0]*k,y0+138,120,'#e6e6e4','600 18px '+JF);jTx(g,h[2],X+h[0]*k+w+5,y0+140,h[0]===104?74:96,'#e6e6e4','500 12px '+JF);});
@@ -4623,7 +4623,7 @@ function jPanT(g,x0,y0,st,e,rows,nt,en,bl){const F=n=>'600 '+n+'px '+JF,W='#f2ee
     g.fillStyle=c;g.fillRect(x0+1012,y+10,7,80);
     if(i===0&&nt){if(bl)jTx(g,nt==='P'?(en?'A train is passing. Please stand back.':'列車が通過します。ご注意ください。'):(en?'The train is arriving. Please stand back.':'列車がまいります。ご注意ください。'),x0+20,y+78,980,'#ff4a3a',F(34));}
     else{const s=jwStops(v,st,r.o===1);if(s){jTx(g,en?'Stops':'停車駅',x0+14,y+78,110,'#ff9a3c',F(30));jTx(g,jPage(s[en?1:0],30,850),x0+134,y+78,870,W,F(30));}}}
-  g.fillStyle='rgba(0,0,0,.18)';for(let x=x0;x<x0+JPW;x+=4)g.fillRect(x,y0+103,1,JPH-103);for(let y=y0+103;y<y0+JPH;y+=4)g.fillRect(x0,y,JPW,1);}
+  g.fillStyle='rgba(0,0,0,.18)';jwScan(g,x0,JPW,y0+103,JPH-103);}
 /* 'e': the tall clock box, the arrows of the two heads and the cream track boxes under the ends (Tokyo) */
 function jExtraT(g,D,now){const x=1152,y=1296,h=now/3600,m=Math.floor(now/60)%60;g.save();g.beginPath();g.rect(x,y,256,400);g.clip();g.translate(x,y);g.scale(1,400/610);g.fillStyle='#eceef0';g.fillRect(0,0,256,610);
   const cx=128,cy=200;g.strokeStyle='#25262b';g.lineCap='butt';for(let i=0;i<60;i++){const a=i*Math.PI/30;g.lineWidth=i%5?3:9;g.beginPath();g.moveTo(cx+Math.sin(a)*(i%5?100:86),cy-Math.cos(a)*(i%5?100:86));g.lineTo(cx+Math.sin(a)*110,cy-Math.cos(a)*110);g.stroke();}
@@ -4644,13 +4644,20 @@ function jwDraw(st){const pt=performance.now();if(pt<jwNext)return;jwNext=pt+200
   const A=jwList(st),near=(x,y)=>Math.abs(x-y)<1.6,nts=xs=>{let r=null;for(const a of app)if(xs.some(x=>near(x,a[0]))){if(!a[1])return 'C';r='P';}for(const q of A)if(!q.o&&now>q.t-150&&now<q.t-55&&xs.some(x=>near(x,q.x)))return 'C';return r;};
   const C=[];for(const p of D.P){if(ty==='3'){const xs=p.E.filter(Boolean).map(e=>e.x);C[p.one]={xs,ns:p.E.filter(Boolean).map(e=>e.n).filter(n=>n!=null),e:p.E[0]||p.E[1],rows:A.filter(r=>xs.some(x=>near(x,r.x))).slice(0,3),nt:nts(xs)};}else p.E.forEach((e,i)=>{if(e)C[p.cells[i]]={xs:[e.x],e,left:i===0,rows:A.filter(r=>near(e.x,r.x)).slice(0,ty==='hk'?2:3),nt:nts([e.x])};});}
   {const L5=soon275(st,A.filter(q=>q.o===0&&q.t<now+300).map(q=>[q.t,q.v,q.x]));C.forEach((o,i)=>{const T=o.nt?null:say275(L5,o.xs,st,ty==='f'||ty==='e'?'f':'l',o.xs.some(x=>near(x,0))),B=D.S[i+D.n],r=o.rows[0],up=!!B&&!!T&&!!T.v&&!!r&&(r.v===T.v||r.v.name===T.v.name);if(B){if(up)run275(B,st,T,null,pt);else B.on=B.so=false;}run275(D.S[i],st,up?null:T,o.nt||(up?'u':null),pt);});}   /* v275: the line stands directly under the train it is about (user: under Mizuho 607 a line about Nozomi 9 is hard to follow) */
-  jPgN=Math.floor(pt/5000)%2;const key=ty+(en?'E':'J')+(jPgOn?jPgN:'')+(ty==='3'&&!E5A?'':Math.floor(now/60))+C.map(o=>o.rows.map(r=>(r.v.id||r.v.name)+r.x+'@'+(r.l||0)).join(',')+(o.nt?o.nt+bl:'')).join('|');if(key===jwKey)return;jwKey=key;jPgOn=false;
+  jPgN=Math.floor(pt/5000)%2;const key=ty+(en?'E':'J')+(jPgOn?jPgN:'')+(ty==='3'&&!E5A?'':Math.floor(now/60))+C.map(o=>o.rows.map(r=>(r.v.id||r.v.name)+r.x+'@'+(r.l||0)).join(',')+(o.nt?o.nt+bl:'')).join('|');if(key===jwKey)return;jwKey=key;if(jwKeep(key))return;jPgOn=false;
   const g=jwC;g.fillStyle='#0e0f12';g.fillRect(0,0,JWS,JWS);g.textBaseline='middle';
   C.forEach((o,i)=>{const x=(i%2)*JPW,y=Math.floor(i/2)*JPH;g.save();g.beginPath();g.rect(x,y,JPW,JPH);g.clip();if(ty==='e'){jPanT(g,x,y,st,o.e,o.rows,o.nt,en,bl);g.restore();return;}(ty==='f'?jPanF:ty==='3'?(E5A?jPanE:jPan3):jPanH)(g,x,y,st,ty==='hk'?o.e:E5A&&o.rows[0]?((o.rows[0].o===1)===!!UPD?'u':'d')/* tracks used both ways (Fukushima 14): the direction of the next train */:o.e.d,o.rows,o.nt,en,bl,E5A?o.ns:o.left);g.restore();
     if(ty==='f'){g.fillStyle='#060607';g.fillRect(i*192,1296,192,192);jTx(g,String(o.e.n),i*192+8,1296+102,176,'#fbf8ff','700 168px '+JF,'c');}});
   if(ty==='e')jExtraT(g,D,now);else if(ty!=='3')jClock(g,ty,now);
   for(const p of D.P)for(const e of p.E)if(e&&e.ix!=null){g.fillStyle='#f7f7f3';g.fillRect(e.ix*128,1500,128,128);jTx(g,String(e.n),e.ix*128+8,1500+68,112,'#111','700 92px '+JF,'c');}
-  [ty==='e'?JWE[st.name]:ty==='hk'?'#34373b':ty==='3'?(E5A?'#59626a':'#1c1c1f'):'#0e0f12','#8b9094','#e9e9e4','#222'].forEach((q,i)=>{g.fillStyle=q;g.fillRect(i*40,1700,40,40);});jwT.needsUpdate=true;}
+  [ty==='e'?JWE[st.name]:ty==='hk'?'#34373b':ty==='3'?(E5A?'#59626a':'#1c1c1f'):'#0e0f12','#8b9094','#e9e9e4','#222'].forEach((q,i)=>{g.fillStyle=q;g.fillRect(i*40,1700,40,40);});if(jwS[jwI])jwS[jwI].pg=jPgOn;jwT.needsUpdate=true;}
+/* perf 2026-12-24: the 'a train is coming' line blinks every 0.6 s, and every blink painted the whole 2048x2048 board again and sent it to the GPU. Two pictures are kept now; a blink only changes which one is shown */
+let jwS=[],jwI=0;
+function jwKeep(key){if(!jwS.length||jwS[0].m!==jwM){jwS=[{m:jwM,g:jwC,tx:jwT,key:'',pg:false}];jwI=0;}
+  let i=jwS.findIndex(q=>q.key===key);const hit=i>=0;
+  if(!hit){if(jwS.length<2&&jwS[0].key){const c=document.createElement('canvas');c.width=c.height=JWS;const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=jwS[0].tx.anisotropy;jwS.push({m:jwM,g:c.getContext('2d'),tx,key:'',pg:false});i=1;}else i=jwS.length<2?0:1-jwI;jwS[i].key=key;}
+  jwI=i;const q=jwS[i];jwC=q.g;jwT=q.tx;jwM.material.map=q.tx;if(hit)jPgOn=q.pg;return hit;}
+function jwScan(g,x0,w,y0,h){g.beginPath();for(let x=x0;x<x0+w;x+=4)g.rect(x,y0,1,h);g.fill();g.beginPath();for(let y=y0;y<y0+h;y+=4)g.rect(x0,y,w,1);g.fill();}
 function jwUpdate(st,ud,cx,cy,cz){if(!st||!st.cfg||!st.cfg.pl||st.name==='新大阪'){jwHide();return false;}if(!jwM||jwM.userData.st!==st)jwBuild(st,ud);jwM.visible=true;jwM.position.set(ud.x-cx,ud.y-cy,ud.z-cz);jwDraw(st);tick275();return true;}
 /* v228 stop targets beside the track (user: at some Sanyo stations they are not on the platform but on posts beside the line). Seen in a left-window video of a Kodama (YouTube u3obbOHD6NA, looked at only) and on a Commons photo of Okayama 21:
    Okayama 24: V and 8 held from the wall, 16 on an arm of a post behind the parapet; Okayama 21: two posts on the wall side; Kokura 14: V and 8 on posts (white below, orange above), the 16-car one a low diamond with X; the 8 stands on a green plate (Okayama, Kokura).
@@ -5118,8 +5125,19 @@ function lt239P(st,pn,rows,now){for(const q of lt239(st)){if(q.t<now-15)continue
 const SRT239={on:1,own:new WeakMap(),cut:[0,0,0]};
 function srtOwn239(o){let v=SRT239.own.get(o);if(v===undefined){v=0;for(let p=o;p;p=p.parent)if(p===cabG||p===paxG){v=1;break;}SRT239.own.set(o,v);}return v;}
 function srtRank239(i){const m=i.material;if(!m.depthWrite||!m.depthTest)return i.renderOrder<0?90:95+i.renderOrder;if(i.renderOrder<0){if(m.depthFunc===THREE.LessEqualDepth)m.depthFunc=THREE.LessDepth;/* at equal depth what used to be drawn later still wins */return 50-i.renderOrder;}if(i.renderOrder>0)return 40+i.renderOrder;if(srtOwn239(i.object))return 0;const z=i.z,c=SRT239.cut;return z<c[0]?1:z<c[1]?2:z<c[2]?3:4;}
-function srtInit239(){scene.onBeforeRender=(r,s,c)=>{srtFrame239(c);if(E5A)shCut290(c);};scene.onAfterRender=()=>{if(SHC290.off.length)shBack290();};renderer.setOpaqueSort((a,b)=>{if(a.groupOrder!==b.groupOrder)return a.groupOrder-b.groupOrder;if(SRT239.on){const p=a.r239!==undefined&&a.f239===SRT239.f?a.r239:(a.f239=SRT239.f,a.r239=srtRank239(a)),q=b.r239!==undefined&&b.f239===SRT239.f?b.r239:(b.f239=SRT239.f,b.r239=srtRank239(b));if(p!==q)return p-q;}
+function srtInit239(){scene.onBeforeRender=(r,s,c)=>{srtFrame239(c);if(typeof KITC==='object')kitCull(c);fsp300();if(E5A)shCut290(c);};scene.onAfterRender=()=>{if(SHC290.off.length)shBack290();};renderer.setOpaqueSort((a,b)=>{if(a.groupOrder!==b.groupOrder)return a.groupOrder-b.groupOrder;if(SRT239.on){const p=a.r239!==undefined&&a.f239===SRT239.f?a.r239:(a.f239=SRT239.f,a.r239=srtRank239(a)),q=b.r239!==undefined&&b.f239===SRT239.f?b.r239:(b.f239=SRT239.f,b.r239=srtRank239(b));if(p!==q)return p-q;}
   if(a.renderOrder!==b.renderOrder)return a.renderOrder-b.renderOrder;if(a.material.id!==b.material.id)return a.material.id-b.material.id;if(a.z!==b.z)return a.z-b.z;return a.id-b.id;});}
+/* FSP300 (2026-12-24): three.js draws a see-through two-sided material in two passes (back faces, then front faces) and works its program out again twice each frame. For a flat pane whose triangles all face one way the two passes
+   draw the same pixels as one pass, so such materials are set to one pass. Looked for every 2 s. FSP300.on=0 = as before */
+const FSP300={on:1,t:-1e9,set:new Set()};window.FSP300=FSP300;
+function fspFlat300(g){let v=g.userData.flat300;if(v!==undefined)return v;const P=g.attributes.position,I=g.index,n=I?I.count:P.count;v=!!P&&n>=3&&n<=600&&!g.morphAttributes.position;let N=null,d=0,tol=0;const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),u=new THREE.Vector3(),w=new THREE.Vector3();
+  for(let i=0;v&&i+2<n;i+=3){a.fromBufferAttribute(P,I?I.getX(i):i);b.fromBufferAttribute(P,I?I.getX(i+1):i+1);c.fromBufferAttribute(P,I?I.getX(i+2):i+2);u.subVectors(b,a);w.subVectors(c,a);u.cross(w);const L=u.length();if(L<1e-10)continue;u.divideScalar(L);
+    if(!N){N=u.clone();d=N.dot(a);tol=1e-4*Math.max(1e-2,w.length());}else if(u.dot(N)<.99999||Math.abs(N.dot(a)-d)>tol||Math.abs(N.dot(b)-d)>tol||Math.abs(N.dot(c)-d)>tol)v=false;}
+  return g.userData.flat300=v&&!!N;}
+function fsp300(){const Q=FSP300,now=performance.now();if(now-Q.t<2000)return;Q.t=now;const use=new Map();
+  if(Q.on)scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||!m.transparent||m.side!==THREE.DoubleSide||m.forceSinglePass&&!Q.set.has(m))continue;const flat=!Array.isArray(o.material)&&!o.isInstancedMesh&&!o.isSkinnedMesh&&fspFlat300(o.geometry);use.set(m,use.get(m)!==false&&flat);}});
+  for(const m of Q.set)if(!Q.on||use.get(m)===false){m.forceSinglePass=false;m.needsUpdate=true;Q.set.delete(m);}
+  for(const [m,flat] of use)if(flat&&!Q.set.has(m)){m.forceSinglePass=true;m.needsUpdate=true;Q.set.add(m);}}
 /* distances of the bands (m) as depth values of the camera of this frame */
 function srtFrame239(q){SRT239.f=(SRT239.f|0)+1;const n=q.near,f=q.far,d=[120,400,1200];for(let i=0;i<3;i++)SRT239.cut[i]=(f+n)/(f-n)-2*f*n/((f-n)*d[i]);}
 /* OC239: map pieces (photo ground, buildings, trees, water) that do not show a single pixel are not drawn: behind the noise wall, the cab desk or the saloon wall. Near Nagoya that is the whole photo
@@ -7624,7 +7642,7 @@ async function kitParse(k,ab){const R=new Uint8Array(await new Response(new Blob
     U.push(V);await kitIdle();}
   if(k==='E4'){const a=H.pal.find(q=>q.n==='band'),b=H.pal.find(q=>q.n==='band_toki');if(a&&b)a.c=b.c;}
   const np=H.pal.length,T=new Float32Array(np*16);H.pal.forEach((p,i)=>T.set([...p.c,p.r,p.m,p.cc,p.cr,...p.e,p.f,p.w,0,0,0],i*16));const tex=new THREE.DataTexture(T,4,np,THREE.RGBAFormat,THREE.FloatType);tex.needsUpdate=true;
-  const MT={o:kitMat(tex,{}),s:kitMat(tex,{s:1}),g:kitMat(tex,{t:1}),on:kitMat(tex,{e:1}),off:kitMat(tex,{e:0}),tl:kitMat(tex,{e:60})};MT.dk=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.25,envMap:typeof ENVT!=='undefined'?ENVT:null});/* cab screens and labels seen from outside: dark, the delivered pictures are not used (user 2026-12-22: only our own screens) */MT.sh=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  const MT={o:kitMat(tex,{}),oi:kitMat(tex,{})/* the bogie instances: a material shared with plain meshes made three.js work out its program again at every switch */,s:kitMat(tex,{s:1}),g:kitMat(tex,{t:1}),on:kitMat(tex,{e:1}),off:kitMat(tex,{e:0}),tl:kitMat(tex,{e:60})};MT.dk=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.25,envMap:typeof ENVT!=='undefined'?ENVT:null});/* cab screens and labels seen from outside: dark, the delivered pictures are not used (user 2026-12-22: only our own screens) */MT.sh=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   const pi=n=>H.pal.findIndex(p=>p.n===n);if(pi('lampref')>=0){const p=H.pal[pi('lampref')];MT.ref=new THREE.MeshStandardMaterial({color:new THREE.Color(...p.c.slice(0,3)),roughness:p.r,metalness:p.m,envMap:typeof ENVT!=='undefined'?ENVT:null,emissive:0xffffff});if(typeof stPatch==='function'){MT.ref.onBeforeCompile=sh=>stPatch(sh);MT.ref.customProgramCacheKey=()=>'kitref';}TRM.push(MT.ref);MT.refE=p.e;
     MT.ref.emissiveMap=await new Promise(r=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;r(t);};im.onerror=()=>r(null);im.src='car8/lampref.jpg';});}
   /* cars, + the doors in the car frame: z of the centre, half width, height, profile (y -> half width of the shell) */
@@ -7663,12 +7681,12 @@ function kitSet(S,k){const M=MINI.M[k],o={k,kit:1,M,cars:[],bg:[]};MINI.dkm=MINI
     cc.steps=[];if(k==='E8'||k==='E3')for(const d of c.dr)for(const sx of [-1,1]){MINI.stG2=MINI.stG2||new THREE.BoxGeometry(.36,.035,1.3);const m=new THREE.Mesh(MINI.stG2,MINI.stM||(MINI.stM=(()=>{const q=new THREE.MeshStandardMaterial({color:0x8d9296,roughness:.5,metalness:.35,envMap:typeof ENVT!=='undefined'?ENVT:null});if(typeof stPatch==='function'){q.onBeforeCompile=sh=>stPatch(sh);q.customProgramCacheKey=()=>'kitstep';}TRM.push(q);return q;})()));m.matrixAutoUpdate=false;m.visible=false;m.userData={z:d.z,sx};nr.add(m);cc.steps.push(m);}
     if(typeof kitDress==='function')kitDress(S,o,cc,nr);
     S.cars.add(gp);o.cars.push(cc);}
-  for(const id in cnt){const b=cnt[id],m=new THREE.InstancedMesh(b.u.L[b.x].ge,M.MT.o,b.at.length);m.frustumCulled=false;m.count=0;m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.name='bg'+b.x;S.cars.add(m);o.bg.push({m,at:b.at,w:b.b==='w'});}
+  for(const id in cnt){const b=cnt[id],m=new THREE.InstancedMesh(b.u.L[b.x].ge,M.MT.oi,b.at.length);m.frustumCulled=false;m.count=0;m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.name='bg'+b.x;S.cars.add(m);const e={m,at:b.at,w:b.b==='w',all:new Float32Array(b.at.length*16),n:0};o.bg.push(e);KITC.L.push(e);}
   /* glow of the lamps, two per end */
   o.sp=[];let gt=null;for(const n of NOSES)if(!gt&&n.children[0]&&n.children[0].material)gt=n.children[0].material.map;const lp=M.lp,ys=lp.reduce((a,p)=>a+p[1],0)/lp.length,xs=lp.reduce((a,p)=>a+p[0],0)/lp.length,zs=lp.reduce((a,p)=>a+Math.abs(p[2]),0)/lp.length;o.lp=[xs,ys,zs];
   for(let i=0;i<4;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xfff4d6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,transparent:true}));s.visible=false;S.cars.add(s);o.sp.push(s);}
   return o;}
-function kitHide(o){for(const b of o.bg){b.m.count=0;b.m.visible=false;}for(const s of o.sp)s.visible=false;}
+function kitHide(o){for(const b of o.bg){b.n=0;b.m.count=0;b.m.visible=false;}for(const s of o.sp)s.visible=false;}
 /* one car: d = distance, dz = distance x zoom, le = 2 head / 1 tail / 0 off, st = doors 0..1, sx = platform side in the car frame, cv = coupler cover 0..1 */
 function kitCar(S,o,c,d,dz,le,st,sx,cv,sf){const T=o.M.MT,lod=dz<KIT.F?0:dz<KIT.H?1:2;c.nr.visible=lod===0;c.f.visible=lod===1;c.h.visible=lod===2;c.sh.visible=lod===0&&d<300;c.f.castShadow=lod===1&&d<300;
   if(lod)return;for(const m of c.ly.d)m.visible=dz<KIT.D;for(const m of c.ly.e)m.visible=dz<KIT.D;for(const m of c.ly.i)m.visible=dz<KIT.I;
@@ -7689,10 +7707,16 @@ function kitAn(a,f){const V=KIT.V||(KIT.V=[new THREE.Vector3(),new THREE.Quatern
   const t=A.t?at(A.t):[0,0,0];if(a.n==='coupler'){a.g.visible=f>.02;/* two couplers meet in the middle of the .25 m between the tips */t[0]=Math.max(t[0],-.125);}V[1].fromArray(A.r?at(A.r):[0,0,0,1]).normalize();a.g.matrix.copy(a.b).multiply(V[5].compose(V[0].fromArray(t),V[1],V[3]));a.g.matrixWorldNeedsUpdate=true;}
 /* after all cars are placed: bogies near the camera, lamp glow */
 function kitAfter(S,o,s0,q,cp){const M4=KIT.M4||(KIT.M4=[new THREE.Matrix4(),new THREE.Matrix4()]);
-  for(const b of o.bg){let n=0;for(const a of b.at){const c=a.c;if(!c.gp.visible||c.dz>KIT.B)continue;if(b.w){const an=(s0*q*(Math.sign(a.r.elements[2])||1)/KIT.W)%(Math.PI*2);/* car +z looks back along the running direction q */M4[1].copy(a.r).multiply(M4[0].makeRotationZ(an)).multiply(a.j).premultiply(c.gp.matrix);}else M4[1].multiplyMatrices(c.gp.matrix,a.m);b.m.setMatrixAt(n++,M4[1]);}
+  for(const b of o.bg){let n=0;for(const a of b.at){const c=a.c;if(!c.gp.visible||c.dz>KIT.B)continue;if(b.w){const an=(s0*q*(Math.sign(a.r.elements[2])||1)/KIT.W)%(Math.PI*2);/* car +z looks back along the running direction q */M4[1].copy(a.r).multiply(M4[0].makeRotationZ(an)).multiply(a.j).premultiply(c.gp.matrix);}else M4[1].multiplyMatrices(c.gp.matrix,a.m);b.m.setMatrixAt(n,M4[1]);M4[1].toArray(b.all,16*n++);}b.n=n;
     b.m.count=n;b.m.visible=n>0;if(n)b.m.instanceMatrix.needsUpdate=true;}
   const v=MINI.v[0],w=MINI.v[1],nt=KIT.u.nt.value;for(let i=0;i<4;i++){const s=o.sp[i],c=i<2?o.cars[0]:o.cars[o.cars.length-1],z=i<2?1:-1;if(!c.gp.visible||!(c.lel>0)){s.visible=false;continue;}
     const hd=c.lel===2;s.position.set((i&1?1:-1)*o.lp[2],o.lp[1],z*(c.L/2-o.lp[0])).applyMatrix4(c.gp.matrix);w.set(0,.15,z).transformDirection(c.gp.matrix);v.subVectors(cp,s.position).normalize();const fa=clamp(v.dot(w)*3-.3,0,1);s.position.addScaledVector(v,.25);s.visible=fa>.01;if(!s.visible)continue;s.material.color.setHex(hd?0xfff4d6:0xff1a10);s.material.blending=hd?THREE.AdditiveBlending:THREE.NormalBlending;s.material.opacity=fa*(hd?lerp(.35,1,nt):.5);s.scale.setScalar(hd?.55:.3);}}
+/* perf 2026-12-24: the bogies of a set are one instanced draw (frustumCulled off), so every bogie within KIT.B was drawn, also behind the camera. Just before each render only those whose sphere touches the view are copied into the draw. Same picture. KITC.on=0 = as before */
+const KITC={on:1,L:[],F:new THREE.Frustum(),M:new THREE.Matrix4(),W:new THREE.Matrix4(),s:new THREE.Sphere(),in:0,out:0};window.KITC=KITC;
+function kitCull(c){const Q=KITC;Q.in=Q.out=0;if(!Q.L.length)return;Q.F.setFromProjectionMatrix(Q.M.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
+  for(const b of Q.L){const m=b.m,n=b.n;if(!n||!m.visible)continue;const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const src=b.all,dst=m.instanceMatrix.array;let k=0;
+    for(let i=0;i<n;i++){let see=!Q.on;if(!see){Q.W.fromArray(src,i*16).premultiply(m.matrixWorld);Q.s.copy(g.boundingSphere).applyMatrix4(Q.W);Q.s.radius+=.5;see=Q.F.intersectsSphere(Q.s);}if(see){for(let j=0,a=i*16,d=k*16;j<16;j++)dst[d+j]=src[a+j];k++;}}
+    m.count=k;Q.in+=k;Q.out+=n-k;if(k)m.instanceMatrix.needsUpdate=true;}}
 MINI.KIT=KIT;   /* test hook */
 
 /* ---- 2026-12-22 (user: real logos and stickers on the vehicles, side displays looked up properly; E3 full-colour, E4 three-colour): marks and side displays of the kit trains (kit.js).
@@ -8151,11 +8175,11 @@ function jpCar(st,v,s){const hs=SP17(st,v),m=MK29(v),cut=m&&ST.find(x=>x.key===m
   if(C&&!UPD){let w=0;for(let k=C.length-1;k>=0;k--){w+=C[k].L;if(d<w)return C[k].no;}d-=w+.25;}
   const e=miniZ10()-12.5;if(d<e+25)return UPD?1:10;const k=Math.floor((d-e)/25);return k<10?UPD?1+k:10-k:d<250+2*e?UPD?10:1:C&&UPD?(()=>{let w=250+2*e+.25;for(const x of C){w+=x.L;if(d<w)return x.no;}return null;})():null;}   /* 2026-12-22: real car lengths from the loaded model; before, the E5 numbers were put over the E6 */
 const JPTC={'はやぶさ':'#35e08a','やまびこ':'#ffb020','なすの':'#ff7a4a','こまち':'#ff5a8a','つばさ':'#ffd040','はやて':'#4ad0ff'},JPTE={N:'Hayabusa',H:'Yamabiko',K:'Nasuno',G:'Kagayaki',W:'Hakutaka',A:'Asama',J:'Toki',R:'Tanigawa',Y:'Tsurugi'},JPTN={'かがやき':'Kagayaki','はくたか':'Hakutaka','あさま':'Asama','とき':'Toki','たにがわ':'Tanigawa','つるぎ':'Tsurugi','はやぶさ':'Hayabusa','やまびこ':'Yamabiko','なすの':'Nasuno','こまち':'Komachi','つばさ':'Tsubasa','はやて':'Hayate'};
-function jpDraw(st){const c=st.cfg,now=G.time,en=Math.floor(performance.now()/1000)%10>=6,FJ='"SimDot","DotGothic16","Hiragino Sans","Noto Sans JP",sans-serif',ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||t.roma||'';
+function jpDraw(st,en){const c=st.cfg,now=G.time,FJ='"SimDot","DotGothic16","Hiragino Sans","Noto Sans JP",sans-serif',ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||t.roma||'';
   const rowsAt=x=>{const R=[];/* 2026-12-22: an own E7 is not in SVCS: the boards over it stayed dark */for(const v of E7L?SVX():SVCS.includes(SV)?SVCS:[SV,...SVCS]){if(!v||!v.stops)continue;const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,lx=own?(c.ox||0):defLat(st);if(Math.abs(lx-x)>1.6)continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;R.push([qd,v]);}R.sort((a,b)=>a[0]-b[0]);return R.slice(0,2);};
   const LR=new Map();for(const b of JP.B)if(!LR.has(b.x))LR.set(b.x,rowsAt(b.x));
-  const key=en+'|'+Object.keys(MINI.M).filter(k=>MINI.M[k].cars).join()+'|'+[...LR.values()].map(r=>r.map(z=>z[1].id||z[1].name).join(',')).join('|');if(key===JP.key)return;JP.key=key;
-  const g=JP.g;g.fillStyle='#060707';g.fillRect(0,0,JP.CW,JP.CH);g.textBaseline='middle';
+  const key=en+'|'+Object.keys(MINI.M).filter(k=>MINI.M[k].cars).join()+'|'+[...LR.values()].map(r=>r.map(z=>(z[1].id||z[1].name)+'@'+z[0]).join(',')).join('|')+'|'+(typeof SFONT_OK==='number'?SFONT_OK:'')+'|'+Math.floor(performance.now()/120000);if(key===JP.cur.key)return;JP.cur.key=key;
+  const g=JP.cur.g;g.fillStyle='#060707';g.fillRect(0,0,JP.CW,JP.CH);g.textBaseline='middle';
   /* 2026-12-24: laid out after the front photo of the r113 page (544 x 165 there): heading in the middle, column titles, two rows without the train's number, one window for both car numbers. The cell has the board's proportions now (it was drawn 1.37 times too high) */
   const FG='"Hiragino Sans","Noto Sans JP",sans-serif';
   for(const b of JP.B){const x0=(b.cell%4)*JP.W,y0=Math.floor(b.cell/4)*JP.H,R=LR.get(b.x)||[],T=(s,x,y,px,c,w,mw,al,ff)=>{g.font=w+' '+px+'px '+(ff||FG);g.fillStyle=c;g.textAlign=al||'left';g.fillText(s,x0+x,y0+y,mw);};
@@ -8171,9 +8195,12 @@ function jpDraw(st){const c=st.cfg,now=G.time,en=Math.floor(performance.now()/10
     /* box at the end: car number at this spot of the first train on the board (coupled: 17..11 then 10..1); none listed = a lone E5 */
     const cu=(b.cube%21)*96,cv=JP.CB+Math.floor(b.cube/21)*96,cn=jpCar(st,R.length?R[0][1]:JP.v0,b.s);g.fillStyle='#4a5054';g.fillRect(cu,cv,96,96);g.fillStyle='#0b0c0d';g.fillRect(cu+4,cv+4,88,88);
     if(cn!=null){g.fillStyle='#f6f0fa';g.textAlign='center';g.font='700 62px "SimLcd","Hiragino Sans",sans-serif';g.fillText(String(cn),cu+48,cv+41,80);g.font='600 13px '+FG;g.fillText('号車',cu+30,cv+80);g.font='500 10px '+FG;g.fillText('Car No.',cu+64,cv+81);}}
-  g.fillStyle='#24272b';g.fillRect(2016,JP.CH-16,12,16);g.fillStyle='#626a6e';g.fillRect(2000,JP.CH-16,12,16);JP.tx.needsUpdate=true;}
+  g.fillStyle='#24272b';g.fillRect(2016,JP.CH-16,12,16);g.fillStyle='#626a6e';g.fillRect(2000,JP.CH-16,12,16);JP.cur.tx.needsUpdate=true;}
 function jpUpdate(st,ud,cx,cy,cz){if(!st||!st.cfg||!st.cfg.pl||!JP.ST.includes(st.key)||UPD&&st.key==='tokyo'/* 2026-12-22: shown for up trains too; not at Tokyo, where they end */){if(JP.M)JP.M.visible=false;return;}
-  if(JP.st!==st)jpBuild(st,ud);JP.M.visible=true;JP.M.position.set(ud.x-cx,ud.y-cy,ud.z-cz);jpDraw(st);}
+  if(JP.st!==st)jpBuild(st,ud);JP.M.visible=true;JP.M.position.set(ud.x-cx,ud.y-cy,ud.z-cz);jpShow(st);}
+/* perf 2026-12-24: the boards change language every few seconds, and each change painted and uploaded the whole 2048x3648 picture again (a hitch). Now each language keeps its own picture; it is painted again only when the rows change */
+function jpShow(st){const en=Math.floor(performance.now()/1000)%10>=6?1:0,L=JP.L2||(JP.L2=[{g:JP.g,tx:JP.tx,key:''},null]);if(!L[en]){const cv=document.createElement('canvas');cv.width=JP.CW;cv.height=JP.CH;const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=JP.tx.anisotropy;L[en]={g:cv.getContext('2d'),tx,key:''};}
+  if(!JP.key)for(const q of L)if(q)q.key='';/* new station or a fresh board */JP.key='-';JP.cur=L[en];jpDraw(st,!!en);JP.M.material.map=L[en].tx;}
 /* called from render after updateBoards (posUpdate is not reached on the Tohoku stations) */
 window.jpTick=function(cx,cy,cz,s){try{dkaTick(1/60);}catch(e){}let st=null;for(const t of ST){const k=t.km*1000;if(k+230>s&&k-2600<s){st=t;break;}}if(!st){if(JP.M)JP.M.visible=false;return;}if(JP.ud&&JP.ud.st!==st)JP.ud=null;if(!JP.ud){const k=st.km*1000;pathAt(k);JP.ud={st,x:_p.x,y:_p.y,z:_p.z};}jpUpdate(st,JP.ud,cx,cy,cz);};
 
