@@ -4647,7 +4647,7 @@ function jPanF(g,x0,y0,st,d,rows,nt,en,bl){g.fillStyle='#0e0f12';g.fillRect(x0,y
     if(i<2){const st2=i===0&&nt?null:jwStops(v,st,r.o===1);if(i===0&&nt){if(bl)jTx(g,nt==='P'?(en?'A train is passing. Please stand back.':'列車が通過します。ご注意ください。'):(en?'The train is arriving. Please stand back.':'列車がまいります。ご注意ください。'),x0+26,y+79,970,'#ffcf6a','600 30px '+JF);}
       else if(st2)jTx(g,(en?'Stops : ':'停車駅 : ')+jPage(st2[en?1:0],30,850),x0+26,y+79,970,'#f3ecff','600 30px '+JF);}}
   g.fillStyle='rgba(0,0,0,.2)';jwScan(g,x0+12,1000,Y,290);}
-function jSeg3(v,t,en,no,hk,l,cs=v.cars||16){const m=/^(\D+)(\d+)号?/.exec(v.name)||[,v.name,''],c=JL3[v.type]||JG,nc=hk?c:JG,fr=jwFree(v);return [[en?JTE[v.type]:m[1],0,50,c],[en?m[2]:m[2]+'号',50,46,nc,'r'],[jHM(t),102,42,hk?c:JO,'r'],[en?jwEn(v.dest):v.dest,150,74,JG],l?[en?'Delay '+l+'min':'遅れ'+l+'分',230,86,'#ff3524']:[fr?(en?'car '+fr:fr+'号車'):(en?'Reserved':'全車指定'),230,86,JG],[cs===''?'':cs+(en?'cars':'両'),318,30,JG,'r'],[no==null?'':String(no),350,18,JO,'r']];}
+function jSeg3(v,t,en,no,hk,l,cs=v.cars||16){const m=/^(\D+)(\d+)号?/.exec(v.name)||[,v.name,''],c=v.col29||JL3[v.type]||JG,nc=hk?c:JG,fr=v.fr29!==undefined?v.fr29:jwFree(v.v0||v);return [[en?v.en29||JTE[v.type]:m[1],0,50,c],[en?m[2]:m[2]+'号',50,46,nc,'r'],[jHM(t),102,42,hk?c:JO,'r'],[en?jwEn(v.dest):v.dest,150,74,JG],l?[en?'Delay '+l+'min':'遅れ'+l+'分',230,86,'#ff3524']:[fr?(en?'car '+fr:fr+'号車'):(en?'Reserved':'全車指定'),230,86,JG],[cs===''?'':cs+(en?'cars':'両'),318,30,JG,'r'],[no==null?'':String(no),350,18,JO,'r']];}
 function jPan3(g,x0,y0,st,d,rows,nt,en,bl){g.fillStyle='#141416';g.fillRect(x0,y0,JPW,JPH);jHead(g,x0+150,y0+14,st,d,262);const k=2.72,X=x0+10,Y=y0+154;
   [[4,'列車名','Train Name'],[104,'時刻','Departure Time'],[150,'行先','Destination'],[232,'自由席号車','Non-reserved'],[322,'編成','Cars'],[350,'のりば','']].forEach(h=>{const w=jTx(g,h[1],X+h[0]*k,y0+138,120,'#e6e6e4','600 18px '+JF);jTx(g,h[2],X+h[0]*k+w+5,y0+140,h[0]===104?74:96,'#e6e6e4','500 12px '+JF);});
   for(let i=0;i<3;i++){const r=rows[i],y=Y+i*62;g.fillStyle='#050505';g.fillRect(X-4,y-6,370*k+8,58);let S=r?jSeg3(r.v,r.t,en,trkNo(st,r.x),false,r.l,cr26(r.v,st)):[];if(i===2&&nt)S=bl?[[nt==='P'?(en?'A train is passing.':'列車が通過します。'):(en?'The train is arriving.':'列車がまいります。'),20,170,JO],[en?'Stand back.':'ご注意ください。',200,150,'#ff3524']]:[];jLed(g,X,y,k,370,S);}}
@@ -4661,9 +4661,9 @@ function jPanE(g,x0,y0,st,d,rows,nt,en,bl,ns){const W='#f0ebff',HW='#eef2f4',F=n
   g.fillStyle='#0b0b0d';g.fillRect(14,126,1106,286);
   [[30,'列車名'],[252,'番号'],[372,'時　分'],[574,'行　先'],[772,'のりば'],[930,'記　事']].forEach(h=>jTx(g,h[1],h[0],141,90,'#c9cdd0','600 15px '+JF));
   jPgOn=true;   /* the last column changes every 5 s: unreserved cars / number of cars */
-  for(let i=0;i<2;i++){const r=rows[i],y=i?296:188;if(!r)continue;const v=r.v,c=JEC[v.type]||W,m=/^(\D+)(\d+)号?/.exec(v.name)||[,v.name,''],de=en?jwEn(v.dest):v.dest,fr=jwFree(v),n=trkNo(st,r.x);
-    jTx(g,en?JEN[v.type]||m[1]:m[1],28,y,212,c,F(50));jTx(g,m[2],244,y,88,c,F(52),'r');jTx(g,jHM(r.t),346,y,150,W,F(56),'r');jTx(g,de.length===2?de[0]+'　'+de[1]:de,522,y,236,W,F(50));jTx(g,n==null?'':String(n),766,y,74,'#ff9a3c',F(56),'c');
-    const q=r.l?(en?'Delay '+r.l+' min':'おくれ約'+r.l+'分'):jPgN?cr26(v,st)+(en?' cars':'両編成'):fr?(en?'Non-res. '+fr:'自由席'+fr.replace('-','～')+'号車'):fr===null?'':(en?'All reserved':'全車指定席');jTx(g,q,856,y,254,r.l?'#ff5a48':W,F(44));}
+  for(let i=0;i<2;i++){const r=rows[i],y=i?296:188;if(!r)continue;const v=v29(r.v,st),c=v.col29||JEC[v.type]||W,m=/^(\D+)(\d+)号?/.exec(v.name)||[,v.name,''],de=en?jwEn(v.dest):v.dest,fr=v.fr29!==undefined?v.fr29:jwFree(r.v),n=trkNo(st,r.x);
+    jTx(g,en?v.en29||JEN[v.type]||m[1]:m[1],28,y,212,c,F(50));jTx(g,m[2],244,y,88,c,F(52),'r');jTx(g,jHM(r.t),346,y,150,W,F(56),'r');jTx(g,de.length===2?de[0]+'　'+de[1]:de,522,y,236,W,F(50));jTx(g,n==null?'':String(n),766,y,74,'#ff9a3c',F(56),'c');
+    const q=r.l?(en?'Delay '+r.l+' min':'おくれ約'+r.l+'分'):jPgN?cr26(r.v,st)+(en?' cars':'両編成'):fr?(en?'Non-res. '+fr:'自由席'+fr.replace('-','～')+'号車'):fr===null?'':(en?'All reserved':'全車指定席');jTx(g,q,856,y,254,r.l?'#ff5a48':W,F(44));}
   const s=rows[0]&&jwStops(rows[0].v,st,rows[0].o===1);if(s){g.fillStyle=W;g.fillRect(28,223,100,38);jTx(g,en?'Stops':'停車駅',33,243,90,'#111',F(31),'c');jTx(g,jPage(s[en?1:0],33,960),146,243,960,W,F(33));}
   if(nt&&bl)jTx(g,nt==='P'?(en?'A train is passing. Please stand back.':'列車が通過します。ご注意ください。'):(en?'The train is arriving. Please stand back.':'列車がまいります。ご注意ください。'),28,356,1070,'#ff4a3a',F(42));
   g.fillStyle='rgba(0,0,0,.2)';for(let x=14;x<1120;x+=4)g.fillRect(x,126,1,286);for(let y=126;y<412;y+=4)g.fillRect(14,y,1106,1);
@@ -4672,18 +4672,18 @@ function jPanE(g,x0,y0,st,d,rows,nt,en,bl,ns){const W='#f0ebff',HW='#eef2f4',F=n
   g.restore();}
 function jPanH(g,x0,y0,st,e,rows,nt,en,bl,left){g.fillStyle='#34373b';g.fillRect(x0,y0,JPW,JPH);const a=left?'← '+e.n+'　今度の発車は':'今度の発車は',b='Next Train'+(left?'':'　'+e.n+' →');const w=jTx(g,a,x0+(left?16:430),y0+36,430,'#f4f4f2','700 46px '+JF);jTx(g,b,x0+(left?16:430)+w+18,y0+38,left?330:560-w,'#f4f4f2','600 '+(left?30:40)+'px '+JF);
   [[4,'列車名','Train Name'],[104,'時刻','Departure Time'],[150,'行先','Destination'],[232,'自由席号車','Non-reserved'],[322,'編成','Cars']].forEach(h=>{const w2=jTx(g,h[1],x0+10+h[0]*2.72,y0+86,120,'#e6e6e4','600 19px '+JF);jTx(g,h[2],x0+10+h[0]*2.72+w2+5,y0+88,h[0]===104?74:96,'#e6e6e4','500 13px '+JF);});
-  const k=2.72,X=x0+10;for(let i=0;i<2;i++){const r=rows[i],y=y0+112+i*158;g.fillStyle='#050505';g.fillRect(X-4,y-6,370*k+8,146);jLed(g,X,y+6,k,370,r?jSeg3(r.v,r.t,en,null,true,r.l,cr26(r.v,st)):[]);let t='',c=JG;if(i===0&&nt){t=bl?(nt==='P'?'列車が通過します。ご注意ください。':'列車がまいります。ご注意ください。'):'';c=JO;}else if(r){const q=jwStops(r.v,st,r.o===1);if(q){const e=en?q[1]:q[0],h=jPage(e,16,en?310:270);t=en?'Stops : '+h:'停車駅は '+h+(h.endsWith('・')?'':' です。');}}jLed(g,X,y+70,k,370,[[t,0,368,c]]);}}
+  const k=2.72,X=x0+10;for(let i=0;i<2;i++){const r=rows[i],y=y0+112+i*158;g.fillStyle='#050505';g.fillRect(X-4,y-6,370*k+8,146);jLed(g,X,y+6,k,370,r?jSeg3(v29(r.v,st),r.t,en,null,true,r.l,cr26(r.v,st)):[]);let t='',c=JG;if(i===0&&nt){t=bl?(nt==='P'?'列車が通過します。ご注意ください。':'列車がまいります。ご注意ください。'):'';c=JO;}else if(r){const q=jwStops(r.v,st,r.o===1);if(q){const e=en?q[1]:q[0],h=jPage(e,16,en?310:270);t=en?'Stops : '+h:'停車駅は '+h+(h.endsWith('・')?'':' です。');}}jLed(g,X,y+70,k,370,[[t,0,368,c]]);}}
 /* one screen of the 'e' board: head with the track number, column names, three trains, each with a line of stops under it */
 function jPanT(g,x0,y0,st,e,rows,nt,en,bl){const F=n=>'600 '+n+'px '+JF,W='#f2eefc';g.fillStyle='#0a0a0c';g.fillRect(x0,y0,JPW,JPH);g.fillStyle='#3b4046';g.fillRect(x0,y0,JPW,60);
   jTx(g,(e.n==null?'':e.n+'番線　')+'今度の電車',x0+90,y0+32,500,'#fff',F(40));jTx(g,'Next Departure',x0+620,y0+34,320,'#fff',F(28),'r');
   [[20,'時　分','Time'],[196,'列車名','Train'],[392,'番号','Train No.'],[530,'行　先','Destination'],[756,'記　事','Remarks']].forEach(h=>{jTx(g,h[1],x0+h[0],y0+74,150,'#c9cdd0','600 17px '+JF);jTx(g,h[2],x0+h[0],y0+91,150,'#c9cdd0','500 13px '+JF);});
   g.fillStyle='#3a3b40';g.fillRect(x0,y0+100,JPW,3);
-  for(let i=0;i<3;i++){const r=rows[i],y=y0+106+i*107;g.fillStyle='#3a3b40';g.fillRect(x0,y+102,JPW,3);if(!r)continue;const v=r.v,c=JEC[v.type]||W,m=/^(\D+)(\d+)号?/.exec(v.name)||[,v.name,''],fr=jwFree(v),de=en?jwEn(v.dest):v.dest;
-    jTx(g,jHM(r.t),x0+12,y+29,156,W,F(46));jTx(g,en?JEN[v.type]||m[1]:m[1],x0+186,y+29,196,c,F(42));jTx(g,m[2]?(en?m[2]:m[2]+'号'):'',x0+388,y+29,120,c,F(42),'r');jTx(g,de,x0+530,y+29,216,W,F(42));
+  for(let i=0;i<3;i++){const r=rows[i],y=y0+106+i*107;g.fillStyle='#3a3b40';g.fillRect(x0,y+102,JPW,3);if(!r)continue;const v=v29(r.v,st),c=v.col29||JEC[v.type]||W,m=/^(\D+)(\d+)号?/.exec(v.name)||[,v.name,''],fr=v.fr29!==undefined?v.fr29:jwFree(r.v),de=en?jwEn(v.dest):v.dest;
+    jTx(g,jHM(r.t),x0+12,y+29,156,W,F(46));jTx(g,en?v.en29||JEN[v.type]||m[1]:m[1],x0+186,y+29,196,c,F(42));jTx(g,m[2]?(en?m[2]:m[2]+'号'):'',x0+388,y+29,120,c,F(42),'r');jTx(g,de,x0+530,y+29,216,W,F(42));
     jTx(g,r.l?(en?'Delay '+r.l+' min':'おくれ約'+r.l+'分'):fr?(en?'Non-res. '+fr:'自由席'+fr.replace('-','～')+'号車'):fr===null?'':(en?'All reserved':'全車指定席'),x0+756,y+29,250,r.l?'#ff5a48':W,F(33));
     g.fillStyle=c;g.fillRect(x0+1012,y+10,7,80);
     if(i===0&&nt){if(bl)jTx(g,nt==='P'?(en?'A train is passing. Please stand back.':'列車が通過します。ご注意ください。'):(en?'The train is arriving. Please stand back.':'列車がまいります。ご注意ください。'),x0+20,y+78,980,'#ff4a3a',F(34));}
-    else{const s=jwStops(v,st,r.o===1);if(s){jTx(g,en?'Stops':'停車駅',x0+14,y+78,110,'#ff9a3c',F(30));jTx(g,jPage(s[en?1:0],30,850),x0+134,y+78,870,W,F(30));}}}
+    else{const s=jwStops(r.v,st,r.o===1);if(s){jTx(g,en?'Stops':'停車駅',x0+14,y+78,110,'#ff9a3c',F(30));jTx(g,jPage(s[en?1:0],30,850),x0+134,y+78,870,W,F(30));}}}
   g.fillStyle='rgba(0,0,0,.18)';jwScan(g,x0,JPW,y0+103,JPH-103);}
 /* 'e': the tall clock box, the arrows of the two heads and the cream track boxes under the ends (Tokyo) */
 function jExtraT(g,D,now){const x=1152,y=1296,h=now/3600,m=Math.floor(now/60)%60;g.save();g.beginPath();g.rect(x,y,256,400);g.clip();g.translate(x,y);g.scale(1,400/610);g.fillStyle='#eceef0';g.fillRect(0,0,256,610);
@@ -4705,7 +4705,7 @@ function jwDraw(st){const pt=performance.now();if(pt<jwNext)return;jwNext=pt+200
   const A=jwList(st),near=(x,y)=>Math.abs(x-y)<1.6,nts=xs=>{let r=null;for(const a of app)if(xs.some(x=>near(x,a[0]))){if(!a[1])return 'C';r='P';}for(const q of A)if(!q.o&&now>q.t-150&&now<q.t-55&&xs.some(x=>near(x,q.x)))return 'C';return r;};
   const C=[];for(const p of D.P){if(ty==='3'){const xs=p.E.filter(Boolean).map(e=>e.x);C[p.one]={xs,ns:p.E.filter(Boolean).map(e=>e.n).filter(n=>n!=null),e:p.E[0]||p.E[1],rows:A.filter(r=>xs.some(x=>near(x,r.x))).slice(0,3),nt:nts(xs)};}else p.E.forEach((e,i)=>{if(e)C[p.cells[i]]={xs:[e.x],e,left:i===0,rows:A.filter(r=>near(e.x,r.x)).slice(0,ty==='hk'?2:3),nt:nts([e.x])};});}
   {const L5=soon275(st,A.filter(q=>q.o===0&&q.t<now+300).map(q=>[q.t,q.v,q.x]));C.forEach((o,i)=>{const T=o.nt?null:say275(L5,o.xs,st,ty==='f'||ty==='e'?'f':'l',o.xs.some(x=>near(x,0))),B=D.S[i+D.n],r=o.rows[0],up=!!B&&!!T&&!!T.v&&!!r&&(r.v===T.v||r.v.name===T.v.name);if(B){if(up)run275(B,st,T,null,pt);else B.on=B.so=false;}run275(D.S[i],st,up?null:T,o.nt||(up?'u':null),pt);});}   /* v275: the line stands directly under the train it is about (user: under Mizuho 607 a line about Nozomi 9 is hard to follow) */
-  jPgN=Math.floor(pt/5000)%2;const key=ty+(en?'E':'J')+(jPgOn?jPgN:'')+(ty==='3'&&!E5A?'':Math.floor(now/60))+C.map(o=>o.rows.map(r=>(r.v.id||r.v.name)+r.x+'@'+(r.l||0)).join(',')+(o.nt?o.nt+bl:'')).join('|');if(key===jwKey)return;jwKey=key;if(jwKeep(key))return;jPgOn=false;
+  jPgN=Math.floor(pt/5000)%2;const key=ty+(en?'E':'J')+(jPgOn?jPgN:'')+(ty==='3'&&!E5A?'':Math.floor(now/60))+C.map(o=>o.rows.map(r=>(r.v.id||r.v.name)+r.x+'@'+(r.l||0)).join(',')+(o.nt?o.nt+bl:'')+k29(o.rows.map(r=>r.v),st)).join('|');if(key===jwKey)return;jwKey=key;if(jwKeep(key))return;jPgOn=false;
   const g=jwC;g.fillStyle='#0e0f12';g.fillRect(0,0,JWS,JWS);g.textBaseline='middle';
   C.forEach((o,i)=>{const x=(i%2)*JPW,y=Math.floor(i/2)*JPH;g.save();g.beginPath();g.rect(x,y,JPW,JPH);g.clip();if(ty==='e'){jPanT(g,x,y,st,o.e,o.rows,o.nt,en,bl);g.restore();return;}(ty==='f'?jPanF:ty==='3'?(E5A?jPanE:jPan3):jPanH)(g,x,y,st,ty==='hk'?o.e:E5A&&o.rows[0]?((o.rows[0].o===1)===!!UPD?'u':'d')/* tracks used both ways (Fukushima 14): the direction of the next train */:o.e.d,o.rows,o.nt,en,bl,E5A?o.ns:o.left);g.restore();
     if(ty==='f'){g.fillStyle='#060607';g.fillRect(i*192,1296,192,192);jTx(g,String(o.e.n),i*192+8,1296+102,176,'#fbf8ff','700 168px '+JF,'c');}});
@@ -5554,7 +5554,7 @@ function say275(L,X,st,ty,W){const z=L.find(q=>q[1]==='d'&&X.some(x=>Math.abs(x-
   const c=ty==='c'?DP263.WH:ty==='l'?JO:'#f3ecff',v=z[2],h=ty==='c'?DP263.COL[v.type]||c:ty==='l'?JL3[v.type]||JG:v.type==='K'?'#7fb0ff':(JCL[v.type]||[c])[0],n=trkNo(st,z[0]),T=n==null?'':n+'番線に、';
   const R=T=>{T.v=z[1]==='p'?null:v;return T;};
   if(z[1]==='p')return R([['まもなく、',c],['列車が通過します。',ty==='c'?'#3ce0ff':ty==='l'?JO:'#ffcf6a'],['黄色い線の内側に、お下がりください。',c]]);
-  return R(z[1]==='a'?[['まもなく、'+T,c],[v.name,h],[v.dest===st.name?'がまいります。この列車は、当駅どまりです。':'、'+v.dest+'行がまいります。黄色い線の内側に、お下がりください。',c]]:[[v.name,h],['、'+v.dest+'行は、まもなく発車します。',c]]);}
+  const vn=fn29(v,st),vd=dd29(v,st);return R(z[1]==='a'?[['まもなく、'+T,c],[vn,h],[v.dest===st.name?'がまいります。この列車は、当駅どまりです。':'、'+vd+'行がまいります。黄色い線の内側に、お下がりください。',c]]:[[vn,h],['、'+vd+'行は、まもなく発車します。',c]]);}
 /* ---- displays in the saloon: what both kinds share ----
    From the user's recordings: N700A (nozomi, Tokaido) one row, runs right to left at about 3 letters a second, light blue, names orange, key words red; a passed station 'Tadaima X-eki wo tsuka. Passing X Station.' twice
    (older trains Japanese only, twice), from the moment the head is at about the middle of the station; N700S two rows (led243.js). 'Mamonaku' begins together with the announcement (user).
@@ -5564,7 +5564,7 @@ const EMG276=[['緊急事態',1],['には',0],['客室の非常停止ボタン',
 const PS275={st:null,n:0},SN275={k:'',on:false};
 /* the station just passed (a new event when the head comes to its middle; each display lets the text run twice and is then done with it) */
 function pass275(){const P=PS275;if(P.st&&G.s<P.st.km*1000-50)P.st=null;if(G.atStation||G.mode!=='run')return null;
-  for(const s of ST){if(s.stop||s.out)continue;const d=G.s-s.km*1000;if(d<0||d>4500)continue;if(P.st!==s){if(d>500||G.v<15)continue;P.st=s;P.n++;}return s;}return null;}
+  for(const s of ST){if(s.stop||s.out||SV.stops.some(z=>z.i===s.i))continue;/* 2026-12-24 (user): never 'passing' a station of this train (the one just left) */const d=G.s-s.km*1000;if(d<0||d>4500)continue;if(P.st!==s){if(d>500||G.v<15)continue;P.st=s;P.n++;}return s;}return null;}
 /* 'mamonaku': from the first sound of the arrival announcement; without one (Shinagawa down, recording missing or left out) where it would be */
 function soon276(nx){const S=SN275;if(!nx)return false;if(S.k!==nx.key){S.k=nx.key;S.on=false;}const L=annLead(nx),d=nx.stopPos-G.s,t='arr:'+nx.key,c=ANN.cur>=0?annSegs()[ANN.cur]:null;if(d>L*3)S.on=false;
   else if(!S.on)S.on=!!(c&&c.t===t&&annOn())||d<L-(ANN.url&&annSegs().some(s=>s.t===t)?1300:0)&&!(d>1500&&(c&&c.t===t||ANN.queue.some(i=>(annSegs()[i]||{}).t===t)));return S.on;}
@@ -5591,7 +5591,7 @@ function play276(S,id,mk,W,V,now){if(id!==S.id||!S.L){S.id=id;S.L=mk();S.i=S.r=0
 const EN276={'東京':'Tōkyō','品川':'Shinagawa','新横浜':'Shin-Yokohama','小田原':'Odawara','熱海':'Atami','三島':'Mishima','新富士':'Shin-Fuji','静岡':'Shizuoka','掛川':'Kakegawa','浜松':'Hamamatsu','豊橋':'Toyohashi','三河安城':'Mikawa-Anjō','名古屋':'Nagoya','岐阜羽島':'Gifu-Hashima','米原':'Maibara','京都':'Kyōto','新大阪':'Shin-Ōsaka'};
 const ro276=s=>ROMA[s.key]||s.roma||'';
 function en276(n){n=n.replace(' ほか','');const s=ST.find(q=>q.name===n);if(s&&ro276(s))return ro276(s);const k=Object.values(KYN248).find(q=>q[0]===n);return DP263.ENX[n]||(k&&k[1])||EN276[n]||n;}
-const tr276=()=>{const m=/^(\D+)(\d+)号?/.exec(SV.name)||[,SV.name,''],w=m[2].replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));return {j:m[1]+w+(m[2]?'号':''),e:(DP263.EN[SV.type]||'')+(m[2]?' '+m[2]:''),d:SV.dest,de:en276(SV.dest)};};
+const tr276=()=>{const m=/^(\D+)(\d+)号?/.exec(SV.name)||[,SV.name,''],w=m[2].replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));const c=cpl29(SV,null);return {j:(c?c.nm:m[1])+w+(m[2]?'号':''),e:(c?c.A.en+' / '+c.B.en:DP263.EN[SV.type]||'')+(m[2]?' '+m[2]:''),d:c?c.cd:SV.dest,de:c?c.cd.split('・').map(n=>({'秋田':'Akita','山形':'Yamagata','新庄':'Shinjō'})[n]||en276(n)).join(' / '):en276(SV.dest)};};
 const pass276=(s,en)=>[['ただいま',0],['　',0],[s.name+'駅',2],['を通過。',0]].concat(en?[['　 Passing ',0],[ro276(s),2],[' Station.',0]]:[]);
 /* the station passed last and the next one of the line, whether the train stops there or not */
 function now276(){let a=null;for(const s of ST){if(s.out)continue;if(G.s>=s.km*1000)a=s;else return a?[a,s]:null;}return null;}
@@ -8293,9 +8293,9 @@ const e5Fw=s=>String(s).replace(/[0-9A-Z]/g,c=>String.fromCharCode(c.charCodeAt(
 /* side on which the doors open at a stop, seen in the direction of travel: 1 = right, -1 = left, 0 = unknown. platSide gives the side in the frame of a car matrix, which is the other way round (checked against PXD.side at Utsunomiya, Koriyama, Sendai, both directions) */
 function exitSide(st){try{return -platSide(st,st.cfg&&st.cfg.ox||0)||0;}catch(e){return 0;}}
 /* what to show now: [phase key, [picture, ...]]; picture = {b: large row} or {u: upper, l: lower, ar: +-1 exit side} */
-function e5iMsg(){const WH='#f6f7ff',m=/^(\D+?)(\d+)号?/.exec(SV.name||'')||[],ty=m[1]||SV.name||'',nb=m[2]||'',[TE,C]=E5TC[ty]||[ty,'#3ce08c'],ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||sg5En(t.name),dst=SV.dest||'',dE=sg5En(dst);
+function e5iMsg(){const WH='#f6f7ff',m=/^(\D+?)(\d+)号?/.exec(SV.name||'')||[],ty=m[1]||SV.name||'',nb=m[2]||'',[TE,C]=E5TC[ty]||[ty,'#3ce08c'],ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||sg5En(t.name),cp=cpl29(SV,null),ty2=cp?cp.nm:ty,TE2=cp?(cp.A.en+' / '+cp.B.en).toUpperCase():TE,dst=cp?cp.cd:SV.dest||'',dE=cp?dst.split('・').map(sg5En).join(' / '):sg5En(dst);
   let nx=null,pv=null;const rest=[];for(const st of ST){if(!st.stop||st.out)continue;if(st.stopPos>G.s+5.5){if(!nx)nx=st;rest.push(st);}else pv=st;}
-  const at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null,uJ=[[ty+(nb?'\u3000'+e5Fw(nb)+'号':''),C]],uE=[[e5Fw(TE+(nb?' '+nb:'')),C]],ls=rest.slice(0,-1),and=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'',R2=rest.length&&rest[rest.length-1].name!==dst?rest:ls,
+  const at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null,uJ=[[ty2+(nb?'\u3000'+e5Fw(nb)+'号':''),C]],uE=[[e5Fw(TE2+(nb?' '+nb:'')),C]],ls=rest.slice(0,-1),and=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'',R2=rest.length&&rest[rest.length-1].name!==dst?rest:ls,
     bJ=[['この列車は、'+dst+'行きです。'+(R2.length?'\u3000停車駅は\u3000'+R2.map(s=>s.name).join('、')+'です。':''),WH]],bE=[['This train is bound for '+dE+'.'+(R2.length?'  It stops at '+and(R2.map(ro))+'.':''),WH]];
   if(at)return nx?['at'+at.key,[{u:uJ,l:[['ただ今\u3000'+e5Sp(at.name,2),WH]]},{u:uE,l:[['We are now at '+ro(at)+'.',WH]]},{u:uJ,l:bJ},{u:uE,l:bE}]]:['end'+at.key,[{u:uJ,l:[['ただ今\u3000'+e5Sp(at.name,2),WH]]},{u:uE,l:[['We are now at '+ro(at)+'.',WH]]}]];
   if(!nx)return['none',[{u:uJ,l:[['ご乗車ありがとうございました。',WH]]}]];
@@ -8304,8 +8304,8 @@ function e5iMsg(){const WH='#f6f7ff',m=/^(\D+?)(\d+)号?/.exec(SV.name||'')||[],
     if(D<1200){let sd=exitSide(nx);if(Math.cos(LOOK.yaw)<0)sd=-sd;/* seen on the display you look at */return['c'+nx.key+sd,sd?[{u:soon,ar:sd,l:[['こちらのドアが開きます',WH]]},{u:[[ro(nx),WH]],ar:sd,l:[['Doors on this side',WH]]}]:[{u:soon,l:[[ro(nx),WH]]}]];}
     if(D<5000)return['b'+nx.key,[{u:soon,l:[[nn?nx.name+'の次は、'+nn.name+'に停まります。':'ご乗車ありがとうございました。',WH]]},{u:[[ro(nx),WH]],l:[[nn?'The stop after '+ro(nx)+' will be '+ro(nn)+'.':'Thank you for traveling with us.',WH]]}]];
     return['a'+nx.key,[{b:[['まもなく\u3000'+nx.name+'\u3000に到着します。',WH]]},{b:[[nn?'We will soon make a brief stop at '+ro(nx)+'.':'We will soon arrive at '+ro(nx)+'.',WH]]}]];}
-  if(G.v>20)for(const st of ST)if(st!==nx&&Math.abs(st.stopPos-G.s)<900&&!st.out)return['p'+st.key,[{b:[['ただ今\u3000'+st.name+'\u3000付近を通過中です。',WH]]}]];
-  const mt=par29Mt(),mk=mt.length?mt[0].b[0][0]:'';const nxt={b:[['次は\u3000'+e5Sp(nx.name,1),WH]]},full=[{b:[['この列車は、',WH],[ty+(nb?e5Fw(nb)+'号':''),C],['\u3000'+dst+'行きです。\u3000次の停車駅は\u3000'+nx.name+'\u3000です。',WH]]},{b:[['This is the ',WH],[TE+(nb?' '+nb:''),C],[' superexpress bound for '+dE+'.  The next stop is '+ro(nx)+'.',WH]]}];
+  if(G.v>20)for(const st of ST)if(st!==nx&&Math.abs(st.stopPos-G.s)<900&&!st.out&&!st.stop&&!SV.stops.some(z=>z.i===st.i))return['p'+st.key,[{b:[['ただ今\u3000'+st.name+'\u3000付近を通過中です。',WH]]}]];
+  const mt=par29Mt(),mk=mt.length?mt[0].b[0][0]:'';const nxt={b:[['次は\u3000'+e5Sp(nx.name,1),WH]]},full=[{b:[['この列車は、',WH],[ty2+(nb?e5Fw(nb)+'号':''),C],['\u3000'+dst+'行きです。\u3000次の停車駅は\u3000'+nx.name+'\u3000です。',WH]]},{b:[['This is the ',WH],[TE2+(nb?' '+nb:''),C],[' superexpress bound for '+dE+'.  The next stop is '+ro(nx)+'.',WH]]}];
   if(pv&&G.s-pv.stopPos<6000||!go)return['d'+nx.key+mk,[...mt,...full,nxt]];
   return['r'+nx.key+mk,[...mt,nxt,{b:[['車内のご案内・・・トイレ・洗面所は\u3000１・３・５・７・９号車にあります。',WH]]},nxt,...full]];}
 function e5iPlates(g,no,cls){const {W,H,X0,Y0,P,C,R}=E5LD,rr=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();};g.clearRect(0,0,W,H);
@@ -8381,7 +8381,7 @@ const JPTC={'はやぶさ':'#35e08a','やまびこ':'#ffb020','なすの':'#ff7a
 function jpDraw(st,en){const c=st.cfg,now=G.time,FJ='"SimDot","DotGothic16","Hiragino Sans","Noto Sans JP",sans-serif',ro=t=>(typeof ROMA!=='undefined'&&ROMA[t.key])||t.roma||'';
   const rowsAt=x=>{const R=[];/* 2026-12-22: an own E7 is not in SVCS: the boards over it stayed dark */for(const v of E7L?SVX():SVCS.includes(SV)?SVCS:[SV,...SVCS]){if(!v||!v.stops)continue;const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,lx=own?(c.ox||0):defLat(st);if(Math.abs(lx-x)>1.6)continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;R.push([qd,v]);}R.sort((a,b)=>a[0]-b[0]);return R.slice(0,2);};
   const LR=new Map();for(const b of JP.B)if(!LR.has(b.x))LR.set(b.x,rowsAt(b.x));
-  const key=en+'|'+Object.keys(MINI.M).filter(k=>MINI.M[k].cars).join()+'|'+[...LR.values()].map(r=>r.map(z=>(z[1].id||z[1].name)+'@'+z[0]).join(',')).join('|')+'|'+(typeof SFONT_OK==='number'?SFONT_OK:'')+'|'+Math.floor(performance.now()/120000);if(key===JP.cur.key)return;JP.cur.key=key;
+  const key=en+'|'+Object.keys(MINI.M).filter(k=>MINI.M[k].cars).join()+'|'+[...LR.values()].map(r=>r.map(z=>(z[1].id||z[1].name)+'@'+z[0]).join(',')+k29(r.map(z=>z[1]),st)).join('|')+'|'+(typeof SFONT_OK==='number'?SFONT_OK:'')+'|'+Math.floor(performance.now()/120000);if(key===JP.cur.key)return;JP.cur.key=key;
   const g=JP.cur.g;g.fillStyle='#060707';g.fillRect(0,0,JP.CW,JP.CH);g.textBaseline='middle';
   /* 2026-12-24: laid out after the front photo of the r113 page (544 x 165 there): heading in the middle, column titles, two rows without the train's number, one window for both car numbers. The cell has the board's proportions now (it was drawn 1.37 times too high) */
   const FG='"Hiragino Sans","Noto Sans JP",sans-serif';
@@ -8390,7 +8390,7 @@ function jpDraw(st,en){const c=st.cfg,now=G.time,FJ='"SimDot","DotGothic16","Hir
     T('乗車口案内',149,20,21,'#eceeef',600,106);T('Train Information',260,23,13,'#dfe2e3',500,104);
     for(const [t,xx] of [['種　別',100],['時　刻',194],['行　先',278],['記　事',354]])T(t,xx,39,9.5,'#d5d8da',500,40,'center');
     for(let i=0;i<2;i++){const yc=y0+67+i*50-y0;T(i?'次発':'先発',11,yc-7,17,'#e6e8ea',600,36);T(i?'2nd':'1st',12,yc+10,11,'#d5d8da',500);T('号車',461,yc-7,15,'#e6e8ea',600,34);T('Car No.',461,yc+8,9.5,'#d5d8da',500,40);}
-    R.forEach((r,i)=>{const v=r[1],yc=67+i*50,m=/^(\D+?)(\d+)号?/.exec(v.name||'')||[],ty=m[1]||v.name||'',h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),no=jpCar(st,v,b.s),
+    R.forEach((r,i)=>{const v=v29(r[1],st),yc=67+i*50,m=/^(\D+?)(\d+)号?/.exec(v.name||'')||[],ty=m[1]||v.name||'',h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),no=jpCar(st,v,b.s),
       cl=no==null?'':no>10&&MK29(v)?no===11?'グリーン':'指定席':e2Is(v)?e2Cls(v.type,no):posCls(v.type||'N',no,v.cars,v.ser),dst=v.dest||'',de=ST.find(s=>s.name===dst)||{};
       T(en?(JPTN[ty]||ty):ty,55,yc+1,35,JPTC[ty]||TYC[v.type]||'#e8e8e8',400,94,'left',FJ);T(h+':'+String(mi).padStart(2,'0'),239,yc+1,36,'#f2eef6',400,86,'right',FJ);T(en?(ro(de)||dst):dst,241,yc+1,35,'#f2eef6',400,73,'left',FJ);
       const CL=cl==='自由席'?['自由席','Non-Res.','#5ce07a']:cl==='グリーン'?['グリーン','Green','#5ce07a']:cl==='グランクラス'?['グランクラス','GranClass','#e8c868']:cl?['指定席','Reserved','#ff6a3a']:['','',''];
@@ -9304,7 +9304,7 @@ miniAhead=function(s){const S=OWN;if(!N7.ok||typeof E5O==='undefined'||G.time-LD
 function own2_29(dt){const c=cut29(SV),Z=T29.sep;
   if(Z){if(Z.L!==SV||G.mode!=='run'||G.time<Z.t-.01)T29.sep=null;else{G.atcEB=true;const k=UPD?1.015:.985,g=Z.g-G.v;Z.g=G.v;Z.v=Math.max(0,Z.v-(G.v>.05?Math.max(0,g)*k:brakeOf(8,Z.v*3.6)/3.6*dt));Z.d+=Math.max(0,UPD?G.v-Z.v:Z.v-G.v)*dt;}}
   if(!c||G.mode!=='run')return;let w=0;
-  if(UPD){const I=up29();if(I.st==='s'){w=G.time<I.tc+60;const O=T29.u;if(!O.say&&G.time>=I.tc){O.say=1;if(G.time<I.tc+5)showToast('併結 ／ '+(SV.type==='N'?'こまち':'つばさ'));}else if(G.time<I.tc)O.say=0;}}
+  if(UPD){const I=up29();if(I.st==='s'){w=G.time<I.tc+60;const O=T29.u;if(!O.say&&G.time>=I.tc){O.say=1;if(G.time<I.tc+5)showToast('併結 ／ '+(SV.type==='N'?'はやぶさ・こまち':'やまびこ・つばさ'));}else if(G.time<I.tc)O.say=0;}}
   else{const f=FO6();if(LD6.a&&LD6.L===SV){const q=G.record[c.key];if(!(q&&q.arr!=null)&&c.arr!=null)LD6.a=Math.min(LD6.a,c.arr);w=f>0&&pk29()!=='mini'||LD6.ts&&G.time<LD6.ts+75&&G.s<c.stopPos+60;}}
   if(w&&(!TRF.block||TRF.block.d>-1))TRF.block={tr:{name:SV.type==='N'?'こまち':'つばさ',s:G.s+180,v:0,S:[],dw:-1,k:0},d:-1,gap:180};}
 /* own train coupled now? */
@@ -9426,7 +9426,7 @@ function pk29(){const P=T29.pick;return P&&P.L===SV&&G.time>=P.t-1?P.v:num29(SV)
 /* what may be done now: null or {to, dir, at, n, text} */
 function offer29(){if(THR.go||G.mode==='title'||!SV||G.v>.05||!G.atStation)return null;const p=page29(),n=num29(SV),k=G.atStation.key;if(!n)return null;
   if(p==='tohoku'){if(UPD||SV.cars!==17||SV.type!=='H'&&SV.type!=='N')return null;const at=SV.type==='N'?'morioka':'fukushima';if(k!==at||!(FO6()>0)||pk29()==='e5'&&T29.pick&&T29.pick.L===SV&&G.time>=T29.pick.t-1)return null;const to=SV.type==='N'?'akita':'yamagata',m=(to==='akita'?'こまち':'つばさ')+n+'号';return{to,dir:'d',at,n,text:m+' '+(to==='akita'?'秋田':[127,135,143,149,153].includes(n)?'山形':'新庄'),alt:SV.name+' '+SV.dest};}
-  if((p==='akita'||p==='yamagata')&&UPD){const at=p==='akita'?'morioka':'fukushima';if(k!==at)return null;return{to:'tohoku',dir:'u',at,n,text:'併結して東京へ'};}
+  if((p==='akita'||p==='yamagata')&&UPD){const at=p==='akita'?'morioka':'fukushima';if(k!==at)return null;const cq=cpl29(SV,null);return{to:'tohoku',dir:'u',at,n,text:(cq?cq.full+'　':'')+'併結して東京へ'};}
   return null;}
 /* prototype: Morioka down without a page switch, in the frame of v280 (thru280.js): the picture is kept still and its graphics memory given back, the Akita page is loaded over it, started stopped at Morioka with the same clock and view, then faded in; sound goes on in the same audio context */
 function emb29(o){if(EMB||!/^http/.test(location.protocol)||H280.f)return !!THR.go;
@@ -9485,7 +9485,30 @@ window.__t29={T29,u:()=>T29.u,inf:inf29,cpd:cpd29,tm:tm29,ap:ap29,opl:opl29,key:
 
 /* par29 (parity): what the Tokaido app has and the Tohoku app did not. Embedded at the CAB198 marker, E5 app only. No top level const / let here: the boards may call these before this file has run. */
 /* ---- departure boards: the real number of cars. 17 while coupled (Tokyo side of the split station, gen.json c / sp), else 10; E7 lines 12 */
-function par29M(){if(par29M.M)return par29M.M;const M=par29M.M=new Map();for(const d of ['d','u'])for(const r of (d==='d'?SYD.svcD:SYD.svcU))M.set(r[1],{d,c:r[5].c,sp:r[5].sp});return M;}
+function par29M(){if(par29M.M)return par29M.M;const M=par29M.M=new Map();for(const d of ['d','u'])for(const r of (d==='d'?SYD.svcD:SYD.svcU))M.set(r[1],{d,c:r[5].c,sp:r[5].sp,p:r[5].p,to:r[2]});return M;}
+/* ---- 2026-12-24 (user): while two trains run as one they are shown under both names. cpl29(v,st): st = a station of ST (the departure from it), true = anywhere on this page, null = where the own train is now.
+   null = v runs alone there; else {nm, full, cd (destinations), A, B}. Partners: gen.json p / sp; the Yamagata page has no p, so the numbers of the coupled Tsubasa of the Tohoku data are listed.
+   Max (Joetsu, the fictitious timetable): Toki 355 with Tanigawa as far as Echigo-Yuzawa, Toki 350 / 354 from Takasaki to Tokyo (after the real 321, 316 and 348) */
+function cpl29(v,st){if(!v||!E5A||!v.name)return null;const m=/^(Max)?(はやぶさ|やまびこ|こまち|つばさ|とき|たにがわ)(\d+)号$/.exec(v.name);if(!m)return null;
+  const k=m[2],n=+m[3],up=!!UPD;let A,B,sp,nm;
+  if(E7L){if(!m[1]||k!=='とき')return null;const q={355:['越後湯沢','d'],350:['高崎','u'],354:['高崎','u']}[n];if(!q||q[1]!==(up?'u':'d'))return null;sp=q[0];nm='Maxとき・Maxたにがわ';
+    A={name:'Maxとき'+n+'号',dest:up?'東京':'新潟',col:null,en:'Max Toki'};B={name:'Maxたにがわ'+n+'号',dest:up?'東京':'越後湯沢',col:'#f02c28',en:'Max Tanigawa'};}
+  else{if(m[1]||k==='とき'||k==='たにがわ')return null;const M=par29M(),h=k==='はやぶさ'||k==='こまち',an=(h?'はやぶさ':'やまびこ'),bn=(h?'こまち':'つばさ'),a=M.get(an+n+'号'),b=M.get(bn+n+'号');
+    if(!(a&&a.p===bn+n+'号'||b&&b.p===an+n+'号'||typeof MNL!=='undefined'&&MNL&&k==='つばさ'&&[122,123,124,127,128,131,132,133,135,137,138,140,141,142,143,144,145,146,149,150,153,154,156,157].includes(n)))return null;
+    sp=a&&a.sp||b&&b.sp||(h?'盛岡':'福島');nm=an+'・'+bn;
+    A={name:an+n+'号',dest:up?'東京':a&&a.to||(h?'新青森':'仙台'),col:null,en:h?'Hayabusa':'Yamabiko'};
+    B={name:bn+n+'号',dest:up?'東京':h?'秋田':b&&b.to||([127,135,143,149,153,177].includes(n)?'山形':'新庄'),col:h?'#ff3b57':'#ff9620',en:h?'Komachi':'Tsubasa'};}
+  const x=ST.find(q=>q.name===sp);if(!x)return null;const on=i=>up?i>=x.i:i<x.i;
+  if(st===true){if(!(v.stops?v.stops.slice(0,-1).some(z=>on(z.i)):ST.some((q,i)=>i<ST.length-1&&on(i))))return null;}
+  else if(st){if(!on(st.i))return null;}
+  else if(!(up?G.s>=x.stopPos-5:G.s<x.stopPos+5))return null;
+  return {nm,full:nm+n+'号',cd:A.dest===B.dest?A.dest:A.dest+'・'+B.dest,A,B};}
+function fn29(v,st){const c=cpl29(v,st);return c?c.full:v.name;}
+function dd29(v,st){const c=cpl29(v,st);return c?c.cd:v.dest;}
+/* boards with one narrow name column: the two names and destinations take turns, every 4 s */
+function ph29(){return Math.floor(performance.now()/4000)%2;}
+function v29(v,st){const c=cpl29(v,st);if(!c)return v;const q=ph29()?c.B:c.A;return Object.assign({},v,{name:q.name,dest:q.dest,col29:q.col,en29:q.en,v0:v},q===c.B&&!E7L?{fr29:/Komachi/.test(q.en)?'':null/* the free cars of the other train are not its cars */}:null);}
+function k29(vs,st){return vs.some(v=>cpl29(v,st))?'~'+ph29():'';}
 function par29Cars(v,st){if(v.e6)return 7;if(v.e7||'GWAJR'.includes(v.type))return 12;const N=ST.length,nm=v.name||'',j=UPD?N-1-st.i:st.i,at=s=>{const q=ST.find(x=>x.name===s);return q?(UPD?N-1-q.i:q.i):null;};let c=par29M().get(nm);
   if(!c){const m=/(\d+)号?$/.exec(nm),n=m&&typeof E5UPC!=='undefined'?E5UPC.get(v.type+(+m[1])):0;if(n===17)c={d:'u',c:17,sp:v.type==='H'?'福島':'盛岡'};}
   if(!c||c.c!==17)return 10;const s=at(c.sp);return s==null?17:(c.d==='d'?j<s:j<=s)?17:10;}
@@ -11638,11 +11661,11 @@ setTimeout(fontsLoad,0);
 function ledDraw(now){if(!ledCtx)return;if(!TOHOKU)return led243(now);const g=ledCtx,W=1024,H=160,FJ='"SimLcdL","SimLcd","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';let nx=null;for(const st of ST){if(st.stopPos>G.s+5.5&&!st.out&&st.stop){nx=st;break;}}
   const at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null,soon=!!nx&&!at&&nx.stopPos-G.s<2500&&G.v>0,en=Math.floor(now/4000)%2,ro=t=>ROMA[t.key]||t.roma||'';
   let a,b;if(at){a=en?'':'ただいま';b=en?ro(at):at.name;}else if(nx){a=en?(soon?'Arriving at':'Next'):(soon?'まもなく':'次は');b=en?ro(nx):nx.name;}else{a='';b=en?'Thank you for traveling with us.':'ご乗車ありがとうございました';}
-  const key=SV.name+'|'+SV.dest+'|'+a+'|'+b+'|'+PAXCAR;if(key===ledKey)return;ledKey=key;
+  const cp=cpl29(SV,null),key=SV.name+'|'+SV.dest+'|'+(cp?cp.full:'')+'|'+a+'|'+b+'|'+PAXCAR;if(key===ledKey)return;ledKey=key;
   g.fillStyle='#04060a';g.fillRect(0,0,W,H);g.textBaseline='middle';g.textAlign='left';
   const m=/^(\D+)(\d+号)?/.exec(SV.name)||[],ty=m[1]||SV.name,no=m[2]||'',col={'のぞみ':['#f2c500','#141414'],'ひかり':['#d3222a','#fff'],'こだま':['#1d5fc0','#fff'],'はやぶさ':['#00936a','#fff'],'やまびこ':['#2e9a47','#fff'],'なすの':['#8a9a1f','#fff']}[ty]||['#3a4048','#fff'];
-  g.font='700 40px '+FJ;const tw=g.measureText(ty).width+36;g.fillStyle=col[0];g.fillRect(16,10,tw,52);g.fillStyle=col[1];g.fillText(ty,34,37);
-  let x=16+tw+18;g.fillStyle='#fff';g.fillText(no,x,37);x+=g.measureText(no).width+34;g.fillText(SV.dest,x,37);x+=g.measureText(SV.dest).width+12;g.font='600 28px '+FJ;g.fillStyle='#c9ced4';g.fillText('ゆき',x,40);
+  const tn=cp?cp.nm:ty,de=cp?cp.cd:SV.dest;g.font='700 40px '+FJ;const tw=Math.min(cp?270:1e4,g.measureText(tn).width)+36;g.fillStyle=col[0];g.fillRect(16,10,tw,52);g.fillStyle=col[1];g.fillText(tn,34,37,tw-36);
+  let x=16+tw+18;g.fillStyle='#fff';g.fillText(no,x,37);x+=g.measureText(no).width+34;const dw=Math.min(cp?Math.max(120,W-x-300):1e4,g.measureText(de).width);g.fillText(de,x,37,dw);x+=dw+12;g.font='600 28px '+FJ;g.fillStyle='#c9ced4';g.fillText('ゆき',x,40);
   const car=(TOHOKU?NCAR-PAXCAR:UPN?ONC()-PAXCAR:PAXCAR+1)+'号車';g.textAlign='right';g.font='700 34px '+FJ;g.fillStyle='#fff';g.fillText(car,W-112,37);
   g.fillStyle='#1f9a55';g.fillRect(W-98,14,82,44);g.fillStyle='#fff';g.font='700 26px '+FJ;g.textAlign='center';g.fillText('禁煙',W-57,37);
   g.fillStyle='#2a3038';g.fillRect(16,72,W-32,2);
@@ -12622,13 +12645,13 @@ function depDraw(st,pan){const c=st.cfg,k=st.km*1000,now=G.time,bl=Math.floor(pe
       rows.push([t,{id:'u'+r[2]+'_'+r[0],name:TYN[r[1]]+r[2]+'号',type:r[1],dest:r[3],cars:n7Is8(r[5])?8:undefined}]);}}   /* v152: up departures; track known -> only that platform, else every platform with an up track */
     if(!TOHOKU){upC=sanRows(st,pn,rows,now)||upC;lt239P(st,pn,rows,now);}rows.sort((a,b)=>a[0]-b[0]);const come=app.find(a=>!a[1]&&pn.T.includes(a[0]))||upC,pass=(TOHOKU||pn.T.length)&&app.find(a=>a[1]),nt=come||pass||null;
     return {p:pn.p,m:pn.m,rows:rows.slice(0,2),nt};});
-  const key=info.map(o=>o?o.p+':'+o.rows.map(r=>r[1].id).join(',')+':'+(o.nt?(o.nt[1]?'P':'C')+o.nt[0]+bl:''):'').join('|');if(key===depKey)return;depKey=key;
+  const key=info.map(o=>o?o.p+':'+o.rows.map(r=>r[1].id).join(',')+':'+(o.nt?(o.nt[1]?'P':'C')+o.nt[0]+bl:'')+k29(o.rows.map(r=>r[1]),st):'').join('|');if(key===depKey)return;depKey=key;
   const g=depCtx;g.fillStyle='#050505';g.fillRect(0,0,DEPW,DEPC);g.textBaseline='middle';
   for(const o of info){if(!o)continue;for(const fc of [0,1]){const y0=(o.p*2+fc)*DEPH;
-    o.rows.forEach((r,i)=>{const v=r[1],yc=y0+36+i*58,col=TYC[v.type]||'#fff',m=/^(\D+)(\d+号)?/.exec(v.name)||[],h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60);
+    o.rows.forEach((r,i)=>{const v=v29(r[1],st),yc=y0+36+i*58,col=v.col29||TYC[v.type]||'#fff',m=/^(\D+)(\d+号)?/.exec(v.name)||[],h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60);
       g.font='400 40px '+FJ;g.textAlign='left';g.fillStyle=col;g.fillText(m[1]||v.name,12,yc,170);g.textAlign='right';g.fillText(m[2]||'',318,yc,125);
       g.fillStyle='#f4f4f0';g.fillText(h+':'+(mi<10?'0':'')+mi,462,yc);g.textAlign='left';g.fillText(v.dest,492,yc,TOHOKU?262:190);
-      if(!TOHOKU){g.textAlign='right';g.font='400 26px '+FJ;g.fillStyle='#57e07a';g.fillText((v.cars||16)+'両',DEPW-10,yc+3);}});
+      if(!TOHOKU){g.textAlign='right';g.font='400 26px '+FJ;g.fillStyle='#57e07a';g.fillText((r[1].cars||16)+'両',DEPW-10,yc+3);}});
     if(o.nt&&bl){const yc=y0+143,left=(o.nt[0]<o.m)!==!!fc;g.fillStyle='#ff8a1c';                                 // 矢印は列車が来る線の側
       for(let i=0;i<3;i++){const x=left?14+i*30:DEPW-14-i*30,d=left?1:-1;g.beginPath();g.moveTo(x,yc);g.lineTo(x+d*24,yc-15);g.lineTo(x+d*24,yc+15);g.closePath();g.fill();}
       g.font='400 32px '+FJ;g.textAlign='left';let x=124;const put=(t,cl)=>{g.fillStyle=cl;g.fillText(t,x,yc);x+=g.measureText(t).width;};
@@ -12670,14 +12693,14 @@ function posDraw(st,pan){const now=G.time,c=st.cfg,FJ='"SimDot","Hiragino Sans",
     const UT=opTT213(st.name);if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60+DAY270();if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x!=null?!pn.TA.some(y=>Math.abs(y-x)<1.6):!pn.TU.length)continue;
       rows.push([t,{id:'u'+r[2]+'_'+r[0],name:TYN[r[1]]+r[2]+'号',type:r[1],dest:r[3],cars:n7Is8(r[5])?8:undefined}]);}}   /* v152/v153: up departures on the boarding guides too */
     sanRows(st,pn,rows,now);if(!TOHOKU)lt239P(st,pn,rows,now);rows.sort((a,b)=>a[0]-b[0]);return rows.slice(0,2);});
-  const key=info.map(r=>r?r.map(x=>x[1].id).join(','):'-').join('|');if(key===posKey)return;posKey=key;
+  const key=info.map(r=>r?r.map(x=>x[1].id).join(',')+k29(r.map(x=>x[1]),st):'-').join('|');if(key===posKey)return;posKey=key;
   const g=posCtx;g.fillStyle='#8f9397';g.fillRect(0,0,POSCV,POSRV);g.fillStyle='#24326e';g.fillRect(POSW*POSCOL+18,0,14,8);g.fillStyle='#0b0c0e';g.fillRect(POSW*POSCOL+2,12,28,12);g.textBaseline='middle';
   for(let slot=0;slot<7;slot++){const rows=slot<6?info.find((r,i)=>pan[i].p===slot)||[]:[],s8=slot<6&&san8(st,pan.find(p=>p.p===slot));
     for(let i=0;i<16;i++){const fi=slot*16+i,x0=(fi%POSCOL)*POSW,y0=Math.floor(fi/POSCOL)*POSH,ed=s8&&(i===0||i===15),no=s8?(i===0?1:i===15?8:i-3):i+1,has=no>=1&&(!s8||no<=8);
       g.fillStyle='#9a9ea2';g.fillRect(x0,y0,POSW,POSH);g.fillStyle='#b3b7bb';g.fillRect(x0,y0,POSW,2);
       g.fillStyle='#24326e';g.fillRect(x0+62,y0+3,132,22);g.fillStyle='#fff';g.textAlign='left';if(has){g.font='700 17px '+FS;g.fillText(no+'号車',x0+68,y0+15);g.font='600 10px '+FS;g.fillText('Car No.'+no,x0+140,y0+16);}
       g.fillStyle='#070707';g.fillRect(x0+6,y0+29,POSW-12,POSH-34);
-      if(has)rows.forEach((r,j)=>{if(ed&&r[1].type==='K')return;const v=r[1],yc=y0+44+j*25,m=/^(\D+)(\d+)号?/.exec(v.name)||[],h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),bg=v.type==='N'?'#f2a51c':v.type==='H'?'#e5352b':v.type==='M'?'#e8741a':v.type==='S'?'#e2679a':'#2f64e6';
+      if(has)rows.forEach((r,j)=>{if(ed&&r[1].type==='K')return;const v=v29(r[1],st),yc=y0+44+j*25,m=/^(\D+)(\d+)号?/.exec(v.name)||[],h=Math.floor(r[0]/3600)%24,mi=Math.floor(r[0]%3600/60),bg=v.type==='N'?'#f2a51c':v.type==='H'?'#e5352b':v.type==='M'?'#e8741a':v.type==='S'?'#e2679a':'#2f64e6';
         g.fillStyle=bg;g.fillRect(x0+8,yc-11,74,22);g.fillStyle=v.type==='N'?'#111':'#fff';g.font='400 16px '+FJ;g.textAlign='left';g.fillText(m[1]||v.name,x0+10,yc+1,46);g.textAlign='right';g.fillText(m[2]||'',x0+80,yc+1,24);
         g.fillStyle='#f2f2ee';g.textAlign='right';g.fillText(h+':'+(mi<10?'0':'')+mi,x0+130,yc+1);g.textAlign='left';const d=v.dest;if(d.length>4)g.fillText(d,x0+134,yc+1,66);else for(let n=0;n<d.length;n++)g.fillText(d[n],x0+136+n*(d.length>2?17:26),yc+1);
         g.fillStyle='#4fe07a';g.textAlign='right';g.font='400 13px '+FJ;{const n8=v.cars===8?no-4:no;if(n8>=1&&n8<=(v.cars===8?8:16))g.fillText(posCls(v.type,n8,v.cars,v.ser),x0+POSW-9,yc+1,52);}});   /* v229: trains of 8 cars stand at the places of cars 5-12 */
@@ -15723,7 +15746,7 @@ function drawCabE5(W,H){
   {const x=790,y=16,w=198,h=hh-32;RR(x-6,y-6,w+12,h+12,6);g.fillStyle='#2a2d31';g.fill();const bg2=g.createLinearGradient(0,y*u,0,(y+h)*u);bg2.addColorStop(0,'#2a55d8');bg2.addColorStop(1,'#1838a8');g.fillStyle=bg2;R(x,y,w,h);
     g.fillStyle='#0c1f66';R(x,y,w,18);g.fillStyle='#e9f0ff';g.font=F(9,700);g.textAlign='left';T('JR　運転情報',x+8,y+9.5);
     const tt=Math.floor(G.time),p2=n=>(n<10?'0':'')+n,row=(a,b,yy,c)=>{g.fillStyle='#bcd0ff';g.font=F(9,500);g.textAlign='left';T(a,x+8,yy);g.fillStyle=c||'#fff';g.font=F(11,600);T(b,x+62,yy);};
-    row('列番',trainNo(),y+34);row('列車',SV.name,y+52);row('時刻',Math.floor(tt/3600)%24+':'+p2(Math.floor(tt%3600/60))+':'+p2(tt%60),y+70);row('キロ程',KP219(G.s).toFixed(1)+' km',y+88);
+    row('列番',trainNo(),y+34);row('列車',fn29(SV,null),y+52);row('時刻',Math.floor(tt/3600)%24+':'+p2(Math.floor(tt%3600/60))+':'+p2(tt%60),y+70);row('キロ程',KP219(G.s).toFixed(1)+' km',y+88);
     if(!title){let nx=null;for(const st of ST){if(st.stopPos>G.s+5.5&&!st.out){nx=st;break;}}if(nx){row('次駅',nx.name+(nx.stop?'　停車':'　通過'),y+106,nx.stop?'#ffe14a':'#fff');row('あと',distText(nx.stopPos-G.s),y+124);}
       row('ノッチ',G.pn>0?(G.pcut?'切(連動)':'P'+G.pn):'切',y+146);row('ブレーキ',G.atcEB?'非常':G.bn===8?'非常':G.bn>0?'B'+G.bn:'運転',y+164,G.atcEB?'#ffb332':'#fff');}
     const pwr=G.effT>.05,rgn=rgnOn(),ux=x+8,cw=(w-16)/NCAR,uy=y+h-34;g.fillStyle='#bcd0ff';g.font=F(8,500);g.textAlign='left';T(pwr?'力行':rgn?'回生':'',ux,uy-9);
@@ -16022,7 +16045,7 @@ function updateHUD(now){
   let ni=ST.indexOf(nx);const key=ni+'|'+Object.keys(G.record).length+'|'+(G.atStation?G.atStation.key:'');
   if(key!==ttKey){ttKey=key;let h='';const a=clamp(ni-1,0,ST.length-3);for(let i=a;i<a+3;i++)h+=ttRow(ST[i],i===ni);$('tt').innerHTML=h;}
 }
-function fillFullTT(){$('ttTitle').textContent='時刻表　'+SV.name+'　'+trainNo()+'（'+SV.dest+'行）';let h='<tr><th>駅</th><th>着</th><th>発・通過</th><th>実績</th></tr>';
+function fillFullTT(){$('ttTitle').textContent='時刻表　'+fn29(SV,true)+'　'+trainNo()+'（'+dd29(SV,true)+'行）';let h='<tr><th>駅</th><th>着</th><th>発・通過</th><th>実績</th></tr>';
   for(const st of ST){if(st.out)continue;const rec=G.record[st.key]||{},v=rec.arr!=null?rec.arr:rec.pass!=null?rec.pass:rec.dep;
     h+='<tr class="'+(st.stop?'stp':'pas')+'"><td>'+st.name+'</td><td>'+(st.arr!=null?fmtClock(st.arr):'')+'</td><td>'+(st.dep!=null?fmtClock(st.dep)+(st.stop?'':' 通過'):'')+'</td><td class="'+(v!=null?diffCls(v):'')+'">'+(v!=null?fmtDiff(v):'')+'</td></tr>';}
   $('ttFull').innerHTML=h;}
@@ -16032,7 +16055,7 @@ function showFinal(){
   if(!TOHOKU){G.fin274=1;duty268({a:mean(G.results),best:isBest,ato:G.atoUsed});return;}
   const from=ST.find(s=>s.key===G.startKey).name,bk=SV.id+':'+G.startKey;$('finalH').textContent=ST[SV.last].name+' 終着';
   $('finalScore').innerHTML=avg+'<small>点 / 100</small>';
-  $('finalNote').textContent=SV.name+'　'+from+' → '+ST[SV.last].name+'　'+(avg>=90?'お見事。プロの運転です。':avg>=75?'安定した運転でした。':avg>=55?'次は停止位置と定時を詰めましょう。':'ATC の予告を見て、早めにブレーキを。')+(isBest?'　自己ベスト更新。':'　自己ベストは '+b.score+' 点。');
+  $('finalNote').textContent=fn29(SV,true)+'　'+from+' → '+ST[SV.last].name+'　'+(avg>=90?'お見事。プロの運転です。':avg>=75?'安定した運転でした。':avg>=55?'次は停止位置と定時を詰めましょう。':'ATC の予告を見て、早めにブレーキを。')+(isBest?'　自己ベスト更新。':'　自己ベストは '+b.score+' 点。');
   let h='<tr><th>停車駅</th><th>停止位置</th><th>時刻</th><th>位置</th><th>時刻</th><th>乗り心地</th><th>確認</th><th>計</th></tr>';
   for(const r of rs)h+='<tr class="stp"><td>'+r.name+'</td><td>'+(r.err>=0?'+':'−')+Math.abs(r.err).toFixed(2)+'m</td><td class="'+diffCls(r.delay)+'">'+fmtDiff(r.delay)+'</td><td>'+r.pos+'</td><td>'+r.tim+'</td><td>'+r.smo+'</td><td>'+r.atc+'</td><td><b>'+r.total+'</b></td></tr>';
   $('finalRows').innerHTML=h;$('card').style.display='none';$('final').classList.add('on');
@@ -16195,8 +16218,8 @@ function sync273(){if(TOHOKU||!window.MAP273||!SV)return;if(!T273.init){init273(
 /* from toTitle: after a run the board comes back, not the map */
 function show273(){if(TOHOKU||!window.MAP273)return;T273.kb='';T273.nav=0;$('title').classList.add('rd');if(T273.fr){T273.fr=0;MAP273.load();}MAP273.kick();T273.step=3;step273(3);MAP273.to(T273.LN,0);}
 function paint273(){const n=T273.step,c=T273.car=e34Sel(SV)||(e34T(SV)?'4':E5A&&SV.e7?'7':e2Of(SV)?(SAVE.e2j?'J':'2'):ownTy220()),dn=UPD?'上り':'下り';$('title').style.setProperty('--ln','#00955b');$('title').style.setProperty('--lk','#ffffff');$('title').style.setProperty('--lb','#3fd699');
-  const V=[LT273[T273.LN][1]+' '+dn,CN273[c],SV.name];document.querySelectorAll('#t273n button').forEach((e,i)=>{e.querySelector('span').textContent=V[i];if(i+1===n)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
-  if(n===1){const st=ST.find(s=>s.key===SAVE.start)||FST213();$('ct273').querySelector('span').textContent=SV.name+'　'+st.name+' '+hm(st.dep);}
+  const V=[LT273[T273.LN][1]+' '+dn,CN273[c],fn29(SV,true)];document.querySelectorAll('#t273n button').forEach((e,i)=>{e.querySelector('span').textContent=V[i];if(i+1===n)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
+  if(n===1){const st=ST.find(s=>s.key===SAVE.start)||FST213();$('ct273').querySelector('span').textContent=fn29(SV,true)+'　'+st.name+' '+hm(st.dep);}
   if(n===2)cars273();if(n===3){board273();detail273();}}
 function cars273(){const c=T273.car,k=c+SV.id;if(T273.kc===k)return;T273.kc=k;   /* v273 (user: less text, no 'choose from 31 trains'): name and top speed only */
   $('cs273').innerHTML=CS273.map(q=>{const f=MINI30&&q==='7'?MINI30.toLowerCase():q==='a'?'a2':q.toLowerCase();return '<button type="button" data-c="'+q+'"'+(q===c?' aria-pressed="true"':'')+'><img src="'+('2J'.includes(q)?'car2/t_':'ttl/c_')+f+'.webp" alt="" width="1280" height="440" onerror="this.remove()"><b>'+CN273[q]+'</b><em>'+vmax273(q)+'<small>km/h</small></em></button>';}).join('');}
@@ -16208,17 +16231,17 @@ function blit273(cv,src,W,H,k,sx){if(cv.width!==W*k||cv.height!==H*k){cv.width=W
 function geo273(q){const w=q||$('bl273').clientWidth-16,nr=w<520,B=nr?200:384,dp=window.devicePixelRatio||1;let k=Math.floor(w*dp/B);const ex=k>=2;k=ex?Math.min(k,8):2;const W=ex?Math.min(Math.floor(w*dp/k),B*1.5|0):B;return {w,nr,W,H:nr?44:24,k,u:ex?k/dp:w/W,e:W-B};}
 /* v279: the train that runs through Shin-Osaka too: where and when it really ends (the other page), [name, s] */
 function fin273(v){const e=ST[v.last].name;return !v.x279||v.dest===e?[e,v.arr]:[v.dest,(UPD?13*60+12:14*60+35)*60+(v.x279===2?300:0)];}
-function row273(cv,v,g){const E=fin273(v),m=/^(\D+)(\d+)号?/.exec(v.name)||[0,v.name,''];rowD273(cv,{c:DP263.COL[v.type]||DP263.WH,n:m[1],no:m[2],dep:v.dep,dest:v.dest,end:E[0],arr:E[1]},g);}
+function row273(cv,v,g){const E=fin273(v),m=/^(\D+)(\d+)号?/.exec(v.name)||[0,v.name,''];const q=cpl29(v,true);rowD273(cv,{c:DP263.COL[v.type]||DP263.WH,n:m[1],no:m[2],seg:q?[[q.A.name.replace(/\d+号$/,''),q.A.col||DP263.COL[v.type]||DP263.WH],['・',DP263.WH],[q.B.name.replace(/\d+号$/,''),q.B.col||DP263.WH]]:null,dep:v.dep,dest:v.dest,end:E[0],arr:E[1]},g);}
 /* one train: c colour, n name, no number, dep / arr clock (s, null = not shown), dest for, end = where arr is (v274: also for the end of a run) */
 function rowD273(cv,v,g){const a=Math.round(g.e*.12),b=Math.round(g.e*.25),q=Math.round(g.e*.5),D=DP263,c=v.c,m=[0,v.n,v.no],e=v.end,hd=v.dep==null?'':dpHM(v.dep),ha=v.arr==null?'':e+' '+dpHM(v.arr)+'着',ds=v.dest.length===2?v.dest[0]+'　'+v.dest[1]:v.dest;
-  blit273(cv,led273(g.W,g.H,im=>{dpPut(im,2,0,24,74,[[m[1],c]]);dpPut(im,80+a,7,16,34,[[m[2],c]],'r');if(g.nr){dpPut(im,g.W-78,0,24,76,[[hd,D.WH]],'r');const s=ha,w=Math.min(dotW245([[s,'']])+2,126);dpPut(im,2,27,16,g.W-w-10,[[v.dest+'行',D.WH]]);dpPut(im,g.W-w-2,27,16,w,[[s,D.GR]],'r');}
+  blit273(cv,led273(g.W,g.H,im=>{if(v.seg){/* both names: the column is wider and the number stands right after it */const w=g.nr?g.W-112:86+b;dpPut(im,2,0,24,w,v.seg);dpPut(im,4+w,7,16,g.nr?28:26,[[m[2],c]]);}else{dpPut(im,2,0,24,74,[[m[1],c]]);dpPut(im,80+a,7,16,34,[[m[2],c]],'r');}if(g.nr){dpPut(im,g.W-78,0,24,76,[[hd,D.WH]],'r');const s=ha,w=Math.min(dotW245([[s,'']])+2,126);dpPut(im,2,27,16,g.W-w-10,[[v.dest+'行',D.WH]]);dpPut(im,g.W-w-2,27,16,w,[[s,D.GR]],'r');}
     else{dpPut(im,118+b,0,24,62,[[hd,D.WH]],'r');dpPut(im,192+q,0,24,76,[[ds,D.WH]]);dpPut(im,g.W-114,5,16,112,[[ha,D.GR]],'r');}}),g.W,g.H,g.k);}
 function board273(){const B=$('bl273');if(!B.clientWidth)return;const A=tr273(T273.car),ty=['N','T','H','K','G','W','A','Y','J','R'].filter(k=>A.some(v=>v.type===k));if(T273.f&&!ty.includes(T273.f)||T273.f&&!A.some(v=>v.type===T273.f&&v.id===SV.id)&&T273.kb==='')T273.f='';
   const L=A.filter(v=>!T273.f||v.type===T273.f),g=geo273(),key=T273.car+'|'+T273.f+'|'+g.W+'|'+g.k+'|'+L.length;
   if(key!==T273.kb){T273.kb=key;$('bc273').style.display=g.nr?'none':'';$('bc273').style.gridTemplateColumns=g.nr?'':[82+g.e*.12,42+g.e*.13,68+g.e*.25].map(x=>(x*g.u).toFixed(1)+'px').join(' ')+' 1fr auto';if(T273.io)T273.io.disconnect();
     $('bh273').innerHTML=(SANYO?UPD?['東京','Tōkyō']:E7L||MINI30?SYD.end:T273.car==='7'?['新潟・金沢','Niigata, Kanazawa']:['新青森・新函館北斗','Shin-Aomori, Shin-Hakodate-Hokuto']:UPD?['東京','Tōkyō']:['新大阪・博多','Shin-Ōsaka, Hakata']).map((s,i)=>i?'<span>for '+s+'</span>':'<b>'+s+'<small>方面</small></b>').join('');
     $('bf273').innerHTML=[['','全部']].concat(ty.map(k=>[k,TYN[k]])).map(q=>'<button type="button" data-t="'+q[0]+'"'+(q[0]===T273.f?' aria-pressed="true"':'')+(q[0]?' style="--c:'+DP263.COL[q[0]]+'"':'')+'>'+q[1]+'</button>').join('');
-    B.innerHTML=L.map(v=>'<button type="button" class="rw" data-id="'+v.id+'" aria-label="'+esc273(v.name+' '+hm(v.dep)+'発 '+v.dest+'行 '+fin273(v)[0]+' '+hm(fin273(v)[1])+'着')+'"><canvas width="'+g.W*g.k+'" height="'+g.H*g.k+'" style="width:'+g.W*g.u+'px"></canvas></button>').join('');
+    B.innerHTML=L.map(v=>'<button type="button" class="rw" data-id="'+v.id+'" aria-label="'+esc273(fn29(v,true)+' '+hm(v.dep)+'発 '+v.dest+'行 '+fin273(v)[0]+' '+hm(fin273(v)[1])+'着')+'"><canvas width="'+g.W*g.k+'" height="'+g.H*g.k+'" style="width:'+g.W*g.u+'px"></canvas></button>').join('');
     const by=new Map(L.map(v=>[v.id,v])),dr=e=>{if(e.dataset.d)return;e.dataset.d=1;row273(e.firstChild,by.get(e.dataset.id),g);};
     if(window.IntersectionObserver){T273.io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){dr(e.target);T273.io.unobserve(e.target);}},{root:B,rootMargin:'300px'});for(const e of B.children)T273.io.observe(e);}else for(const e of B.children)dr(e);}
   for(const e of B.children){const s=e.dataset.id===SV.id;if(s===(e.getAttribute('aria-pressed')==='true'))continue;if(s){e.setAttribute('aria-pressed','true');const t=document.createElement('canvas');t.className='tk';t.style.width=g.W*g.u+'px';e.appendChild(t);tick273(t,g);}else{e.removeAttribute('aria-pressed');const t=e.querySelector('.tk');if(t)t.remove();}}}
@@ -16229,7 +16252,7 @@ function tkRun273(t){T273.rq=0;const q=T273.tk;if(!q||!q.run||!q.cv.isConnected|
 function seeRow273(){const B=$('bl273'),e=B.querySelector('[aria-pressed]');if(e)B.scrollTop=Math.max(0,e.offsetTop-B.clientHeight*.3);const s=$('sp273'),p=s.querySelector('[aria-pressed]');if(p){s.scrollLeft=p.offsetLeft-60;s.scrollTop=p.offsetTop-40;}}
 /* ---- beside the board: the chosen train and the station to start from ---- */
 function detail273(){const c=T273.car,m=Math.round((SV.arr-SV.dep)/60),N=[];if(SV.k270||e34T(SV))N.push('架空の列車');else if(SV.ser==='W')N.push('1997年・時刻は一部推定');else if(SV.old)N.push((UPD?'2023':'2022')+'年まで・時刻は一部推定');else if(SV.est)N.push('時刻は推定');
-  $('dh273').innerHTML='<img src="'+('2J'.includes(c)?'car2/t_':'ttl/c_')+(MINI30&&c==='7'?MINI30.toLowerCase():c==='a'?'a2':c.toLowerCase())+'.webp" alt="" width="1280" height="440" onerror="this.remove()"><b style="color:'+(DP263.COL[SV.type]||'#fff')+'">'+esc273(SV.name)+'</b><span>'+esc273(SV.dest)+'行</span>'+(N.length?'<small>'+N.map(esc273).join('<br>')+'</small>':'');
+  $('dh273').innerHTML='<img src="'+('2J'.includes(c)?'car2/t_':'ttl/c_')+(MINI30&&c==='7'?MINI30.toLowerCase():c==='a'?'a2':c.toLowerCase())+'.webp" alt="" width="1280" height="440" onerror="this.remove()"><b style="color:'+(DP263.COL[SV.type]||'#fff')+'">'+esc273(fn29(SV,true))+'</b><span>'+esc273(dd29(SV,true))+'行</span>'+(N.length?'<small>'+N.map(esc273).join('<br>')+'</small>':'');
   const L=ST.filter(s=>s.stop),i0=Math.max(0,L.findIndex(s=>s.key===SAVE.start)),a=L[i0],z=L[L.length-1],n=Math.round(((SV.x279?fin273(SV)[1]:z.arr==null?SV.arr:z.arr)-a.dep)/60);
   $('sl273').textContent=(n>=60?Math.floor(n/60)+'時間':'')+(n%60?n%60+'分':'');
   $('sp273').innerHTML=L.map((s,i)=>{const e=s.dep==null;return '<button type="button" data-k="'+s.key+'"'+(e?' disabled':'')+(i===i0?' aria-pressed="true"':'')+(i<i0?' class="bf"':'')+'><i></i><b>'+s.name+'</b><em>'+hm(e?(s.arr==null?SV.arr:s.arr):s.dep)+(e?'着':'')+'</em></button>';}).join('');}
@@ -16275,7 +16298,7 @@ if(E5A){
   z29=(o=>function(z,sv){const n=e34T(sv);if(!n)return o(z,sv);const T=e34Len(n);return UPD?Object.assign({},z,{releaseAt:z.releaseAt+T-TLEN}):Object.assign({},z,{start:z.start-148.65,releaseAt:z.releaseAt+T-148.65-TLEN});})(z29);
   mxH29=(o=>function(s){return Math.min(o(s),SV&&SV.cars===17&&SV.type==='H'&&e34M(SV)==='E3'?275:999);})(mxH29);
   cars29=(o=>function(v,st){return e34T(v)||o(v,st);})(cars29);
-  par29Cars=(o=>function(v,...z){return e34T(v)||o(v,...z);})(par29Cars);
+  par29Cars=(o=>function(v,st,...z){return E7L&&cpl29(v,st)?16:e34T(v)||o(v,st,...z);})(par29Cars);
 /* ---- the E4 in place of the E7 of a set */
   e7Put=(o=>function(S,c,f,q,X){const L=S===OWN?SV:S.lab,n=e34T(L);if(!n)return o(S,c,f,q,X);if(MINI.st.E4===3)return o(S,c,f,q,X);
     for(let no=1;no<=10;no++)for(const m of X.k[no])m.visible=false;for(const sp of X.sp)sp.visible=false;if(X.d)X.d.m.visible=false;if(X.d.m2)X.d.m2.visible=false;if(X.cp){X.cp.gear.visible=false;for(const m of X.cp.m)m.visible=false;}X.mc=false;S.cpv=0;
@@ -16341,7 +16364,7 @@ function e34With(f){const k=!MNL&&e34Sel(SV);if(!k)return f();const i=e34Cut(SV)
 if(E5A&&!E7L){for(const [c,n] of [['6','E6系 こまち'],['8','E8系 つばさ'],['3','E3系 つばさ']])if(OWNSV.some(v=>e34Mc(v)===c)){CS273.push(c);CN273[c]=n;}
   row273=(o=>function(cv,v,g){o(cv,!MNL&&e34Mc(v)===T273.car?e34As(v):v,g);})(row273);
   tick273=(o=>function(cv,g){return e34With(()=>o(cv,g));})(tick273);
-  paint273=(o=>function(){o();const e=document.querySelectorAll('#t273n button span')[2];if(e&&!MNL&&e34Sel(SV))e.textContent=e34As(SV).name;})(paint273);
+  paint273=(o=>function(){o();const e=document.querySelectorAll('#t273n button span')[2];if(e&&!MNL&&e34Sel(SV))e.textContent=fn29(e34As(SV),true);})(paint273);
   detail273=(o=>function(){e34With(o);if(!MNL&&e34Sel(SV)){const s=document.createElement('small');s.textContent=ST[e34Cut(SV)].name+'で切り離し。その先はE5系の運転台';$('dh273').appendChild(s);}})(detail273);
   car273=(o=>function(c){SAVE.mc273=c==='3'||c==='6'||c==='8'?c:'';persist();o(c);const i=e34Cut(SV);if(!MNL&&SAVE.mc273&&i>0&&ST.findIndex(s=>s.key===SAVE.start)>=i){SAVE.start=ST[SV.stops[0].i].key;persist();buildOpts();}})(car273);
   if(MNL)p30Kind=(o=>function(){const k=o();return k==='E8'&&e34E3()?'E3':k;})(p30Kind);}
@@ -16434,7 +16457,7 @@ function buildOpts(){if(TOHOKU){$('dirSec').style.display='none';document.queryS
       b.innerHTML='<span><b>'+v.name+(v.k270?'':v.ser==='W'?'（500系 W編成・1997年）':v.old?'（ひかりレールスター・'+(UPD?'2023':'2022')+'年まで）':v.est?'（ひかりレールスター・時刻は推定）':v.ser==='E'?'（700系 レールスター）':'')+'</b> <i style="font-style:normal;font-family:var(--num);font-size:12px;color:var(--dim);margin-left:4px">'+trainNoOf(v)+'</i><small>'+v.dest+'行　'+(v.type==='K'?'各駅に停車':'停車 '+mid.join('・'))+'　'+Math.floor(m/60)+'時間'+(m%60)+'分'+(thruSv(v)?'　<b style="color:var(--amber,#f2b13c)">新大阪から'+(SANYO?'東海道':'山陽')+'へ直通</b>':'')+'</small></span><em>'+hm(v.dep)+' → '+hm(v.arr)+'</em>';
       b.addEventListener('click',()=>pickService(v.id));ov.appendChild(b);if(v.id===SV.id&&ov.dataset.s!==v.id){ov.dataset.s=v.id;setTimeout(()=>{ov.scrollTop=Math.max(0,b.offsetTop-ov.offsetTop-60);},0);}}
     $('ledName').textContent=SV.name.replace('号','').replace(/(\d)/,' $1');$('ledDest').textContent=SV.dest;
-    $('lead').textContent=(e34T(SV)?'E4系 '+(e34T(SV)===16?'8両＋8両編成。':'8両編成。'):MNL&&e34E3()?'E3系 7両編成。':E5A?MINI30?MINI30+'系 7両編成。':SV.e7?'E7系 12両編成。':(e2Of(SV)?'E2系 ':'E5系 ')+(SV.cars===17?'10両＋7両編成。':'10両編成。'):TOHOKU?'E5系 10両編成。':({S:'N700S',A:'N700A',a:'N700a',V:'500系',W:'500系（W編成）',R:'N700系8000番台（R編成）',E:'700系7000番台（ひかりレールスター）'}[ownTy220()]||'N700S')+' '+(SV.cars===8?8:16)+'両編成。')+SV.name+'（列番 '+trainNo()+'）　'+FST213().name+' '+hm(SV.dep)+' 発、'+ST[SV.last].name+' '+hm(SV.arr)+' 着。ほかの列車も時刻表どおりに走ります。ATC の信号に従って、定刻・定位置で停めてください。';}
+    $('lead').textContent=(e34T(SV)?'E4系 '+(e34T(SV)===16?'8両＋8両編成。':'8両編成。'):MNL&&e34E3()?'E3系 7両編成。':E5A?MINI30?MINI30+'系 7両編成。':SV.e7?'E7系 12両編成。':(e2Of(SV)?'E2系 ':'E5系 ')+(SV.cars===17?'10両＋7両編成。':'10両編成。'):TOHOKU?'E5系 10両編成。':({S:'N700S',A:'N700A',a:'N700a',V:'500系',W:'500系（W編成）',R:'N700系8000番台（R編成）',E:'700系7000番台（ひかりレールスター）'}[ownTy220()]||'N700S')+' '+(SV.cars===8?8:16)+'両編成。')+fn29(SV,true)+'（列番 '+trainNo()+'）　'+FST213().name+' '+hm(SV.dep)+' 発、'+ST[SV.last].name+' '+hm(SV.arr)+' 着。ほかの列車も時刻表どおりに走ります。ATC の信号に従って、定刻・定位置で停めてください。';}
   const os=$('optStart');os.innerHTML='';
   for(const st of ST){if(!st.stop||st.dep==null)continue;const b=document.createElement('button');b.className='opt'+(st.key===SAVE.start?' sel':'');
     const km=(ST[SV.last].stopPos-st.stopPos)/1000,mins=Math.round((ST[SV.last].arr-st.dep)/60);
