@@ -1498,7 +1498,7 @@ function groundOff(s){if(RMCUT)return inR(BRG,s)?-10:inR(VIA,s)?-4.6:-.6;const d
 /* ================= 速度制限・ATC ================= */
 let _zi=0;const HOLD=[],HOLDSEC=75;
 function limitAt(s,mx){let lo=0,hi=Z.length;while(lo<hi){const m=(lo+hi)>>1;if(Z[m].start<=s)lo=m+1;else hi=m;}
-  let lim=mx||LMX220(s);for(let j=lo-1;j>=0&&j>=lo-8;j--){if(s<Z[j].releaseAt&&Z[j].limit<lim)lim=Z[j].limit;}for(const h of HOLD)if(s>=h[0]&&s<h[1]&&h[2]<lim)lim=h[2];_zi=lo;return lim;}
+  let lim=mx||LMX220(s);for(let j=lo-1;j>=0;j--){if(s<Z[j].releaseAt&&Z[j].limit<lim)lim=Z[j].limit;}for(const h of HOLD)if(s>=h[0]&&s<h[1]&&h[2]<lim)lim=h[2];_zi=lo;return lim;}
 const bPat=E5A?(v=>v>270?1.1:v>200?1.25:v>110?1.35:1.4):TOHOKU?(v=>v>160?1.5:v>110?1.9:v>70?2.4:2.6):(v=>v>160?1.8:v>110?2.34:2.16);   /* v126 (user: the 30 pattern starts too early / too late): Tokaido pattern deceleration 0.5 m/s2 above 160, 0.65 at 110-160, 0.6 below -> 285 to 30 in about 5.8 km, 70 to 30 in about 257 m (was 1.5 km/h/s = 0.42 m/s2 at high speed, about 6.9 km) */
 /* 2026-12-24 (user: home zone of each station as in reality, 70 into the station): metres from the station centre to the outermost main-line turnout on the approach side, [down,up], from OpenStreetMap (w/entry/sw.py).
    The ATC is at 70 from 200 m (estimate of the home signal) before that turnout, never later than 900 m and never earlier than 2000 m before the stop mark. No turnout in the data = 900. */
@@ -2603,7 +2603,7 @@ function curveFx(s){const i=clamp(Math.round((s-S0)/DS),0,NP-17),k=Math.abs(TH[i
 const SECL=[0,0,.3,-.3,-.9,-1.3,.2,.4,-.5,-.5,.3,.1,.4,.3,.6,.8],SECM=[-.6,-.1,.4,1.8,1,.4,-.3,0,-.3,-1.3,-1.4,-.4,-.8,-1.5,.4,.2];
 if(UPD){SECL.reverse();SECM.reverse();}if(JN)for(let i=0;i<18;i++){if(UPD){SECL.unshift(0);SECM.unshift(0);}else{SECL.push(0);SECM.push(0);}}if(SANYO){SECL.fill(0);SECM.fill(0);}
 /* v219: Sanyo: ballasted track between Shin-Osaka and Okayama, slab track on the viaducts and in the tunnels west of Okayama (RTRI paper; the few slab stretches east of Okayama are not known by place) */
-const slab219=s=>{if(MNL||SYD&&SYD.single)return false;return LN25.slab(s);if(FL213(s)-(JN?J281.X:0)<161500)return false;const st=stationNear(s,700);return !st||SYD.slabst.includes(st.name);};   /* photos: the tracks in the stations west of Okayama lie in ballast, too */
+function shin29(s){/* mini line pages: the Shinkansen part = the first viaduct run at Morioka / Fukushima (assumed to be slab track with Shinkansen walls, as on the Tohoku page) */const k=ST.find(t=>t.key==='morioka'||t.key==='fukushima'),v=k&&inR(VIA0,k.km*1000);return !!v&&s>=v[0]&&s<=v[1];}const slab219=s=>{if(MNL||SYD&&SYD.single)return shin29(s);return LN25.slab(s);if(FL213(s)-(JN?J281.X:0)<161500)return false;const st=stationNear(s,700);return !st||SYD.slabst.includes(st.name);};   /* photos: the tracks in the stations west of Okayama lie in ballast, too */
 /* v219: things of the Sanyo stations, after the photos (looked at on Bing 2026-12-16) and the GSI aerial photo (lengths measured along the track, + = toward Hakata):
    outer wall with a window band where a track is outermost; white pipe frames (trapezoid) or lattice beams over the tracks every 37.5 m; painted band of the columns; Asa: low concrete walls between the platform tracks and the passing tracks; car park decks over Hiroshima and Hakata; closed roof over the tracks of Shin-Kobe */
 function sta219(st,c,SY,a,b,P,V,H,quad,strip,C,sg){const L=b.s-a.s,km=st.km*1000,dm=((a.s+b.s)/2-km)*sg,inX=r=>r&&dm>=r[0]&&dm<=r[1],at=(st0,off,f)=>{for(let k=Math.ceil((a.s-km-off)/st0-1e-6);km+off+k*st0<b.s-1e-6;k++)f(km+off+k*st0-a.s);};
@@ -2701,7 +2701,7 @@ function buildChunk(ch,ci){
   const i0=Math.round((s0-S0)/DS),xoS=TOHOKU?null:ST.find(q=>(q.i===0||q.i===ST.length-1)&&s0+CH>q.km*1000-XO1-5&&s0<q.km*1000+XO1+5),xoD=s=>(s-xoS.km*1000)*(xoS.i===0?1:-1),curved=Math.abs(TH[Math.min(NP-1,i0+16)]-TH[i0])>0.003||!!(xoS&&Math.max(xoD(s0),xoD(s0+CH))>215)||(!TOHOKU&&ST.some(q=>{const d=Math.abs(s0+CH/2-q.km*1000);return q.stop&&Math.abs(q.cfg.ox||0)>10&&d>215-CH/2&&d<415+CH/2;}));   /* v211: finer pieces at the points the own train runs over */
   const step=curved?12.5:25,n=CH/step,fr=[],GO=[],BL=[],BR=[],DV=[],RLf=[],RRf=[],CUT=[];
   for(let k=0;k<=n;k++){const s=s0+k*step;fr.push(mkFrame(s,ox,oy,oz));GO.push(RM.on&&!TOHOKU&&(inR(BRG,s)||inR(VIA,s))?rmPierG(s):groundOff(s));RLf.push(relAt(s,-1));RRf.push(relAt(s,1));CUT.push(RM.on&&!TOHOKU?rmCutH(s):null);
-    const sd=stDiv(s);DV.push(sd);BL.push(-3.6-(sd?sd[0].cfg.extL*sd[1]:0));BR.push((SYD&&SYD.single||singleAt(s)?3.6:7.8)+(sd?sd[0].cfg.extR*sd[1]:0));}
+    const sd=stDiv(s);DV.push(sd);BL.push(-3.6-(sd?sd[0].cfg.extL*sd[1]:0));BR.push((SYD&&SYD.single||singleAt(s)?3.6:7.8)+(sd?sd[0].cfg.extR*sd[1]:0));if(SYD&&SYD.single||singleAt(s)){/* single line: extR was worked out for a double track, so the deck edge and its wall cut across the outer station track (user photo, Morioka): the edges now keep 3.1 m outside every track */const q=stationNear(s,XO1);if(q&&q.cfg)for(const x of (q.cfg.tr||[]).map(a=>a[0])){const l=latP(q,x,s);if(!l)continue;BR[k]=Math.max(BR[k],l+3.1);BL[k]=Math.min(BL[k],l-3.1);}}}
   const rnd=mulberry(ci*7919+13),U0=urbanAt(s0+CH/2);
   const gUrb=C(0x8b918c),gRur=C(0x7fa257),WATER=C(0x4f86ad),SEAc=C(0x3f7fb0);
   const gcol=[lerp(gRur[0],gUrb[0],clamp(U0*1.5,0,1)),lerp(gRur[1],gUrb[1],clamp(U0*1.5,0,1)),lerp(gRur[2],gUrb[2],clamp(U0*1.5,0,1))];
@@ -9202,8 +9202,8 @@ function staffTick29(){const g=STF29.g;if(!g)return;const c=cut29(SV),ud=STK.use
   else{if(at(22)){snd29('clunk');snd29('air');}if(at(7))snd29('long');}}
 if(E5A){miniFence=(o=>function(st,fr,Y,ud){o(st,fr,Y,ud);staff29(fr,Y,ud);})(miniFence);trafficTick=(o=>function(dt){o(dt);staffTick29();})(trafficTick);}
 window.__stf29=STF29;STF29.stw=()=>STW;/* test hook */
-/* ---------------- the ATC / ATS-P change-over switch on the desk of the E3 / E6 / E8 cab (2026-12-24, user: change it in the cab). Its place, shape and label are estimates (raw\research\atsp_eb.md 5: not found). It does what the button / key Q does (sw30, ats30.js: only standing at Morioka / Fukushima). ---------------- */
-const SW29={down:null};
+/* ---------------- the ATC / ATS-P change-over switch on the left side panel of the E3 / E6 / E8 cab (2026-12-24, user: change it in the cab; not on the desk but among the panels at the left). Its place, shape and label are estimates (raw\research\atsp_eb.md 5: not found). It does what the button / key Q does (sw30, ats30.js: only standing at Morioka / Fukushima). ---------------- */
+const SW29={down:null,pos:{H6:[-.788,1.115,-.4,.97,.242],H8:[-.828,1.115,-.4,1,0],H3:[-1.176,1.1,-.39,.936,.351]}};
 function sw29Make(D){const T=THREE,card=D.n&&D.n.TIMETABLE;if(!card)return;D.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(D.root.matrixWorld).invert(),B=new T.Box3();
   card.traverse(e=>{if(e.isMesh){e.geometry.computeBoundingBox();B.union(e.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,e.matrixWorld)));}});if(B.isEmpty())return;
   const g=new T.Group(),mat=(c,r,m)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m||0});selfLit(q,.3);cab4Neut(q);TRM.push(q);D.mats.push(q);return q;},blk=mat(0x1b1d20,.55),sil=mat(0xc9ccd0,.3,.7);
@@ -9211,11 +9211,12 @@ function sw29Make(D){const T=THREE,card=D.n&&D.n.TIMETABLE;if(!card)return;D.roo
   const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const face=mat(0xffffff,.6);face.map=tx;face.emissiveMap=tx;
   const plate=new T.Mesh(new T.BoxGeometry(.104,.008,.074),blk);plate.position.y=.004;g.add(plate);const lab=new T.Mesh(new T.PlaneGeometry(.1,.069),face);lab.rotation.x=-Math.PI/2;lab.position.y=.0086;g.add(lab);
   const k=new T.Group(),col=new T.Mesh(new T.CylinderGeometry(.017,.019,.016,20),sil);col.position.y=.016;k.add(col);const bar=new T.Mesh(new T.BoxGeometry(.01,.016,.042),blk);bar.position.set(0,.03,-.004);k.add(bar);g.add(k);
-  g.position.set(CAB4.k==='H6'?B.min.x-.075:B.max.x+.075,B.min.y,(B.min.z+B.max.z)/2);D.root.add(g);D.sw29={g,k};}
+  const at=SW29.pos[CAB4.k];if(at){/* on the face of the left side panel, rear of the gauges: [x,y,z, normal x, normal z] in the cab's own frame */const n=new T.Vector3(at[3],0,at[4]).normalize(),dn=new T.Vector3(0,-1,0);g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(n,dn),n,dn));g.position.set(at[0],at[1],at[2]).addScaledVector(n,.003);plate.scale.y=1.75;plate.position.y=.001;}
+  else g.position.set(B.max.x+.075,B.min.y,(B.min.z+B.max.z)/2);D.root.add(g);D.sw29={g,k};}
 function sw29Tick(){if(!ATS30||typeof CAB4==='undefined'||!CAB4.d||!CAB4.d.root)return;const D=CAB4.d;if(!D.sw29){sw29Make(D);if(!D.sw29)return;}D.sw29.k.rotation.y=G.sys==='ATS'?-.62:.62;}
 if(E5A){trafficTick=(o=>function(dt){o(dt);sw29Tick();})(trafficTick);
   const tap=(x,y)=>{const D=typeof CAB4!=='undefined'&&CAB4.d;if(!D||!D.sw29||curView()!=='cab'||G.mode!=='run'||G.paused||G.mid29)return false;const el=renderer.domElement,r=el.getBoundingClientRect(),ray=new THREE.Raycaster(),p=D.sw29.g.getWorldPosition(new THREE.Vector3()).project(camera);
-    SW29.at=[(p.x+1)/2*r.width+r.left,(1-p.y)/2*r.height+r.top];return Math.hypot(x-SW29.at[0],y-SW29.at[1])<34;};
+    SW29.at=[(p.x+1)/2*r.width+r.left,(1-p.y)/2*r.height+r.top];return p.z<1&&Math.hypot(x-SW29.at[0],y-SW29.at[1])<34;};
   addEventListener('pointerdown',e=>{SW29.down=typeof renderer!=='undefined'&&renderer&&e.target===renderer.domElement?[e.clientX,e.clientY]:null;},true);
   addEventListener('pointerup',e=>{const d=SW29.down;SW29.down=null;if(d&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<9&&tap(e.clientX,e.clientY))sw30();},true);
   SW29.tap=tap;window.__sw29=SW29;}
@@ -9763,7 +9764,7 @@ if(SYD&&SYD.single){
       if(!a.S.cars.parent)scene.add(a.S.cars);const lat=LOC[k]*(UPD?-1:1)*(window.akRevOn&&k==='omagari'?-1:1),h=q.own?1:-1,L=a.lab&&a.lab.no===q.r[2]?a.lab:(a.lab={type:'F',name:'普通'+q.r[2]+'M',dest:q.r[3],no:q.r[2]});
       a.S.cars.visible=EMU.put(a.S,'701-5000',L,sc+h*20,h,lat);}}
   /* real map: the Komachi line is a ground-level line with level crossings: no Shinkansen walls, and no fence across a crossing (as on the Yamagata page) */
-  if(typeof rmBar==='function'&&typeof rmFence==='function'){rmBar=()=>0;rmFence=(orig=>function(a,b,...r){for(const c of ROUTE.crossings||[])if(c.s>a.s-6&&c.s<b.s+6)return;return orig(a,b,...r);})(rmFence);}
+  if(typeof rmBar==='function'&&typeof rmFence==='function'){rmBar=(o=>s=>shin29(s)?o(s):0)(rmBar);rmFence=(orig=>function(a,b,...r){for(const c of ROUTE.crossings||[])if(c.s>a.s-6&&c.s<b.s+6)return;return orig(a,b,...r);})(rmFence);}
   window.AKLOC={AKL,busy:akBusy,trf:()=>typeof TRF!=='undefined'?TRF.list.filter(X=>X.on&&X.s!=null).map(X=>[X.name,Math.round(X.s),X.lx]):'no TRF'};
   const _su=s22Update;s22Update=function(s,cx,cy,cz,dt){_su(s,cx,cy,cz,dt);const C=ROUTE.crossings||[];
     for(let i=0;i<C.length;i++){const d=C[i].s-s,near=d>-700&&d<1200;let g=XG.get(i);if(!near){if(g){scene.remove(g);XG.delete(i);}continue;}if(!g){g=xBuild(C[i].s);XG.set(i,g);}
@@ -10262,7 +10263,7 @@ function yDiamond(s){const {o,g,at,b}=yKit(s);for(const a of [-9,-4,4,9]){const 
   g.userData={o,arms:[],a:1};scene.add(g);return g;}
 let yLC=[0,0,0];window.__yat=(s,l,y)=>{const f=mkFrame(s,yLC[0],yLC[1],yLC[2]);return new THREE.Vector3(f.x+f.nx*l,f.y+y,f.z+f.nz*l);};
 /* real map: this is a conventional line with level crossings - no Shinkansen noise walls (user 2026-12-24: photographic check), only the low mesh fence, and none across a crossing */
-rmBar=()=>0;rmFence=(orig=>function(a,b,...r){const C=ROUTE.crossings||[];for(const c of C){const x=FL213(c.s);if(x>a.s-6&&x<b.s+6)return;}return orig(a,b,...r);})(rmFence);
+rmBar=(o=>s=>shin29(s)?o(s):0)(rmBar);rmFence=(orig=>function(a,b,...r){const C=ROUTE.crossings||[];for(const c of C){const x=FL213(c.s);if(x>a.s-6&&x<b.s+6)return;}return orig(a,b,...r);})(rmFence);
 const _su=s22Update;s22Update=function(s,cx,cy,cz,dt){_su(s,cx,cy,cz,dt);yLC=[cx,cy,cz];const C=ROUTE.crossings||[],U=yamUp(),up=U?-1:1;
   const want=(key,x,make)=>{const d=x-s,near=d>-700&&d<1200;let g=XG.get(key);if(g&&(g.userData.rm!==RM.on||g.userData.miss&&performance.now()-g.userData.born>2500)){scene.remove(g);XG.delete(key);g=null;}if(!near){if(g){scene.remove(g);XG.delete(key);}return null;}if(!g){g=make();g.userData.rm=RM.on;g.userData.born=performance.now();XG.set(key,g);}g.position.set(g.userData.o.x-cx,g.userData.o.y-cy,g.userData.o.z-cz);return g;};
   /* route.json's crossings are not turned round by the engine for the up direction: LKM - s */
@@ -15412,7 +15413,7 @@ function drawE5(g,u,F,A,vk,atc,title){
   for(const v of SC)e5Fig(g,v,v===0?3:X(v),-36,44);
   if(blueV>0){g.fillStyle=BL;g.fillRect(0,0,X(blueV),99);}   // 青は目標の速度まで(減速の途中を別の色で塗ることはしない)
   if(vk>.3){g.fillStyle=GN;g.fillRect(0,99,X(vk),71);}
-  if(!title&&vk>blueV+.5){g.fillStyle='#8c7a10';g.fillRect(X(blueV),0,X(vk)-X(blueV),99);}   // over the signal: the upper half turns dark yellow up to the speed
+     // over the signal: the upper half turns dark yellow up to the speed
   g.fillStyle=WT;for(let v=5;v<vf;v+=5){const h=v%10?34:70;g.fillRect(X(v)-2.5,170-h,5,h);}
   for(const v of SC)if(v>0)g.fillRect(X(v)-3,0,6,170);
   g.strokeStyle=WT;g.lineWidth=6;g.strokeRect(0,0,X(vf),170);
@@ -15420,7 +15421,7 @@ function drawE5(g,u,F,A,vk,atc,title){
   /* the fine scale: 30 km/h wide, always shown, from L-20 to L+10 */
   {const M=title?70:blueV,b0=Math.max(0,M-20),ex=248,ew=552,EX=v=>ex+ew*clamp((v-b0)/30,0,1);
     for(let i=0;i<4;i++)e5Fig(g,b0+i*10,ex+ew*i/3,253,44);
-    if(M>b0){g.fillStyle=BL;g.fillRect(ex,291,EX(M)-ex,66);}if(vk>b0){g.fillStyle=GN;g.fillRect(ex,357,EX(vk)-ex,67);}if(!title&&vk>M+.5){g.fillStyle='#8c7a10';g.fillRect(EX(M),291,EX(vk)-EX(M),66);}
+    if(M>b0){g.fillStyle=BL;g.fillRect(ex,291,EX(M)-ex,66);}if(vk>b0){g.fillStyle=GN;g.fillRect(ex,357,EX(vk)-ex,67);}
     g.fillStyle=WT;for(let i=1;i<30;i++){const v=b0+i,h=v%10===0?133:v%5===0?102:64;g.fillRect(ex+ew*i/30-2.5,424-h,5,h);}
     g.strokeStyle=WT;g.lineWidth=6;g.strokeRect(ex,291,ew,133);}
   // 下の表示灯
@@ -16485,7 +16486,7 @@ function atcPatAt(x){const zi=_zi;let lim=limitAt(x),raw=999;
   const pre=G.atc.pre;if(pre)raw=Math.min(raw,patV(0,Math.max(0,pre.d-(x-G.s))));
   _zi=zi;return [lim,Math.min(lim,raw)];}
 let patT=0,patOpen='';const R0=R;
-function drawPat(t){const cv=$('pat'),want=SAVE.pat!==false,on=want&&G.mode==='run';if(cv.style.display!==(on?'block':'none'))cv.style.display=on?'block':'none';$('cPatBtn').classList.toggle('on',want);if(!on||t-patT<120)return;patT=t;
+function drawPat(t){const cv=$('pat'),ds=E5A&&G.sys!=='ATS',pb=$('cPatBtn');if(pb.style.display!==(ds?'none':''))pb.style.display=ds?'none':'';const want=SAVE.pat!==false,on=!ds&&want&&G.mode==='run';if(cv.style.display!==(on?'block':'none'))cv.style.display=on?'block':'none';$('cPatBtn').classList.toggle('on',want);if(!on||t-patT<120)return;patT=t;
   const yb=Math.round($('hud').getBoundingClientRect().bottom-view.getBoundingClientRect().top)+8;if(cv.dataset.b!==''+yb){cv.dataset.b=yb;cv.style.top=yb+'px';}
   const r=cv.getBoundingClientRect(),u=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width*u),H=Math.round(r.height*u);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   const g=cv.getContext('2d'),A=G.atc,vk=G.v*3.6,s=G.s,st=atcSt203();g.clearRect(0,0,W,H);
