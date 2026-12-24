@@ -6989,21 +6989,36 @@ function e7Head(g,s,name){g.textBaseline='middle';e7Box(g,0,0,1280,960,'#06070d'
   e7Box(g,0,100,1280,104,'#1b55d6');e7Box(g,960,100,320,104,'#5aa7ee');e7Box(g,0,204,1280,6,'#8fc6f4');
   e7Txt(g,s.train,34,154,58,'#fff');e7Txt(g,Math.round(s.vk),600,152,76,'#fff','right',1);e7Txt(g,'km/h',616,166,40,'#fff','left',1);e7Txt(g,s.line,760,154,54,'#fff');
   e7Txt(g,s.km,1178,152,66,'#06122e','right',1);e7Txt(g,'km',1192,166,40,'#06122e','left',1);}
-/* side view of the twelve cars: car 1 at the left, nose at both ends */
-function e7Train(g,x,y,cw,h,fill){for(let i=0;i<12;i++){const a=x+i*cw+2,b=x+(i+1)*cw-2;g.fillStyle=fill(i);g.beginPath();
-    if(i===0){g.moveTo(b,y);g.lineTo(a+cw*.7,y);g.quadraticCurveTo(a+cw*.15,y+h*.35,a,y+h);g.lineTo(b,y+h);}else if(i===11){g.moveTo(a,y);g.lineTo(b-cw*.7,y);g.quadraticCurveTo(b-cw*.15,y+h*.35,b,y+h);g.lineTo(a,y+h);}else g.rect(a,y,b-a,h);
-    g.closePath();g.fill();}}
-function e7ScrOpe(g,s){const w='#f2f4fb',ye='#ffd84a',x=190,cw=84;e7Head(g,s,'運転');
-  const R=(a,b,yy,xa)=>{e7Box(g,xa,yy-30,200,60,'#232a42');e7Txt(g,a,xa+100,yy+2,36,w,'center');e7Txt(g,b,xa+226,yy+2,54,ye);};
-  R('ノッチ',s.notch,282,36);R('ブレーキ',s.brake,282,660);if(s.sys!=='ATS')R('ATC',s.atc+'km/h',366,36);
-  /* car numbers, the formation (white; green = power, yellow = regenerative brake, dark = doors open), arrow at the leading end */
-  for(let i=0;i<12;i++)e7Txt(g,i+1,x+i*cw+cw/2,520,38,w,'center',1);
-  e7Train(g,x,552,cw,72,i=>!s.shut?'#59627e':i>0&&i<11&&s.pw?'#35d860':i>0&&i<11&&s.br?ye:'#eef0fa');
-  g.fillStyle='#35e05a';const up=s.up,ax=up?x-20:x+12*cw+20,k=up?-1:1;g.beginPath();g.moveTo(ax+k*44,588);g.lineTo(ax,558);g.lineTo(ax,618);g.closePath();g.fill();
-  /* rows under the train: doors and brake per car */
-  const row=(name,yy,col)=>{e7Txt(g,name,40,yy+2,36,w);e7Box(g,x,yy-2,12*cw,4,'#56607e');for(let i=0;i<12;i++){g.fillStyle=col;g.beginPath();g.arc(x+i*cw+cw/2,yy,13,0,7);g.fill();}};
-  row('戸じめ',690,s.shut?'#f2f4fb':ye);row('ブレーキ',760,s.eb?'#ff453a':s.brake!=='切'?ye:'#4a5270');
-  e7Box(g,0,880,1280,80,'#141a30');}
+/* E7 / W7 driver's screen, laid out after the photo of a real cab monitor the user sent (2026-12-24; looked at only, no pixel used).
+   Unreadable lettering (button names, the green plate, the unit names) is an estimate. 1280 x 960, DISPLAY_operation. */
+function e7Btn(g,x,y,w,h,label,px){e7Box(g,x,y,w,h,'#e9edff');e7Box(g,x+7,y+7,w-10,h-10,'#1c2196');if(label)e7Txt(g,label,x+w/2+2,y+h/2+4,px||30,'#f4f6ff','center');}
+function e7ScrOpe(g,s){const w='#eef0fa',dim='#c3c8dc',ye='#f4ee6a';g.textBaseline='middle';e7Box(g,0,0,1280,960,'#05060c');
+  /* small green plate at the top left */
+  e7Box(g,128,30,100,34,'#38d65c');e7Txt(g,'運転',178,49,26,'#04160a','center');
+  /* blue band: date over time, speed, line, kilometre; the menu box at the right end */
+  e7Box(g,0,106,996,112,'#1a1a94');e7Txt(g,s.date,26,140,32,w);e7Txt(g,s.time,26,188,32,w);
+  e7Txt(g,Math.round(s.vk),438,164,80,'#fff','right',1);e7Txt(g,'km/h',448,180,28,w,'left',1);e7Txt(g,s.line,510,164,62,'#fff');
+  e7Txt(g,s.km,905,164,76,'#fff','right',1);e7Txt(g,'km',916,180,28,w,'left',1);
+  e7Btn(g,1086,132,166,78,'メニュー',32);
+  /* small items at the left */
+  e7Txt(g,'ノッチ',30,262,32,dim);e7Txt(g,s.notch,188,262,38,ye);e7Txt(g,'ブレーキ',420,262,32,dim);if(s.brake!=='切')e7Txt(g,s.brake,580,262,38,ye);
+  e7Txt(g,'列番',30,308,32,dim);e7Txt(g,s.train,188,308,38,ye);
+  if(s.sys!=='ATS'){e7Txt(g,'ATC',30,354,32,dim);e7Txt(g,s.atc,188,354,38,ye,'left',1);e7Txt(g,'km/h以下',262,357,30,ye);}
+  /* pantographs (cars 3 and 7), the formation, the units */
+  const x=146,cw=52,X=i=>x+i*cw;e7Txt(g,'パンタ',30,520,32,dim);g.strokeStyle=w;g.lineWidth=4;
+  for(const i of [2,6]){const c=X(i)+cw/2;g.beginPath();g.moveTo(c-14,532);g.lineTo(c+8,517);g.lineTo(c-10,505);g.moveTo(c-22,505);g.lineTo(c+2,505);g.stroke();}
+  for(let i=0;i<12;i++){const a=X(i)+2,b=X(i+1)-2,end=i===0||i===11,col=!s.shut?'#4a5270':!end&&s.pw?'#8dfab4':!end&&s.br?'#f4ee6a':'#e6e9f6';
+    e7Box(g,a+9,548,cw-22,22,'#e6e9f6');e7Txt(g,i+1,(a+b)/2,560,22,'#0a0d18','center',1);
+    g.beginPath();if(i===0){g.moveTo(b,574);g.lineTo(a+28,574);g.quadraticCurveTo(a+4,590,a,632);g.lineTo(b,632);}else if(i===11){g.moveTo(a,574);g.lineTo(b-28,574);g.quadraticCurveTo(b-4,590,b,632);g.lineTo(a,632);}else g.rect(a,574,b-a,58);
+    g.closePath();if(end){g.fillStyle='#1c2134';g.fill();g.strokeStyle=col;g.lineWidth=5;g.stroke();}else{g.fillStyle=col;g.fill();}}
+  /* arrow at the leading end (car 12 on a down train) */
+  g.fillStyle='#eef0fa';const ax=s.up?x-8:X(12)+8,k=s.up?-1:1;g.beginPath();g.moveTo(ax+k*30,606);g.lineTo(ax,590);g.lineTo(ax,622);g.closePath();g.fill();
+  e7Txt(g,'ユニット',20,668,30,dim);e7Box(g,x,646,12*cw,20,'#8dfab4');e7Box(g,x,676,12*cw,6,'#8dfab4');
+  for(let u=0;u<5;u++){const c=X(2+u*2);e7Box(g,c-2,644,4,40,'#05060c');e7Box(g,c-23,672,46,26,'#e6e9f6');e7Txt(g,(u+1)+'U',c,686,20,'#0a0d18','center',1);}
+  /* foot: navy band, one button above a row of white framed blue buttons */
+  e7Box(g,0,720,1280,240,'#171c4a');e7Btn(g,534,746,170,68,'一括設定',30);
+  ['運転情報','車両情報','応急処置','空調','放送','ブレーキ'].forEach((t,i)=>e7Btn(g,8+i*170,838,158,76,t,30));
+  for(const [bx,d] of [[1088,-1],[1176,1]]){e7Btn(g,bx,856,74,76,'');g.fillStyle='#f4f6ff';g.beginPath();g.moveTo(bx+40+d*18,896);g.lineTo(bx+40-d*14,878);g.lineTo(bx+40-d*14,914);g.closePath();g.fill();}}
 function e7ScrVeh(g,s){const w='#f2f4fb',x=300,cw=78;e7Head(g,s,'車両状態');
   /* the pale bar with the car numbers */
   e7Box(g,x-10,246,12*cw+20,66,'#f4efd8');for(let i=0;i<12;i++){e7Box(g,x+i*cw-1,246,2,66,'#8f8a72');e7Txt(g,i+1,x+i*cw+cw/2,280,38,'#14182a','center',1);}e7Box(g,x+12*cw-1,246,2,66,'#8f8a72');
