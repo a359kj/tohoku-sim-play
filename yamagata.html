@@ -7030,10 +7030,10 @@ function e7ScrOpe(g,s){const w='#eef0fa',dim='#c3c8dc',ye='#f4ee6a';g.textBaseli
   /* small items at the left */
   e7Txt(g,'ノッチ',30,262,32,dim);e7Txt(g,s.notch,188,262,38,ye);e7Txt(g,'ブレーキ',420,262,32,dim);if(s.brake!=='切')e7Txt(g,s.brake,580,262,38,ye);
   e7Txt(g,'列番',30,308,32,dim);e7Txt(g,s.train,188,308,38,ye);
-  if(s.sys!=='ATS'){e7Txt(g,'ATC',30,354,32,dim);e7Txt(g,s.atc,188,354,38,ye,'left',1);e7Txt(g,'km/h以下',262,357,30,ye);}
-  /* pantographs (cars 3 and 7), the formation, the units */
-  const x=146,cw=52,X=i=>x+i*cw;e7Txt(g,'パンタ',30,520,32,dim);g.strokeStyle=w;g.lineWidth=4;
-  for(const i of [2,6]){const c=X(i)+cw/2;g.beginPath();g.moveTo(c-14,532);g.lineTo(c+8,517);g.lineTo(c-10,505);g.moveTo(c-22,505);g.lineTo(c+2,505);g.stroke();}
+  if(s.sys!=='ATS'){e7Txt(g,'ATC',30,354,32,dim);e7Txt(g,s.atc,188,354,38,ye,'left',1);e7Txt(g,'km/h信号',262,357,30,ye);}
+  /* door lamps (user 2026-12-24: this row is the doors, not the pantographs), the formation, the units */
+  const x=146,cw=52,X=i=>x+i*cw;e7Txt(g,'戸じめ',30,520,32,dim);
+  for(let i=0;i<12;i++){g.fillStyle=s.shut?'#e6e9f6':'#ff5a46';g.beginPath();g.arc(X(i)+cw/2,520,11,0,Math.PI*2);g.fill();}
   for(let i=0;i<12;i++){const a=X(i)+2,b=X(i+1)-2,end=i===0||i===11,col=!s.shut?'#4a5270':!end&&s.pw?'#8dfab4':!end&&s.br?'#f4ee6a':'#e6e9f6';
     e7Box(g,a+9,548,cw-22,22,'#e6e9f6');e7Txt(g,i+1,(a+b)/2,560,22,'#0a0d18','center',1);
     g.beginPath();if(i===0){g.moveTo(b,574);g.lineTo(a+28,574);g.quadraticCurveTo(a+4,590,a,632);g.lineTo(b,632);}else if(i===11){g.moveTo(a,574);g.lineTo(b-28,574);g.quadraticCurveTo(b-4,590,b,632);g.lineTo(a,632);}else g.rect(a,574,b-a,58);
@@ -9298,11 +9298,21 @@ const TH29={K:'thru29',b:null,go:null,url:{akita:'akita.html',yamagata:'yamagata
 function page29(){return MINI30==='E6'?'akita':MINI30==='E8'||typeof MNL!=='undefined'&&MNL?'yamagata':E7L?'-':'tohoku';}
 const num29=v=>{const m=/(\d+)号/.exec(v&&v.name||'');return m?+m[1]:0;};
 /* what may be done now: null or {to, dir, at, n, text} */
-function offer29(){if(G.mode==='title'||!SV||G.v>.05||!G.atStation)return null;const p=page29(),n=num29(SV),k=G.atStation.key;if(!n)return null;
+function offer29(){if(THR.go||G.mode==='title'||!SV||G.v>.05||!G.atStation)return null;const p=page29(),n=num29(SV),k=G.atStation.key;if(!n)return null;
   if(p==='tohoku'){if(UPD||SV.cars!==17||SV.type!=='H'&&SV.type!=='N')return null;const at=SV.type==='N'?'morioka':'fukushima';if(k!==at)return null;const to=SV.type==='N'?'akita':'yamagata';return{to,dir:'d',at,n,text:(to==='akita'?'こまち':'つばさ')+n+'号を運転して'+(to==='akita'?'秋田':'山形')+'へ'};}
   if((p==='akita'||p==='yamagata')&&UPD){const at=p==='akita'?'morioka':'fukushima';if(k!==at)return null;return{to:'tohoku',dir:'u',at,n,text:'併結して東京へ'};}
   return null;}
-function send29(o){const K=TH29.key[o.to],j=JSON.parse(localStorage.getItem(K)||'{}');j.dir=o.dir;localStorage.setItem(K,JSON.stringify(j));localStorage.setItem(TH29.K,JSON.stringify({to:o.to,dir:o.dir,at:o.at,n:o.n,time:G.time,w:Date.now()}));persist();
+/* prototype: Morioka down without a page switch, in the frame of v280 (thru280.js): the picture is kept still and its graphics memory given back, the Akita page is loaded over it, started stopped at Morioka with the same clock and view, then faded in; sound goes on in the same audio context */
+function emb29(o){if(EMB||!/^http/.test(location.protocol)||H280.f)return !!THR.go;
+  try{const K=TH29.key[o.to],j=JSON.parse(localStorage.getItem(K)||'{}');j.dir=o.dir;for(const k of ['realmap','photo185','tod','rain','view','seats','vol','mute','accel'])if(SAVE[k]!==undefined)j[k]=SAVE[k];localStorage.setItem(K,JSON.stringify(j));localStorage.setItem(TH29.K,JSON.stringify({to:o.to,dir:o.dir,at:o.at,n:o.n,time:G.time,w:Date.now()}));persist();initAudio();}catch(e){console.error(e);return false;}
+  THR.go=1;H280.want=1;const t0=performance.now();EM29.t0=t0;showToast('秋田線に続きます');still280();EM29.still=performance.now()-t0;load280(TH29.url[o.to]+(TH29.q||''));
+  const iv=setInterval(()=>{if(H280.done){EM29.done=performance.now()-t0;clearInterval(iv);return;}if(G.paused)return;if(H280.ready&&!H280.fail){swap280();return;}if(H280.fail||performance.now()-t0>60000){clearInterval(iv);H280.f.remove();H280.f=null;location.href=TH29.url[o.to]+(TH29.q||'');}},300);return true;}
+const EM29={t0:0,still:0,done:0};
+function child29(){let began=0,last='',n=0;const iv=setInterval(()=>{if(!window.__sim||typeof SVCS==='undefined')return;if(!began){const t=take29();if(!t)return;began=performance.now();THR.hold=1;document.getElementById('title').classList.remove('on');TH29.in=null;t.run();return;}
+    let c=0,v=0;scene.traverse(q=>{const p=q.isMesh&&q.geometry.attributes.position;if(p){c++;v+=p.count;}});const k=c+','+v+','+performance.getEntriesByType('resource').length;n=k===last?n+1:0;last=k;const ms=performance.now()-began;
+    if(ms>30000||ms>4000&&n>=8&&(curView()!=='cab'||CAB4.st==='ok')){clearInterval(iv);THR.hold=2;EMB.ready(window);}},300);
+  window.__take280=q=>{if(!THR.hold)return 0;SAVE.vol=q.vol;SAVE.mute=q.mute;SAVE.accel=q.accel;PAXCAR=Math.max(0,Math.min(q.car|0,5));G.time=q.time;THR.hold=0;try{render(.001);}catch(e){console.error(e);}if(BUS280&&AC)try{BUS280.gain.cancelScheduledValues(0);BUS280.gain.setTargetAtTime(1,AC.currentTime,.15);}catch(e){}persist();return 1;};}
+function send29(o){if(o.to==='akita'&&o.dir==='d'&&emb29(o))return;const K=TH29.key[o.to],j=JSON.parse(localStorage.getItem(K)||'{}');j.dir=o.dir;localStorage.setItem(K,JSON.stringify(j));localStorage.setItem(TH29.K,JSON.stringify({to:o.to,dir:o.dir,at:o.at,n:o.n,time:G.time,w:Date.now()}));persist();
   /* the picture of this moment stays on the screen while the other page is built (no black, no title screen) */
   try{__sim.render(0);sessionStorage.setItem('thru29snap',JSON.stringify({img:__sim.gl().domElement.toDataURL('image/jpeg',.8),w:Date.now()}));}catch(e){}
   location.href=TH29.url[o.to]+(TH29.q||'');}
@@ -9322,13 +9332,13 @@ function th29Tick(){const o=TH29.in||offer29();if(!o){if(TH29.b)TH29.b.hidden=tr
   TH29.go=o;if(TH29.b.textContent!==o.text)TH29.b.textContent=o.text;TH29.b.hidden=false;}
 /* driving on by itself (2026-12-24, user: the approach lines must be drivable without a break): down = the first notch of power at Morioka / Fukushima after the split goes on along the approach line;
    up = the change back to ATC at the platform (or 10 s standing there) goes on to the coupling */
-if(E5A){setInterval(()=>{if(TH29.first===undefined&&typeof SVCS!=='undefined'&&window.__sim){TH29.first=1;TH29.in=take29();
+if(E5A){setTimeout(()=>{if(EMB)child29();},0);setInterval(()=>{if(EMB&&THR.hold)return;if(TH29.first===undefined&&typeof SVCS!=='undefined'&&window.__sim){TH29.first=1;TH29.in=EMB?null:take29();
       if(TH29.in&&Date.now()-TH29.in.h.w<60000){try{auto29(TH29.in);}catch(e){console.error(e);}}}
     if(!TH29.first)return;th29Tick();
     const o=TH29.go;if(o&&!o.run&&o.dir==='u'){TH29.wait=(TH29.wait||0)+1;if(TH29.wait>=20){TH29.wait=0;send29(o);}}else TH29.wait=0;},500);
   setPower=(f=>function(n){if(n>0&&G.mode==='run'){const o=offer29();if(o&&o.dir==='d'){const st=G.atStation;if(st.dep==null||G.time>=st.dep-40){send29(o);return;}}}f(n);})(setPower);
   sw30=(f=>function(){f();if(G.sys==='ATC'){const o=offer29();if(o&&o.dir==='u')send29(o);}})(sw30);
-  window.__th29={TH29,offer:offer29,take:take29,send:send29};}
+  window.__th29={TH29,offer:offer29,take:take29,send:send29,EM29,H:()=>H280};}
 /* function only (user: no event): __sep29.cut() = the coupling of the own train comes apart, both parts brake by themselves with the emergency brake; join() = together again */
 window.__sep29={cut(){if(!cpd29()||T29.sep||G.mode!=='run')return false;T29.sep={L:SV,t:G.time,v:G.v,g:G.v,d:0};G.atcEB=true;showToast('併結が外れました ／ 非常ブレーキ');return true;},join(){T29.sep=null;G.atcEB=false;return true;},get:()=>T29.sep};
 /* test hooks (calculation only) */
