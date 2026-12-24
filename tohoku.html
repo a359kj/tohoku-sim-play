@@ -10067,7 +10067,7 @@ function yamExtra(q,S,box,arr,tag,Y){const P=[];const n=arr.length;
     arr.forEach((a,j)=>{const p=a.info;if(!p)return;P.push({a,p,sd:j===0?-1:j===n-1?1:0,x:a.x,w:a.w,dz:p.localZ||0,up:(p.fixtures||[]).filter(f=>f.kind==='up')});});
     const st=ST.find(t=>t.key===q.key),MG=tag(0x2f8a4a,''),MY=tag(0xe6d24a,'');
     /* boarding marks: one for each of the seven cars, on the track side(s) of every platform */
-    if(st){const zh=-(st.stopPos-st.km*1000);for(const o of P)for(const e of o.sd?[-o.sd]:[-1,1])for(let i=0;i<7;i++){const z=zh+4+20.5*i;if(Math.abs(z-o.dz)>o.p.length/2-1)continue;
+    if(st){const sg=UPD?-1:1;for(const o of P)for(const e of o.sd?[-o.sd]:[-1,1])for(let i=0;i<7;i++){const z=sg*(st.km*1000-(st.stopPos-.5-20.5*i));if(Math.abs(z-o.dz)>o.p.length/2-1)continue;
       const c=o.x+e*(o.w/2-1.05);box(c,Y+.006,z,.42,.012,1.3,MG);box(c,Y+.013,z,.34,.006,.34,MY);}}
     const U=P.filter(o=>o.up.length);if(!U.length)return;
     const zs=U.flatMap(o=>o.up.filter(f=>!f.es).map(f=>f.z+o.dz)),zb=zs.reduce((s,v)=>s+v,0)/zs.length+6,   /* the flight stands where the stair fixture is, so columns, benches and the waiting room stay clear of it */
@@ -10133,7 +10133,8 @@ const YBD={
  '赤湯':{ty:'ln',p:{'1':[YB('1',[YSN,YSL],ALLU,'米沢・福島・東京方面')],'2':[YB('2',[YSN,YSL],ALLD,'山形・新庄方面')]}},
  'かみのやま温泉':{ty:'ln',p:{'1':[YB('1',[YSN,YSL],ALLD,'山形・新庄方面')],'2,3':[YB('2',[YSN,YSL],ALLU,'米沢・福島・東京方面'),YB('3',[YSN,YSL],[])]}},
  '山形':{ty:'ln',p:{'1,2':[YB('1',[YSN],[['u','S']],'福島・東京方面',1),YB('2',[YSN],[['u','S'],['d','S']],'福島・東京／新庄方面',1)],'3,4':[YB('3',[YSL],[['d','L']],'天童・新庄方面',1),YB('4',[YSL],[['u','L']],'かみのやま温泉・米沢方面',1)]}},
- '天童':{ty:'ban',p:{'1':[YB('1',null,ALLU)],'2,3':[YB('2',null,ALLD)]}},
+ '高畠':{ty:'ln',p:{},any:[YB('',[YSN,YSL],[['u',''],['d','']])]},   /* ESTIMATE: no photo shows the board; one plain board per platform */
+  '天童':{ty:'ban',p:{'1':[YB('1',null,ALLU)],'2,3':[YB('2',null,ALLD)]}},
  'さくらんぼ東根':{ty:'ban',p:{'1':[YB('1',null,ALLU)],'2':[YB('2',null,ALLD)]}},
  '村山':{ty:'ban',p:{'1':[YB('1',null,[['u','L']])],'2,3':[YB('2',null,[['u','S'],['d','S']]),YB('3',null,[['d','L']])]}},
  '大石田':{ty:'ban',dep:1,p:{'1':[YB('1',null,[['u',''],['d','']])]}},
@@ -10150,10 +10151,10 @@ function yamBoardBuild(st,ud){const cfg=YBD[st.name],k=st.km*1000,pos=[],uv=[];y
   const quad=(a,b,c,d,U)=>{for(const p of [a,b,c,a,c,d])pos.push(p[0],p[1],p[2]);uv.push(U[0],U[1],U[2],U[1],U[2],U[3],U[0],U[1],U[2],U[3],U[0],U[3]);};
   const UV=(x,y,w,h)=>[x/2048,1-(y+h)/2048,(x+w)/2048,1-y/2048],CASE=UV(8,1960,40,40),ROD=UV(72,1960,40,40);
   const box=(f,l0,l1,y0,y1,z0,z1,U)=>{quad(P(f,l0,y0,z0),P(f,l1,y0,z0),P(f,l1,y1,z0),P(f,l0,y1,z0),U);quad(P(f,l1,y0,z1),P(f,l0,y0,z1),P(f,l0,y1,z1),P(f,l1,y1,z1),U);quad(P(f,l0,y1,z0),P(f,l1,y1,z0),P(f,l1,y1,z1),P(f,l0,y1,z1),U);quad(P(f,l0,y0,z1),P(f,l1,y0,z1),P(f,l1,y0,z0),P(f,l0,y0,z0),U);quad(P(f,l0,y0,z1),P(f,l0,y0,z0),P(f,l0,y1,z0),P(f,l0,y1,z1),U);quad(P(f,l1,y0,z0),P(f,l1,y0,z1),P(f,l1,y1,z1),P(f,l1,y1,z0),U);};
-  if(cfg)for(const q of st.cfg.pl){const E=[0,1].map(i=>{const x=q[i]+(i?1.75:-1.75);return trkNo(st,x);}).filter(v=>v!=null).map(String);const key=Object.keys(cfg.p).map(k=>[k,k.split(',').filter(n=>E.includes(n)).length,k.split(',').length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]||a[2]-b[2])[0],list=key&&cfg.p[key[0]];if(!list||ybD.some(o=>o.key===key[0]))continue;
+  if(cfg)for(const q of st.cfg.pl){const E=[0,1].map(i=>{const x=q[i]+(i?1.75:-1.75);return trkNo(st,x);}).filter(v=>v!=null).map(String);const key=Object.keys(cfg.p).map(k=>[k,k.split(',').filter(n=>E.includes(n)).length,k.split(',').length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]||a[2]-b[2])[0],list=key&&cfg.p[key[0]]||cfg.any,kk=key?key[0]:'x'+q[0];if(!list||ybD.some(o=>o.key===kk))continue;
     const m=(q[0]+q[1])/2,wide=q[1]-q[0],n=list.length,W=Math.min(2.15,(wide-.5)/n),H=W*YBH/YBW,y0=3.86,y1=y0+H,
       at=jwAt(st,m).filter(s=>Math.abs(s-k)<125).sort((a,b)=>Math.abs(a-k)-Math.abs(b-k)).slice(0,2);
-    list.forEach((b,j)=>{const idx=ybD.length,[cx,cy]=ybUV(idx),c=m+(j-(n-1)/2)*(W+.04);ybD.push({b,cfg,c,at,key:key[0]});
+    list.forEach((b,j)=>{const idx=ybD.length,[cx,cy]=ybUV(idx),c=m+(j-(n-1)/2)*(W+.04);ybD.push({b,cfg,c,at,key:kk});
       for(const s of at){const f=mkFrame(s,ud.x,ud.y,ud.z),RY=stRoofAt(st,s)?stRoofY(st,c):0,U=UV(cx+2,cy+2,YBW-4,YBH-4);
         box(f,c-W/2,c+W/2,y0,y1,-.11,.11,CASE);
         for(const l of [c-W*.34,c+W*.34])box(f,l-.022,l+.022,RY>y1?y1:1.25,RY>y1?RY:y0,-.022,.022,ROD);
@@ -10180,7 +10181,7 @@ function yamBoardDraw(st){const pt=performance.now();if(pt<ybNext)return;ybNext=
     g.restore();});
   g.fillStyle='#4a4e52';g.fillRect(0,1950,64,64);g.fillStyle='#1b1d20';g.fillRect(64,1950,64,64);ybT.needsUpdate=true;}
 window.__yb=()=>ybD.map(o=>[o.key,o.b.no,+o.c.toFixed(2),o.at.map(s=>Math.round(s-ybS.km*1000))]);
-jwUpdate=function(st,ud,cx,cy,cz){if(!st||!st.cfg||!st.cfg.pl){jwHide();return false;}if(!ybM||ybS!==st)yamBoardBuild(st,ud);ybM.visible=ybD.length>0;ybM.position.set(ud.x-cx,ud.y-cy,ud.z-cz);if(ybD.length)yamBoardDraw(st);return true;};   /* replaces the Sanyo boards of brd228.js on this page only */
+jwUpdate=function(st,ud,cx,cy,cz){if(st&&st.key==='fukushima'){jwHide();return false;/* the Shinkansen station keeps the main line's departure boards */}if(!st||!st.cfg||!st.cfg.pl){jwHide();return false;}if(!ybM||ybS!==st)yamBoardBuild(st,ud);ybM.visible=ybD.length>0;ybM.position.set(ud.x-cx,ud.y-cy,ud.z-cz);if(ybD.length)yamBoardDraw(st);return true;};   /* replaces the Sanyo boards of brd228.js on this page only */
 jwHide=function(){if(ybM)ybM.visible=false;};
 jwReset=function(){ybS=null;};
 /* ---- narrow gauge (1067 mm) beside the line, the mixed-gauge crossing south of Uzen-Chitose, level crossings (user 2026-12-24) ----
@@ -10345,7 +10346,24 @@ s24Build=(orig=>function(q,sy,box,arr,sign){
     /* the outer tracks have no roof: posts hold the outer edge */
     for(let z=-len/2+2;z<len/2;z+=16)box(xr-.2,y/2,z,.3,y,.3,s24Tag(S.p,''));}}
 })(s24Build);
-}
+/* ---- the own train stands wholly at its platform (user 2026-12-24). The nose of the own E8 / local is YZF m ahead of the stop position (measured); Tsubasa platforms are at least 160 m (7 cars take 149 m: Takahata and Kaminoyama-onsen were 115 / 126 m in the data). A stop position is moved only where the train would not fit. Unmanned stations: no station staff (assumption: the small stations of local trains) ---- */
+{const YZF=0,YLEN={S:148.65,L:40.5},yEnt=st=>SYD.s22&&SYD.s22[st.key];
+ const yPf=st=>{const d=yEnt(st);if(!d||!st.cfg||!st.cfg.pl)return null;const cr=s22Cross(st,d),X=cr.sg*(st.cfg.ox||0)-cr.C;let best=null;for(const a of cr.arr)if(a.info){const gap=Math.abs(X-a.x)-a.w/2;if(gap<3.2&&(!best||gap<best.gap))best={a,gap};}return best&&{i:best.a.info,sg:cr.sg};};
+ for(const k in LOC){const st=ST.find(t=>t.key===k);if(st)st.unmanned=1;}
+ /* the platform beside the own track: (1) one-track stations in the up direction - the mirrored tables assume two tracks, which put the platform 5 to 9 m off; (2) an edge 2 to 4 m from the track centre (Minami-Dewa) is brought to 1.75 m (estimate) */
+ {const F=ST.find(t=>t.key==='fukushima'),Lm=F?F.km*1000:0,gap=pl=>Math.min(...pl.map(q=>q[0]<=0&&q[1]>=0?0:Math.min(Math.abs(q[0]),Math.abs(q[1]))));
+  for(const st of ST){const c=st.cfg;if(!c||!c.pl||!YL[st.key])continue;const dn=UPD?Lm-st.km*1000:st.km*1000;
+    if(UPD&&(SYD.singles||[]).some(z=>dn>z[0]&&dn<z[1])&&gap(c.pl)>2){const m=c.pl.map(q=>[q[0]-c.up,q[1]-c.up]);if(gap(m)<gap(c.pl))c.pl=m;}
+    const g=gap(c.pl);if(g>2&&g<=4)c.pl=c.pl.map(q=>q.map((e,i)=>Math.abs(Math.abs(e)-g)<.01?Math.sign(e)*1.75:e));}}
+ /* station staff stand on the platform beside the own train, 1.2 m in from its edge; none where the platform does not reach */
+ window.yamStaffL=(st,s)=>{const q=yPf(st),d=yEnt(st);if(!q||!d)return null;const cr=s22Cross(st,d),X=cr.sg*(st.cfg.ox||0)-cr.C,a=cr.arr.find(a=>a.info===q.i);if(Math.abs(cr.sg*(st.km*1000-s)-(q.i.localZ||0))>q.i.length/2-1)return null;const x=a.x-Math.sign(a.x-X)*(a.w/2-1.2);return (x+cr.C)*cr.sg;};
+ const _as=applyService;applyService=function(sv,...r){const out=_as.call(this,sv,...r);const v=SV;/* applyService takes the service id */if(!v)return out;const len=v.type==='L'?YLEN.L:YLEN.S;let moved=0;
+   for(const st of ST){if(st.sp0==null)continue;if(st.sp00==null)st.sp00=st.sp0;let sp=st.sp00;const q=yPf(st);
+     if(q){if(v.type!=='L'&&st.key!=='fukushima'&&!LOC[st.key]&&q.i.length<160)q.i.length=160;
+       const c=st.km*1000-q.sg*(q.i.localZ||0),H=q.i.length/2,front=sp+YZF;if(front-len<c-H+1.5||front>c+H-1.5)sp=c+len/2-YZF;}
+     if(sp!==st.sp0){st.sp0=sp;moved=1;}}
+   return moved?_as.call(this,sv,...r):out;};
+ window.__zc={dep:()=>typeof depM!=='undefined'&&!!depM&&depM.visible,stk:()=>STK,s22Of,s22Cross,mkFrame,get scene(){return scene;},own:()=>OWN,ybOn:st=>!!(ybM&&ybM.visible&&ybS===st&&ybD.some(o=>o.at.length))};}}
 
 /* ---- passenger saloons of the E3 / E6 / E7 / E8 from the user's own models (raw/handoff_20261224_all/interior), one GLB per car, 2026-12-24.
    The files are used byte for byte (gzip only: car<n>/p31_<no>.bin); nothing in them is dropped, thinned or recoloured. Drawn joined by material as in the file, the seat blocks as instances. The baked light (COLOR_0) is multiplied by one factor for the time of day / tunnel.
@@ -12102,7 +12120,7 @@ function stKitBuild(st){const N22=!!s22Of(st),k=st.km*1000,c=st.cfg,ud=STK.userD
     if(st.stop)for(const e of [[A,1,tA],[B,-1,tB]]){if(!e[2])continue;const own=Math.abs(e[0]-OE)<.05,go=own?GO:null,g8=pf===2&&!go?sanGates(st,e[0]):null,GP=go||GD;for(const gs of go||g8?[...go||g8].filter(g=>!g[1].shut&&!g[1].nv).map(g=>g[0]):gates){if(own&&!TOHOKU)for(const dd of GP.get(gs).d){if(rp()<.45)continue;const n=1+Math.floor(rp()*2);for(let j=0;j<n;j++){const a=P(fr(gs+dd),e[0]-e[1]*.5,Y),b=P(fr(gs+dd+(rp()-.5)*5),e[0]+e[1]*(3+rp()*4),Y);ud.alt.push({x0:a[0],z0:a[2],x1:b[0],z1:b[2],y:a[1],t:2+Math.floor(rp()*6),sc:.92+rp()*.13,dl:j*1.1+rp()*2});}}   /* v158: passengers getting off: out of each car door into the platform, then gone */
         if(rp()>(own?.7:.3))continue;const n=1+Math.floor(rp()*3);for(let j=0;j<n;j++){const so=(rp()-.5)*2.4;man(gs+so,e[0]+e[1]*((!TOHOKU&&st.name==='熱海'?2.4:1.25)+j*.62+rp()*.2),own,own?[gs+(GP.has(gs)?GP.get(gs).d[so<0?0:GP.get(gs).d.length-1]:so<0?-1.2:1.2),e[0]-e[1]*.6]:null);}}}
     for(let i=0,n=st.stop?5:2;i<n;i++)man(k-185+rp()*370,(A+B)/2+(rp()-.5)*Math.max(.5,B-A-4));}
-  for(const s of window.akStaff&&akStaff(st,sp)||[sp-6,sp-130,sp-262,sp-25*NCAR+8]){if(s<a0||s>a1||window.akOnPf&&!akOnPf(st,s,OE+osg*1.2))continue;const p=P(fr(s),OE+osg*1.2,Y);ud.ppl.push({x:p[0],y:p[1],z:p[2],t:s>sp-140?0:1,sc:1});}       // 駅員(自分の線のホーム)
+  for(const s of window.akStaff&&akStaff(st,sp)||[sp-6,sp-130,sp-262,sp-25*NCAR+8]){const yl=typeof yamStaffL==='function'?yamStaffL(st,s):OE+osg*1.2;if(s<a0||s>a1||yl==null||typeof yamStaffL==='function'&&st.unmanned||window.akOnPf&&!akOnPf(st,s,OE+osg*1.2))continue;/* Yamagata: on the platform only, none at unmanned stations */const p=P(fr(s),yl,Y);ud.ppl.push({x:p[0],y:p[1],z:p[2],t:s>sp-140?0:1,sc:1});}       // 駅員(自分の線のホーム)
   const set=(m,T)=>{const g=m.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(T.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T.uv,2));g.deleteAttribute('normal');g.computeVertexNormals();m.visible=T.pos.length>0;m.userData.lv=T.mv?{p:new Float32Array(T.pos),v:new Float32Array(T.mv),o:0}:null;m.position.set(0,0,0);
     if(SANYO||JN){let p=m.userData.gl;if(T.g&&!p){p=m.userData.gl=new THREE.Mesh(new THREE.BufferGeometry(),STK.userData.glm||(STK.userData.glm=new THREE.MeshPhongMaterial({color:0xb9cdd2,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,specular:0xffffff,shininess:80})));p.frustumCulled=false;p.renderOrder=3;m.add(p);}
       if(p){p.visible=!!T.g;if(T.g){p.geometry.dispose();const q=p.geometry=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(T.g.pos,3));q.computeVertexNormals();p.userData.lv=T.g.mv?{p:new Float32Array(T.g.pos),v:new Float32Array(T.g.mv),o:0}:null;}}}};   // 法線は作り直す(前の駅より頂点が増えると、古い短い配列のままでは足りず真っ黒になる)
@@ -12398,7 +12416,7 @@ function tg5Build(st,ud){const c=st.cfg,pos=[],uv=[],gp=[],gu=[],lp=[],lu=[],E=c
   const cu=(i,s,t)=>{const col=i%8,row=Math.floor(i/8),u0=col/8+.0012,u1=(col+1)/8-.0012,vT=1-row/4-.0024,vB=1-(row+1)/4+.0024;return [u0+s*(u1-u0),vT-t*(vT-vB)];};
   const put=(P4,i,PO,UV)=>{const T=[[0,1],[0,0],[1,0],[1,1]].map(q=>cu(i,q[0],q[1]));for(const n of [0,1,2,0,2,3]){PO.push(...P4[n]);UV.push(...T[n]);}};
   const L=on=>({e5:[0,1],'17':[2,3],'16':[4,5],'12':[6,7],'10':[8,9],'8':[10,11],yama:[12,13],aki:[14,15],e6:[16,17]}[on]);
-  const dA=tg5A(st),GR=E7L?e34GR(st,dA):dA==null?[[0,'B']]:[[0,'B'],[dA,'A'],[dA-125,'C'],[dA-140,'D'],[dA-144,'E']];   /* C / D / E: OpenBVE spacing from the 17 target (assumed) */
+  const dA=tg5A(st),GR=MINI30&&st.key!=='fukushima'&&st.key!=='morioka'?[]/* conventional-line section: no U plate, only the mini's own */:E7L?e34GR(st,dA):dA==null?[[0,'B']]:[[0,'B'],[dA,'A'],[dA-125,'C'],[dA-140,'D'],[dA-144,'E']];   /* C / D / E: OpenBVE spacing from the 17 target (assumed) */
   /* photos: at Omiya (4travel 11260064) and Honjo-Waseda, 12 / 10 / 8 hang one above the other on one post ('S'); 'O' = the own train's plate where no group has it. No plate is hung twice for the own train */
   const own=tg5Own(st),STK=st.key==='omiya'||E7L&&st.key==='honjowaseda',stkK=k=>k==='12'||k==='10'||k==='8',stkAt=!STK?null:E7L?dA:dA!=null&&Math.abs(own.at-dA)<3?dA:0;
   const at=d=>Math.abs(d-own.at)<3,HAS={B:['e5'],A:['17','16','12','10'],C:['10','8'],J:['12'],D:['yama','aki'],E:['e6'],'16':['16'],'8':['8']},inS=STK&&stkK(own.k);
