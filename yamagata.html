@@ -5877,8 +5877,19 @@ function s22Build(st,q){s22Drop();S22.ht=new Map();const k=st.km*1000,cr=s22Cros
     if(P0.length){const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));b.computeVertexNormals();const bm=new THREE.MeshLambertMaterial({color:0x80858a});bm.color.convertSRGBToLinear();const e=new THREE.Mesh(b,selfLit(bm,.3));e.name='sign backs';e.frustumCulled=false;g.add(e);}}
   for(const [m,o] of SG){const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));b.computeVertexNormals();const e=new THREE.Mesh(b,m);e.frustumCulled=false;g.add(e);}
   if(sy)floor30(st,q,cr,g,(x,z,dx,y,dz)=>P(fr(z),sg*(x+dx+C),y,-sg*dz));
+  if(!window.__noMerge)s22Merge(g);
   if(sy&&typeof sdn300==='function')try{sdn300(st,q,cr,g,fr,P);}catch(e){console.error('sdn300 '+e.stack);}
   S22.cr=cr;S22.H=sy?st26Holes(st,q,cr,fr,P):[];S22.op={};S22.g=g;S22.st=st;scene.add(g);}
+/* perf 2026-12-25: the station was one InstancedMesh per colour (230+ draws at Tokyo, the same again for shadows). Fixed meshes that differ only in colour are joined; the colour goes into instanceColor, the look is unchanged. */
+function s22Merge(g){const mv=new Set(S22.lv.map(e=>e.mv)),G=new Map();
+  for(const o of g.children){const m=o.material;if(!o.isInstancedMesh||mv.has(o)||o.instanceColor||m.transparent||m.map||!m.isMeshStandardMaterial||!o.geometry.attributes.aO)continue;
+    const k=[o.geometry.type,o.geometry.attributes.position.count,m.customProgramCacheKey(),m.userData.self?m.userData.self.value:'',m.roughness,m.metalness,m.envMapIntensity,m.emissive.toArray(),m.emissiveIntensity,m.normalMap?m.normalMap.uuid+m.normalScale.x+','+m.normalScale.y:'',m.side,m.polygonOffset,o.castShadow,o.receiveShadow,o.frustumCulled,o.renderOrder,o.visible].join('|');let L=G.get(k);if(!L)G.set(k,L=[]);L.push(o);}
+  for(const L of G.values()){if(L.length<2)continue;const a=L[0],m=a.material,m2=m.clone();m2.onBeforeCompile=m.onBeforeCompile;m2.customProgramCacheKey=m.customProgramCacheKey;m2.userData=Object.assign({},m.userData);m2.color.setRGB(1,1,1);
+    const n=L.reduce((s,o)=>s+o.count,0),geo=a.geometry.clone(),A=new Float32Array(n*3),im=new THREE.InstancedMesh(geo,m2,n);let i=0;
+    for(const o of L){A.set(o.geometry.attributes.aO.array.subarray(0,o.count*3),i*3);im.instanceMatrix.array.set(o.instanceMatrix.array.subarray(0,o.count*16),i*16);for(let j=0;j<o.count;j++)im.setColorAt(i++,o.material.color);}
+    geo.setAttribute('aO',new THREE.InstancedBufferAttribute(A,3));im.castShadow=a.castShadow;im.receiveShadow=a.receiveShadow;im.frustumCulled=a.frustumCulled;im.renderOrder=a.renderOrder;im.visible=a.visible;g.add(im);
+    for(const o of L){g.remove(o);o.geometry.dispose();o.dispose();}}
+  const used=new Set();g.traverse(o=>{if(o.material)used.add(o.material);});for(const L of G.values())if(L.length>1)for(const o of L)if(!used.has(o.material))o.material.dispose();}
 /* the movable fence is open while a train stands at that track with its doors open */
 function s22Open(st,x){if(Math.abs(x-st.cfg.ox)<.5&&G.mode==='run'&&G.atStation===st&&(G.door==='open'||G.door==='opening'))return 1;if(OTD.st===st)for(const q of OTD.L)if(Math.abs(q[0]-x)<.6&&(q[3]==null?q[1]>.02:q[3]))return 1;return 0;}
 const _s22m=new THREE.Matrix4();
