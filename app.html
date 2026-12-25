@@ -12914,6 +12914,84 @@ function fac300(s){
   f3Spray(s);
 }
 
+/* wload.js (2026-12-25, user: jumping to another place froze the page; load in the background and show %). A jump from the station list and the start from the title are built a little per frame under 読み込み中 NN%:
+   what belongs to the old place is given back first (iPad memory), then track chunks, the station, the trackside buildings, programs / textures / vertex data part by part, and a few hidden pictures. The run waits, input is blocked.
+   Comes after every other wrapper of warpTo / go. WL30.on=0 and no job = the engine as before. */
+const WL30={on:0,noCh:0,draw:0,el:null,pct:0,n:0,est:300,log:[],max:0};
+ensureChunks=(o=>function(s,all){if(all&&(WL30.noCh||WL30.on))return;/* the job builds them one by one */o(s,all);})(ensureChunks);
+hbNear=(o=>function(st){return WL30.on?false:o(st);})(hbNear);   /* the station is queued in steps, not built in one go */
+render=(o=>function(dt){if(WL30.on&&!WL30.draw)return;o(dt);})(render);
+pause=(o=>function(on){if(WL30.on&&on)WL30.stay=1;/* app left while loading: the jump itself closes the menu, so this is remembered */o(on);})(pause);
+function wlShow(){let e=WL30.el;if(!e){e=WL30.el=document.createElement('div');e.id='wl30';
+    e.innerHTML='<div style="min-width:240px;text-align:center"><div id="wl30t" style="font-size:22px;font-weight:700;letter-spacing:.06em">読み込み中 0%</div><div style="margin-top:12px;height:6px;border-radius:3px;background:#2b3138;overflow:hidden"><div id="wl30b" style="height:100%;width:0;background:#4bd07a"></div></div></div>';
+    for(const k of ['pointerdown','pointerup','click','touchstart','touchend','wheel','contextmenu'])e.addEventListener(k,v=>{v.stopPropagation();if(v.cancelable)v.preventDefault();},{passive:false});
+    for(const k of ['keydown','keyup'])addEventListener(k,v=>{if(WL30.on){v.stopImmediatePropagation();v.preventDefault();}},true);}
+  e.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;color:#fff;background:#0a0d12;touch-action:none;font-family:sans-serif';
+  if(document.getElementById('lc29')){/* the picture of the cab stays: only the figure, at the top (the train name stands at the foot) */e.style.background='transparent';e.style.alignItems='flex-start';e.firstChild.style.cssText+=';margin-top:4vh;padding:14px 22px;border-radius:12px;background:rgba(10,13,18,.88)';}
+  else e.firstChild.style.cssText='min-width:240px;text-align:center';
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  document.body.appendChild(e);WL30.pct=0;wlPct(0);}
+function wlPct(p){p=Math.max(WL30.pct,Math.min(100,Math.floor(p)));WL30.pct=p;$('wl30t').textContent='読み込み中 '+p+'%';$('wl30b').style.width=p+'%';
+  if(WL30.el.style.background==='transparent'&&!document.getElementById('lc29'))WL30.el.style.background='#0a0d12';}
+/* what was built for the place left, unless the new place uses the same */
+function wlFree(s){const st=s22Pick(s),far=Math.abs(s-G.s)>3000;hbDrop('s22');hbDrop('idle');S22.pd=null;
+  if(S22.g&&S22.st!==st)s22Drop();
+  if(typeof stb290Drop==='function'&&STB.g&&STB.st!==st)stb290Drop();
+  if(typeof F3!=='undefined')for(const k of [...F3.on.keys()])if(k.s<s-900||k.s>s+2300)f3Drop(k);
+  if(far&&RM.on){for(const c of [...HD.cells.values()])hdDrop(c);for(const [k,c] of [...RM.cells])rmDropCell(k,c);for(const k of [...RM.near.keys()])rmDrop(RM.near,k,RM.near.get(k));}
+  if(renderer)renderer.renderLists.dispose();}
+/* one step = one piece of work; 'frame' = nothing more in this frame */
+function*wlJob(act,target){
+  const at=n=>{WL30.ph=n;};at('free');
+  yield 'frame';yield 'frame';   /* the figure is on the screen before anything heavy starts */
+  if(target!=null)wlFree(target);wlPct(2);yield 'frame';
+  at('move');if(act){WL30.noCh=1;try{act();}finally{WL30.noCh=0;}}
+  if(G.mode!=='run')return;G.paused=true;wlPct(5);yield 'frame';
+  at('chunks');for(let i=0;i<NCH;i++){ensureChunks((G.s)-FO220()+FO6V(),false);wlPct(5+17*(i+1)/NCH);yield;}
+  /* station */
+  at('station');
+  {const s=G.s-FO220()+FO6V(),st=s22Pick(s),q=st&&st.cfg&&st.cfg.pl?s22Of(st):null;
+    if(q&&S22.st!==st){if(S22.pd!==st)s22Go(st,q);let n=0;
+      for(;;){const j=HQ300.q.find(e=>e.tag==='s22');if(!j)break;const done=hbStep(j);if(done){const i=HQ300.q.indexOf(j);if(i>=0)HQ300.q.splice(i,1);}
+        n++;wlPct(22+33*(n<WL30.est?n/WL30.est*.95:.95+.05*(1-WL30.est/n)));yield j.w&&!done?'frame':undefined;}
+      WL30.est=Math.max(20,n);}}
+  wlPct(55);yield 'frame';
+  /* buildings beside the line */
+  at('lineside');
+  {const s=G.s-FO220()+FO6V();pathAt(s);cam.x=_p.x;cam.y=_p.y+2.95;cam.z=_p.z;
+    if(typeof stb290Update==='function'){STB.t=0;stb290Update(s,cam.x,cam.y,cam.z);wlPct(58);yield 'frame';}
+    if(typeof fac300==='function'){for(let i=0;i<40;i++){const n=F3.on.size;F3.t=0;fac300(s);wlPct(58+i*.1);if(F3.on.size===n)break;yield;}}}
+  wlPct(62);yield 'frame';
+  /* programs, textures and vertex data of what is shown, one at a time */
+  at('warm');
+  {const M=new Map(),T=new Set(),O=[];scene.traverseVisible(o=>{if(!o.isMesh&&!o.isLine&&!o.isPoints&&!o.isSprite)return;if(o.isMesh)O.push(o);for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;if(!renderer.properties.get(m).currentProgram&&!M.has(m))M.set(m,o);for(const k of ['map','normalMap','emissiveMap','alphaMap','roughnessMap']){const t=m[k];if(t&&t.isTexture&&t.image&&renderer.properties.get(t).__version!==t.version)T.add(t);}}});
+    const all=M.size+T.size+O.length||1;let d=0;const up=()=>wlPct(62+28*++d/all);
+    for(const [m,o] of M){const c=o.children;o.children=[];try{hbComp(o);}finally{o.children=c;}up();yield;}
+    for(const t of T){const im=t.image;try{if(im){if(im.getContext&&im.width*im.height>262144)yield*hbRect(t,im.getContext('2d'),0,0,im.width,im.height,true);else if(im.width)renderer.initTexture(t);}}catch(e){console.error(e);}up();yield;}
+    for(let i=0;i<200;i++){let k=1;for(const m of M.keys())if(!hbReady(m)){k=0;break;}if(k)break;yield 'frame';}
+    /* the first use of a program waits for its link: ask one by one, not all in the first picture */
+    for(const p of renderer.info.programs||[]){const a=performance.now();try{p.getUniforms();p.getAttributes();}catch(e){}if(performance.now()-a>2)yield;}
+    for(const o of O){if(o.parent&&o.geometry.attributes.position)try{hbGeo(o);}catch(e){console.error(e);}up();yield;}}
+  wlPct(90);yield 'frame';
+  at('pictures');
+  /* hidden pictures: what is only made when it is first drawn; the cab model may still be on its way */
+  for(let i=0;i<6;i++){WL30.draw=1;try{render(.001);}finally{WL30.draw=0;}wlPct(91+i*.8);yield 'frame';}
+  for(let i=0;i<1800&&curView()==='cab'&&SAVE.cab4!==false&&CAB4.st==='load';i++){WL30.draw=1;try{render(.001);}finally{WL30.draw=0;}wlPct(96+Math.min(3,i/20));yield 'frame';}}
+function wlStart(act,target,toast){if(WL30.on)return false;WL30.on=1;WL30.stay=0;WL30.max=0;WL30.pm={};WL30.ph='';const t0=performance.now();G.paused=true;wlShow();const it=wlJob(act,target);
+  const end=err=>{if(err)console.error('wload '+(err.stack||err));WL30.on=0;WL30.draw=0;WL30.noCh=0;if(WL30.el)WL30.el.remove();
+    if(G.mode==='run'){if(err){for(const ch of chunks){ch.ci=-999;ch.mesh.visible=false;}ensureChunks(G.s,true);}if(WL30.stay&&!$('menu').classList.contains('on'))pause(true);G.paused=$('menu').classList.contains('on');/* paused again meanwhile (app left): stays paused */if(toast)showToast(toast);}WL30.log.push({ms:Math.round(performance.now()-t0),max:Math.round(WL30.max),by:WL30.pm});};
+  const tick=()=>{const t=performance.now();try{for(;;){const a=performance.now(),r=it.next(),d=performance.now()-a;if(d>WL30.max)WL30.max=d;if(d>(WL30.pm[WL30.ph]||0))WL30.pm[WL30.ph]=Math.round(d);if(r.done){wlPct(100);requestAnimationFrame(()=>end());return;}if(r.value==='frame'||performance.now()-t>30)break;}}catch(e){end(e);return;}
+    setTimeout(()=>requestAnimationFrame(tick),0);};
+  requestAnimationFrame(tick);return true;}
+/* station list */
+warpTo=(o=>function(s,name){if(G.mode!=='run'||THR.go||!E5A){o(s,name);return;}
+  const t=clamp(s,UPD?Math.max(1400,FST213().stopPos+600):400,ST[SV.last].stopPos-1500);
+  wlStart(()=>o(s,name),t,(name||'')+' へ移動しました');})(warpTo);
+/* start from the title (another station or train = everything is built again) */
+go=(o=>function(){if(WL30.on)return;if(!E5A){o.apply(this,arguments);return;}const n=N7R;WL30.noCh=1;try{o.apply(this,arguments);}finally{WL30.noCh=0;}
+  if(N7R!==n&&G.mode==='run'&&!THR.go&&!THR.hold)wlStart(null);else if(G.mode==='run')ensureChunks(G.s,true);})(go);
+window.__wl=WL30;
+
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
     if(!buf||!im||!cabG){CABM.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
