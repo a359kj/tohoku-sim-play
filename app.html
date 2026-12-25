@@ -6359,12 +6359,12 @@ function floor30(st,q,cr,g,at3){const o=F30[q.key];if(!f30On(q.key))return;
   const b=SPF(st),a5=UPD?null:tg5A(st);
   const OR=o.tq&&flat('o','#e8962a'),GL=o.tq&&flat('l','#2fb34a'),WH=o.corner&&flat('w','#e9e9e4'),YD=o.corner&&pic('yd',.26,.26,(w,h)=>{c.fillStyle='#e8c321';c.beginPath();c.arc(w/2,h/2,w*.48,0,7);c.fill();c.fillStyle='#3a3420';c.fillRect(w*.3,h*.42,w*.4,h*.16);}),
     AR=o.arr!=null&&[['ar','#c8383c','つばさ TSUBASA'],['ab','#2a62a8','1～12号車']].map(v=>pic(v[0],4.2,.95,(w,h)=>{c.fillStyle=v[1];c.beginPath();c.moveTo(0,h/2);c.lineTo(h*.7,0);c.lineTo(h*.7,h*.18);c.lineTo(w,h*.18);c.lineTo(w,h*.82);c.lineTo(h*.7,h*.82);c.lineTo(h*.7,h);c.closePath();c.fill();tx(v[2],w*.56,h*.52,h*.4,'#fff','center',w*.7);}));
-  for(let j=0;j<cr.arr.length;j++){const a=cr.arr[j];if(!a.info)continue;const dz=a.info.localZ||0,h=a.info.length/2,dS=s=>200.82+S22.ao*(S22.zs(s)-dz),O=UPD?dS(b+25*(st.e5n||0))-3.255:dS(a5==null?b:b+a5-148.65)-395.07,at=d=>dz+S22.ao*(d+O-200.82);
-    for(const d of [-1,1]){const T=cr.arr[j+d];if(!T||T.v==='P')continue;const ex=a.x+d*a.w/2,x=ex-d*(o.t-.17-.2),L=[];
-      E5DZ.forEach((D,k)=>{for(const z of D)if(z!=null){const m=25*(k+.5)+z-.7;L.push([m-(o.pair?.17:0),k+1,k===9&&o.gc?'dark':o.e5,1]);if(o.pair)L.push([m+.17,k+1,o.pair,0]);
+  const OD=stk31D(st),xo=st.cfg?cr.sg*st.cfg.pedge-cr.C:1e9;for(let j=0;j<cr.arr.length;j++){const a=cr.arr[j];if(!a.info)continue;const dz=a.info.localZ||0,h=a.info.length/2,dS=s=>200.82+S22.ao*(S22.zs(s)-dz),O=UPD?dS(b+25*(st.e5n||0))-3.255:dS(a5==null?b:b+a5-148.65)-395.07,at=d=>dz+S22.ao*(d+O-200.82);
+    for(const d of [-1,1]){const T=cr.arr[j+d];if(!T||T.v==='P')continue;const ex=a.x+d*a.w/2,x=ex-d*(o.t-.17-.2),L=[],own=OD&&Math.abs(ex-xo)<2.5,cp=own&&OD.cpl;
+      if(!own)E5DZ.forEach((D,k)=>{for(const z of D)if(z!=null){const m=25*(k+.5)+z-.7;L.push([m-(o.pair?.17:0),k+1,k===9&&o.gc?'dark':o.e5,1]);if(o.pair)L.push([m+.17,k+1,o.pair,0]);
         /* a lone E5 stands e5n cars further from the Tokyo end than car 1 of a 17-car train */if(st.e5n)L.push([m+25*st.e5n,k+1,k===9&&o.gc?'dark':o.e5,0]);}});
-      if(o.mini)for(const m of S24MD.slice(0,9)){const n=11+Math.max(0,Math.min(6,Math.floor((m-255)/20.25)));L.push([m,n,o.mini,0]);}
-      if(o.e7)for(let k=0;k<12;k++){const e=98.4+25*k;if(k)L.push([e+1.37,k+1,o.e7,0]);if(k<11)L.push([e+23.63,k+1,o.e7,0]);}
+      if(own){const sty=OD.mini?o.mini||'red':'green';for(const D of OD.list)L.push([(S22.zs(D.s)-dz)*S22.ao+200.82-O,D.n,D.n<=10&&cp?o.e5:sty,1]);}if(o.mini&&!own)for(const m of S24MD.slice(0,9)){const n=11+Math.max(0,Math.min(6,Math.floor((m-255)/20.25)));L.push([m,n,o.mini,0]);}
+      if(o.e7&&!own)for(let k=0;k<12;k++){const e=98.4+25*k;if(k)L.push([e+1.37,k+1,o.e7,0]);if(k<11)L.push([e+23.63,k+1,o.e7,0]);}
       L.sort((p,r)=>p[0]-r[0]);let last=-1e9;
       for(const m of L){const e=car(m[1],m[2]);if(!e)continue;let p=m[0];if(p-e.w/2<last+.04)p=last+.04+e.w/2;last=p+e.w/2;const z=at(p);if(Math.abs(z-dz)>h-1)continue;put(e,ex-d*(.47+.02+e.h/2*Math.min(1,(o.t-.17-.51)/e.h)),z,0,d,e.w,Math.min(e.h,o.t-.17-.5));
         /* Tokyo: two narrow lanes (green, orange) running along the platform inside the tactile strip */
@@ -11754,7 +11754,7 @@ function floor31(st,q,cr,g,at3){
  /* side view of a long nose, one colour */
  const nose=(x,y,w,h,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y+h);c.lineTo(x+w,y+h);c.lineTo(x+w,y);c.lineTo(x+w*.45,y);c.quadraticCurveTo(x+w*.25,y+h*.15,x,y+h*.85);c.closePath();c.fill();c.fillStyle='rgba(20,24,30,.85)';for(let k=0;k<4;k++)c.fillRect(x+w*(.52+k*.115),y+h*.22,w*.065,h*.22);};
  const e7=!!E7L,nc=e7?12:10,form=nc+'両編成';
- const car=(st0,n)=>{const s=e7?'e7':st0;
+ const OD=stk31D(st),xo=st.cfg?cr.sg*st.cfg.pedge-cr.C:1e9;const car=(st0,n)=>{const s=e7?'e7':st0;
   if(s==='oyama')return pic('o'+n,.35,.45,(w,h)=>{R(0,0,w,h,'#f1f3ef');R(0,0,w,h*.52,'#2f7d5a');tx(form,w/2,h*.1,h*.085,'#fff','center',w*.92);tx('やまびこ なすの',w/2,h*.25,h*.085,'#fff','center',w*.94);nose(w*.1,h*.34,w*.8,h*.13,'#e9ecea');tx(n,w*.42,h*.77,h*.42,'#1f5e42');tx('号車',w*.82,h*.86,h*.1,'#1f5e42');});
   if(s==='dark')return pic('d'+n,.45,.45,(w,h)=>{c.fillStyle='#4a4f55';c.beginPath();c.roundRect(0,0,w,h,h*.08);c.fill();tx(form,w/2,h*.13,h*.12,'#fff','center',w*.9);nose(w*.12,h*.25,w*.76,h*.17,'#f0f1f0');tx(n,w*.4,h*.72,h*.5);tx('号車',w*.8,h*.82,h*.13);});
   if(s==='yw')return pic('y'+n,.7,.35,(w,h)=>{R(0,0,w,h,'#f3f2ec');R(0,0,w,h*.34,'#d9c25a');tx(form,w/2,h*.18,h*.22,'#2a2b2d','center',w*.9);tx(n,w*.34,h*.69,h*.6,'#1d2024');tx('号車',w*.66,h*.72,h*.26,'#1d2024');});
@@ -11792,7 +11792,7 @@ function floor31(st,q,cr,g,at3){
    line(IN,X(t+.215),dz-h+.6,dz+h-.6,.045,-.001);
    /* stickers at the doors */
    const zs=[];
-   if(own){let last=-1e9;for(const D of doors.filter(D=>Math.abs(D.z-dz)<h-1.2).sort((p,r)=>p.z-r.z)){const e=car(own,D.n);if(!e)continue;
+   if(own){let last=-1e9;const mine=OD&&Math.abs(ex-xo)<2.5,DL=!mine?doors:OD.list.map(D=>({z:S22.zs(D.s),n:D.n}));for(const D of DL.filter(D=>Math.abs(D.z-dz)<h-1.2).sort((p,r)=>p.z-r.z)){const e=car(own,D.n);if(!e)continue;
       const room=t-.17-.33,k=Math.min(1,Math.max(.6,room/e.h)),ew=e.w*k,eh=e.h*k;let z=D.z;if(z-ew/2<last+.04)z=last+.04+ew/2;last=z+ew/2;zs.push(D.z);
       put(e,X(t-.17-eh/2),z,0,d,ew,eh,.001);
       if(q.key==='shinaomori')put(tri(D.n),X(t-.17-.2),z+.5,0,d,.22,.38,.002);}
@@ -11819,7 +11819,19 @@ function floor31(st,q,cr,g,at3){
  if(!pos.length)return;const B=new THREE.BufferGeometry(),N=new Float32Array(pos.length);for(let i=1;i<N.length;i+=3)N[i]=1;B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  const map=new THREE.CanvasTexture(cv);map.onUpdate=map.userData.lite=()=>{map.onUpdate=null;cv.width=cv.height=1;};map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.name='floor31';g.add(e);
 }
-{const f30=floor30;floor30=function(st,q,cr,g,at3){const o=F30[q.key];if(!(o&&o.ext))f30(st,q,cr,g,at3);try{floor31(st,q,cr,g,at3);}catch(e){console.error('floor31 '+e.stack);}};}
+/* ---- 2026-12-25 (user: stickers that do not fit the doors): where the own train is not an E5 / E7, the car stickers of its platform edge stand at ITS doors (the same places the doors are drawn: ODR for the E2, p30S + the door places of the models for E4 / E3 / E8 / E6) */
+function stk31K(st){if(!E5A||!SV||typeof loc30==='function'&&loc30(SV))return '';if(typeof e34T==='function'&&e34T(SV))return 'E4';if(typeof e2Of==='function'&&e2Of(SV))return 'E2';
+  if(MINI30)return MINI30==='E6'?'E6':e34M(SV)==='E3'?'E3':'E8';if(MNL)return SV.type==='L'?'':e34M(SV)==='E3'?'E3':'E8';const m=typeof MK29==='function'&&MK29(SV);if(!m)return '';
+  const c=ST.find(q=>q.key===m.at);return !c||(UPD?st.stopPos>=c.stopPos-300:st.stopPos<=c.stopPos+300)?m.k:'';}
+function stk31D(st){const k=stk31K(st);if(!k||!st.stop)return null;const base=st.stopPos-FO220(),u=UPD?1:-1,L=[],mini=k!=='E2'&&k!=='E4';
+  if(k==='E2'){const R=ODR(),nc=ONC();for(let i=0;i<nc;i++)for(const o of R[i]||[])if(o!=null)L.push({s:base-OKB()-12.5-25*i+o,n:UPN?nc-i:i+1});}
+  else if(k==='E4'){const Z=E34DZ();for(let no=1;no<=e34T(SV);no++){const c=p30S('E4',no,base);for(const z of Z[(no-1)%8+1]||Z.d)L.push({s:c+z*u,n:no});}}
+  else{const M=MINI.M[k];for(let no=11;no<=17;no++){const c=p30S(k,no,base),m=M&&M.cars.find(q=>q.no===no),Z=k==='E6'?[{11:-9.24,12:1.8,17:9.32}[no]||8.3]:m&&m.dr&&m.dr.length?m.dr.map(d=>d.z):MINIDZ[k][no]||MINIDZ[k].d;for(const z of Z)L.push({s:c+z*u,n:no});}}
+  const cpl=mini&&!MINI30&&!MNL;if(mini&&typeof miniLoad==='function')miniLoad(k);
+  if(cpl){const R=ODR(),nc=ONC();for(let i=0;i<nc;i++)for(const o of R[i]||[])if(o!=null)L.push({s:base-OKB()-12.5-25*i+o,n:UPN?nc-i:i+1});}/* the main set of a coupled train too: at ITS doors */
+  return {k,mini,cpl,list:L};}
+{const up=s22Update;s22Update=function(){const r=S22.stk31;if(r&&S22.st===r.st&&(r.k!==stk31K(r.st)||r.m!==!!MINI.M[r.k])){S22.stk31=null;s22Drop();}return up.apply(this,arguments);};}   /* another train: the station is built again with its stickers */
+{const f30=floor30;floor30=function(st,q,cr,g,at3){{const k=stk31K(st);S22.stk31={st,k,m:!!MINI.M[k]};}const o=F30[q.key];if(!(o&&o.ext))f30(st,q,cr,g,at3);try{floor31(st,q,cr,g,at3);}catch(e){console.error('floor31 '+e.stack);}};}
 /* ---- Oyama, platform of track 1: red-brown brick round the stairs and the escalator, and the banner on the track side of the escalator's wall
    (photo: shinjuku-3chome.hatenablog.jp/entry/K193/Kana_BD, 2022; looked at only, sizes by eye; the logos of the banner are left out) ---- */
 function f31Banner(R,t,h,g){const w=1024,T=(v,x,y,s,col,mx,it)=>{g.fillStyle=col;g.font=(it?'italic ':'')+'bold '+s+'px "Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v,x,y,mx);};
