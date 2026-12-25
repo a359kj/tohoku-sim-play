@@ -9539,7 +9539,7 @@ miniAhead=function(s){const S=OWN;if(!N7.ok||typeof E5O==='undefined'||G.time-LD
 function own2_29(dt){const c=cut29(SV),Z=T29.sep;
   if(Z){if(Z.L!==SV||G.mode!=='run'||G.time<Z.t-.01)T29.sep=null;else{G.atcEB=true;const k=UPD?1.015:.985,g=Z.g-G.v;Z.g=G.v;Z.v=Math.max(0,Z.v-(G.v>.05?Math.max(0,g)*k:brakeOf(8,Z.v*3.6)/3.6*dt));Z.d+=Math.max(0,UPD?G.v-Z.v:Z.v-G.v)*dt;}}
   if(!c||G.mode!=='run')return;let w=0;
-  if(UPD){const I=up29();if(I.st==='s'){w=G.time<I.tc+60;const O=T29.u;if(!O.say&&G.time>=I.tc){O.say=1;if(G.time<I.tc+5)showToast('併結 ／ '+(SV.type==='N'?'はやぶさ・こまち':'やまびこ・つばさ'));}else if(G.time<I.tc)O.say=0;}}
+  if(UPD){const I=up29();if(I.st==='s'){w=G.time<I.tc+60;const O=T29.u;if(typeof CP31==='undefined'||!CP31.on){if(O.c1!==I.tc&&G.time>=I.a+15&&G.time<Math.min(I.a+25,I.tc)){O.c1=I.tc;cplSnd('open');}if(O.c2!==I.tc&&G.time>=I.tc+2&&G.time<I.tc+8){O.c2=I.tc;cplSnd('done');}}if(!O.say&&G.time>=I.tc){O.say=1;if(G.time<I.tc+5)showToast('併結 ／ '+(SV.type==='N'?'はやぶさ・こまち':'やまびこ・つばさ'));}else if(G.time<I.tc)O.say=0;}}
   else{const f=FO6();if(LD6.a&&LD6.L===SV){const q=G.record[c.key];if(!(q&&q.arr!=null)&&c.arr!=null)LD6.a=Math.min(LD6.a,c.arr);w=f>0&&pk29()!=='mini'||LD6.ts&&G.time<LD6.ts+75&&G.s<c.stopPos+60;}}
   if(w&&(!TRF.block||TRF.block.d>-1))TRF.block={tr:{name:SV.type==='N'?'こまち':'つばさ',s:G.s+180,v:0,S:[],dw:-1,k:0},d:-1,gap:180};}
 /* own train coupled now? */
@@ -9594,6 +9594,12 @@ function snd29(k){STF29.last=k;(STF29.log||(STF29.log=[])).push([k,Math.round(G.
   if(k==='pip'||k==='long'){const d=k==='pip'?.22:.9;for(const f of[2350,2520])osc(f,d,.035,0);noise('bandpass',2400,8,d,.04,0);}
   else if(k==='clunk'){osc(120,.35,.3,0,52);noise('lowpass',420,.7,.22,.55,0);noise('bandpass',1700,3,.09,.16,0);osc(90,.2,.12,.16,48);}
   else noise('highpass',2600,.7,1.4,.07,0);}
+/* ---- coupling sounds, 2026-12-25 (user): 'open' = the coupling is recognised and the nose covers open (buzzer + air), 'done' = coupled, before leaving (low buzzer). E4 sets use the E4 buzzer, every other series the E3 sounds. Cab view only. The air sound is provisional. */
+const CPS={f:{air:'snd/cpl_air.wav',e3a:'snd/cpl_e3a.wav',e3b:'snd/cpl_e3b.wav',e4:'snd/cpl_e4.wav'},p:{},log:[]};
+function cplRaw(n){return CPS.p[n]||(CPS.p[n]=fetch(CPS.f[n]).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer();}).then(a=>new Promise((res,rej)=>{if(typeof AC==='undefined'||!AC){rej('no audio');return;}const q=AC.decodeAudioData(a,res,rej);if(q&&q.catch)q.catch(()=>{});})).catch(x=>{delete CPS.p[n];console.warn('coupling sound',n,x);return null;}));}
+function cplSnd(kind){const e4=typeof e34T==='function'&&!!e34T(SV),names=kind==='open'?[e4?'e4':'e3a','air']:[e4?'e4':'e3b'],on=typeof AC!=='undefined'&&!!AC&&AC.state==='running'&&!SAVE.mute&&curView()==='cab',L={k:kind,n:names,t:Math.round(G.time*10)/10,on,started:[]};CPS.log.push(L);if(CPS.log.length>40)CPS.log.shift();if(!on)return;
+  const t0=G.time;for(const n of names)cplRaw(n).then(b=>{if(!b||SAVE.mute||G.mode!=='run'||G.time-t0>6)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=SAVE.vol;s.connect(g);g.connect(typeof BUS280!=='undefined'&&BUS280||AC.destination);s.start();L.started.push(n);});}
+window.__cps=CPS;
 /* what the staff does and what is heard now: {on, arm: 0 down / 1 flag out / 2 flag up, col} and, on a change, the sound */
 function staffTick29(){const g=STF29.g;if(!g)return;const c=cut29(SV),ud=STK.userData;let st=null;
   if(g.parent===STK&&ud.st===c&&c&&G.mode==='run'&&Math.abs(G.s-c.stopPos)<400){
@@ -12014,7 +12020,7 @@ if(THA){
 function tha30Go(o){const d=G.door,t=G.doorT,m=tha30Mo();
   if(o.dir==='d'){if(MINI30||!t30S().own||!tha30Swap(true,true))return false;G.door=d;G.doorT=t;FX.toast='切り離し ／ '+SV.name+' '+SV.dest;return true;}
   if(!MINI30||!t30S().keep||G.atStation!==m)return false;const w=G.time;tha30Swap(false,true);const st=G.atStation;G.s=st.stopPos;G.v=0;G.door=d;G.doorT=t;G.time=w;
-  T29.u={L:SV,t:w,a:w-300,tc:w-60};if(typeof CP31!=='undefined'){CP31.st=0;CP31.on=0;}set30('ATC');FX.toast='併結 ／ '+SV.name+' '+SV.dest;return true;}/* ---- the run with a coupled Hayabusa + Komachi starts on the joined page (one page change before the run, none on the way): down from the title of the Tohoku page, up from the title of the Akita page ---- */
+  T29.u={L:SV,t:w,a:w-300,tc:w-60};if(typeof CP31!=='undefined'){CP31.st=0;CP31.on=0;}set30('ATC');cplSnd('done');FX.toast='併結 ／ '+SV.name+' '+SV.dest;return true;}/* ---- the run with a coupled Hayabusa + Komachi starts on the joined page (one page change before the run, none on the way): down from the title of the Tohoku page, up from the title of the Akita page ---- */
 const T30GO={url:'thru_akita.html',home:'tohoku.html',K:'thru30go',key:'thruAkitaApp.v1',st:0,sy:0},T30GY={url:'thru_yama.html',key:'thruYamaApp.v1'};/* T30GY: the page that goes on to Yamagata; sy: it is there */
 const T30YU=new Set([122,124,128,132,138,140,142,144,146,150,154,156]);/* up Tsubasa that go on to Tokyo with a Yamabiko */
 function tha30Send(){const up=UPD&&!!MINI30&&!THA,y=up?MINI30==='E8':!!SV&&SV.type==='H',q=y?T30GY:T30GO;if(THA||!E5A||E7L||EMB||!(y?T30GO.sy:T30GO.st)||!SV||(up?y?SV.type!=='S'||!T30YU.has(num29(SV)):SV.type!=='N'||!m31Pair():UPD||MINI30||SV.cars!==17||SV.type!=='N'&&SV.type!=='H'))return false;
@@ -12206,16 +12212,16 @@ function cp31Lim(K,Sc){const s=K.st;if(s===0)return [Sc-15,999];if(s===1||s===3)
 function cp31Pat(K,Sc,s){const [x,v]=cp31Lim(K,Sc),d=x-s;if(K.st===0&&d>K.BC[0])return 999;return Math.min(v||1,Math.sqrt(7.2*2.6*Math.max(d,0))+(K.st===0?0:.6));}
 function cp31Go(K,n,st,t){K.st=n;K.t=G.time;K.at=G.s;K.log.push([n,+(K.Sc-G.s).toFixed(2),Math.round(G.time*10)/10]);G.needBack=false;G.shortN=0;G.redoN=0;if(t)showToast(t);}
 function cp31Tick(){const K=CP31,C=G.mode==='run'?cp31Cf():null;if(!C){K.st=0;K.V=0;K.on=0;return;}const st=C.st,Sc=K.Sc=C.Sc,d=Sc-G.s;K.on=1;
-  if(K.sv!==SV||K.T!=null&&G.time<K.T-1||d>300&&K.st){K.sv=SV;K.st=0;K.cv=0;K.log=[];K.t=G.time;}K.T=G.time;
+  if(K.sv!==SV||K.T!=null&&G.time<K.T-1||d>300&&K.st){if(K.sv!==SV||K.T!=null&&G.time<K.T-1)K.rt=null;K.sv=SV;K.st=0;K.cv=0;K.log=[];K.t=G.time;}K.T=G.time;
   if(G.atStation===st){if(K.st!==6){K.st=6;K.cv=1;st.stopPos=Sc;delete st.tol218;}K.V=0;return;}
   if(K.st===6||G.stopSt!==st&&d>-5&&d>3000){K.V=0;if(K.st===6)return;}
-  const stand=G.v===0,w=G.time-K.t;st.tol218=[-260,29];/* the words of the page about doors do not fit here: arrive() below speaks */
+  if(d>1600)K.rt=null;else if(d<1500&&K.st<5){if(K.rt==null){K.rt=G.time;cplSnd('open');}K.cv=clamp((G.time-K.rt)/5,0,1);}const stand=G.v===0,w=G.time-K.t;st.tol218=[-260,29];/* the words of the page about doors do not fit here: arrive() below speaks */
   if(K.st===0){st.stopPos=Sc-K.G1;if(d<1500&&!K.say){K.say=1;showToast(C.nm+'に連結　'+K.G1+'m手前で一旦停止');}if(d>1500)K.say=0;if(stand&&d<K.G1+12){cp31Go(K,1,st,'一旦停止　誘導信号を待つ');K.t0=G.time;}}
   else if(K.st===1){st.stopPos=G.s;if(w>K.W1){FX.bell++;cp31Go(K,2,st,'誘導信号 進行　'+K.V2+'km/h以下　'+K.G2+'m手前で停止');}}
   else if(K.st===2){st.stopPos=Sc-K.G2;if(stand&&d<K.G2+1.6){snd29('pip');cp31Go(K,3,st,'停止　連結器を確認');}}
-  else if(K.st===3){st.stopPos=G.s;K.cv=clamp(w/5,0,1);if(w>K.W3){snd29('long');cp31Go(K,4,st,'連結よし　'+K.V4+'km/h以下で前へ');}}
+  else if(K.st===3){st.stopPos=G.s;if(w>K.W3){snd29('long');cp31Go(K,4,st,'連結よし　'+K.V4+'km/h以下で前へ');}}
   else if(K.st===4){st.stopPos=Sc;if((d<=.02||stand&&d<.3)&&G.v*3.6>K.V4+.5){/* too fast at the couplers: emergency brake, back to 3 m, again */K.eb++;G.atcCount++;FX.bell++;K.log.push(['hit',+d.toFixed(2),+(G.v*3.6).toFixed(1)]);G.s=Sc-K.G2;G.v=0;G.cruise=false;G.pn=0;G.bn=5;G.atcEB=false;cp31Go(K,3,st,'接触速度超過　非常ブレーキ　やり直し');}else if(d<=.02||stand&&d<.3){G.s=Sc;G.v=0;G.cruise=false;setPower(0);snd29('clunk');snd29('air');cp31Go(K,5,st,'連結しました');K.cv=1;}}
-  else if(K.st===5){G.s=st.stopPos=Sc;G.v=0;if(w>3){delete st.tol218;st.tol=(st.tol||0)+(G.time-K.t0)+15;K.st=6;arrive(st,0);G.finalAt=0;/* no end card: the run goes on to Tokyo */}}
+  else if(K.st===5){G.s=st.stopPos=Sc;G.v=0;if(w>3){cplSnd('done');delete st.tol218;st.tol=(st.tol||0)+(G.time-K.t0)+15;K.st=6;arrive(st,0);G.finalAt=0;/* no end card: the run goes on to Tokyo */}}
   K.V=K.st===2?K.V2:K.st===4||K.st===3?K.V4:0;if(K.st>0&&K.st<5&&G.ato)atoOff('併結は手動で運転します');
   /* emergency brake of the ATS-P, and in no case nearer than the coupler */
   if(K.st<5&&G.v>0){K.pat=cp31Pat(K,Sc,G.s);if(G.v*3.6>K.pat&&!G.atcEB){G.atcEB=true;G.atcCount++;K.eb++;FX.bell++;G.cruise=false;K.log.push(['eb',+d.toFixed(2),+(G.v*3.6).toFixed(1)]);FX.toast='ATS-P 非常ブレーキ';}
@@ -18452,8 +18458,8 @@ if(E5A){
     miniHide(S,'E4');const P=[X.psd?X.po:0,X.psd||null],m1=X.dn?1:2,mz=X.dn?0:1;   /* mRear: 1 = the last car shows tail lamps */
     S.mRear=mz;miniPlace(S,A,s0-q*(W?W.da:0),f,q,m1,...(W&&W.da>1?[0,null]:P));if(W&&!W.a){for(const k of A.cars)k.gp.visible=false;}const z=A.cars[7];
     if(m16===16){if(!W||W.j){for(const m of z.lamp)m.material=A.M.MT.off;for(const m of z.tail)m.material=A.M.MT.off;for(const m of z.ref)m.onBeforeRender=()=>{const r=A.M.MT.ref;r.emissive.setRGB(0,0,0);r.uniformsNeedUpdate=true;};z.le=9;z.lel=0;A.sp[2].visible=A.sp[3].visible=false;}
-      let B=S.mini.E4b;if(!B){B=S.mini.E4b=kitSet(S,'E4');B.e34b=1;const M=B.M;B.M=Object.create(M,{mk:{get:()=>e34Mb(M)}});}S.cpv=!W||W.j||W.db<8&&W.a&&W.da<30?1:0;miniPlace(S,B,s0+q*(E34L+E34G+(W?W.db:0)),f,q,W&&!W.j&&W.da>1?m1:0,...(W&&W.db>0?[0,null]:P));S.cpv=0;e34Cv(B.cars[7],0);if(W&&!W.b){for(const k of B.cars)k.gp.visible=false;}}
-    e34Cv(z,W?(W.j||W.db<8&&W.da<30&&W.b?1:0):n===16?1:0);return true;})(e7Put);
+      let B=S.mini.E4b;if(!B){B=S.mini.E4b=kitSet(S,'E4');B.e34b=1;const M=B.M;B.M=Object.create(M,{mk:{get:()=>e34Mb(M)}});}S.cpv=!W||W.j||W.db<8&&W.a&&W.da<30?1:e34Op(S);miniPlace(S,B,s0+q*(E34L+E34G+(W?W.db:0)),f,q,W&&!W.j&&W.da>1?m1:0,...(W&&W.db>0?[0,null]:P));S.cpv=0;e34Cv(B.cars[7],0);if(W&&!W.b){for(const k of B.cars)k.gp.visible=false;}}
+    e34Cv(z,W?(W.j||W.db<8&&W.da<30&&W.b?1:e34Op(S)):n===16?1:0);return true;})(e7Put);
 }
 /* ---- the E3 in place of the E8 on the Yamagata page (msl_yam.js / ats30.js place the train; only the model of the number is another one) */
 const e34K=k=>E34.k&&k==='E8'?'E3':k;
@@ -18461,6 +18467,8 @@ if(E5A&&(MNL||YJ)){miniLoad=(o=>k=>o(e34K(k)))(miniLoad);miniSet=(o=>(S,k)=>o(S,
   e7Put=(o=>function(S,...z){const L=S===OWN?SV:S.lab;E34.k=!!L&&L.type!=='L'&&e34M(L)==='E3';try{return o(S,...z);}finally{E34.k=false;}})(e7Put);
   /* places of the queues: the end cars of the E3 have their door elsewhere (car 11 -5.61, car 17 9.51 instead of .88 / -.88) */
   if(typeof gate30==='function')gate30=(o=>function(sp){const L=o(sp),a=L.find(q=>q.n[0]===11),b=L.find(q=>q.n[0]===17);if(!e34E3()||!a||!b)return L;const d=a.s>b.s?1:-1;a.s-=6.49*d;b.s+=10.39*d;return L.sort((p,q)=>p.s-q.s);})(gate30);}
+/* opening of the covers while the other set comes: from 15 s after the arrival, 5 s */
+function e34Op(S){const Z=E34.sp;return S===OWN&&UPD&&Z&&!Z.st&&Z.ta!=null&&Z.L===SV?clamp((G.time-Z.ta-15)/5,0,1):0;}
 /* coupler cover of car 8 (car 1 has the one of the kit) */
 function e34Cv(c,f){c.cvv=0;if(c.e34cv===f)return;c.e34cv=f;for(const a of c.cv)kitAn(a,f);}
 /* number plates 9 - 16 of the second set: the plates of the kit with a picture of their own (same dots) */
@@ -18531,6 +18539,7 @@ setInterval(()=>{try{ownAhead();}catch(e){}},1000);
 function e34Tick(){const L=SV,y=e34Y(L);if(!y||G.mode!=='run'){E34.sp=null;return;}
   let Z=E34.sp;if(!Z||Z.L!==L||G.time<Z.t-1)Z=E34.sp={L,ta:null,tc:null,st:0};Z.t=G.time;const p=G.s-y.stopPos;
   if(p<-60)Z.ta=Z.tc=null;else if(Z.ta==null&&p<60&&G.atStation===y&&G.v<.3&&G.door!=='opening'){const q=G.record[y.key];Z.st=q&&q.arr!=null?0:1;Z.ta=G.time;if(UPD)Z.tc=Z.st?G.time-1:G.time+120;}
+  if(UPD&&!Z.st&&Z.ta!=null&&p<80){if(!Z.s1&&G.time>=Z.ta+15&&G.time<Z.ta+25){Z.s1=1;cplSnd('open');}if(!Z.s2&&G.time>=Z.tc+2&&G.time<Z.tc+8){Z.s2=1;cplSnd('done');}}
   const done=p>250||Z.ta!=null&&(p>80||(UPD?G.time>=Z.tc:G.time-Z.ta>=45||Z.st&&G.time>=y.dep-20)),n=(UPD?done:!done)?16:8;
   if(n!==L.e4o){const first=!L.e4o;L.e4o=n;L.cars=n;if(!UPD&&n===8&&PAXCAR>7){PAXCAR-=8;WK.seat=null;if(curView()==='pax')setView('pax');}
     if(!first&&(UPD?n===16:n===8)){showToast(UPD?'併結 ／ Maxたにがわと連結しました。ここから16両':'分割 ／ Maxたにがわ（1～8号車）は越後湯沢に残ります');try{snd29('clunk');snd29('air');}catch(e){}}}
