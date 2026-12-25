@@ -1721,7 +1721,7 @@ function applyService(id){if(THA)tha30Own(id);
   ST.forEach(s=>{s.stop=false;s.ope=0;s.arr=s.dep=null;s.out=s.i>sv.last||s.i<sv.stops[0].i;});
   for(const q of sv.stops){ST[q.i].stop=!(sv.x279&&q.i===sv.last&&thru279(ST[q.i]));ST[q.i].ope=q.ope||0;}ST.forEach(st=>{ownTrk(sv,st);st.upw=null;});
   ftab220();Z.length=0;for(const z of Z0)Z.push(sv.x279?zp279(z):E5A?zl7(z29(z,sv),sv):z);
-  for(const q of sv.stops){const st=ST[q.i];if(st.cfg.ox&&q.dep!=null){const e=!TOHOKU&&st.cfg.ox>=4&&st.cfg.up===4.2?st.km*1000+XO1:E5A?st.km*1000+PT415:st.stopPos+215;Z.push({start:st.stopPos-5,end:e,limit:ENTRY,releaseAt:e+(E5A?tailPt(sv,st.i):TLEN)+5});}}
+  for(const q of sv.stops){const st=ST[q.i];if(st.cfg.ox&&q.dep!=null){const e=UPD&&st.key==='fukushima'&&st.cfg.up===4.9&&st.cfg.ox>5.4?st.km*1000+753:!TOHOKU&&st.cfg.ox>=4&&st.cfg.up===4.2?st.km*1000+XO1:E5A?st.km*1000+PT415:st.stopPos+215;Z.push({start:st.stopPos-5,end:e,limit:ENTRY,releaseAt:e+(E5A?tailPt(sv,st.i):TLEN)+5});}}
   if(E5A)dep70(sv);if(typeof snowOn==='function')snowZ();   // 副本線から本線へ出る分岐
   if(sv.x279&&ST[sv.last].key==='shinosaka'&&!SANYO){const x=ST[sv.last].stopPos;Z.push({start:x-450,end:x+5000,limit:ENTRY,releaseAt:x+5000+TLEN});}   /* v279: 70 through Shin-Osaka, as in the data of the Sanyo line */
   Z.sort((a,b)=>a.start-b.start);
@@ -1802,7 +1802,7 @@ const TURNOUT={nagoya:1,kyoto:1,shinosaka:1},SIGSTEP=[30,70,120,170,230,255,270]
    時刻表どおりに走る。駅に停車中の列車は副本線(またはもう1本のホーム線)にいるので本線をふさがない。
    本線上の先行列車の後ろの閉そく境界までが、自列車のATCの停止パターンになる。 */
 const TRF={list:[],block:null,vis:[]};
-const plat=s=>{const st=stationNear(s,XO1);return st&&st.stop&&st.cfg.ox?latP(st,st.cfg.ox,s):0;};      // 自列車の横位置(副本線に入る駅)
+const plat=s=>{const st=stationNear(s,XO1+220);return st&&st.stop&&st.cfg.ox?latP(st,st.cfg.ox,s):0;};      // 自列車の横位置(副本線に入る駅)
 const offLat=st=>st.cfg.sx||st.cfg.alt||0;
 function trafficInit(){
   TRF.list=[];TRF.block=null;G.ev=null;G.evLoss=0;
@@ -8242,7 +8242,7 @@ async function kitMarks(M){const k=M.k,full=k==='E3'||k==='E4'/* E7 / E8: number
       for(const s of [1,-1]){const b=P.length/3;let ok=true;const O=[];for(let v=0;v<=nv;v++)for(let u=0;u<=nu;u++){const y=q.y-q.h/2+q.h*v/nv,z=q.z-s*(u/nu-.5)*q.w;let x=sh(i,s,y,z);if(!x)ok=false;O.push([x,y,z,u/nu,v/nv]);}
         if(q.led&&O.length){/* flat: the two rows as seen at the ends (the box behind them is set in) */for(let v=0;v<=nv;v++){let m=0;for(let u=0;u<=nu;u++)m=Math.max(m,O[v*(nu+1)+u][0]);for(let u=0;u<=nu;u++)O[v*(nu+1)+u][0]=m||led.x;}ok=true;/* the model's box stands proud of the shell at mid height: move the whole plate out until nothing of it pokes through */let d=0;for(let j=0;j<=12;j++){const f=j/12,y=q.y-q.h/2+q.h*f;for(let e=0;e<=24;e++)d=Math.max(d,sh(i,s,y,q.z-(e/24-.5)*q.w)-(O[0][0]*(1-f)+O[nv*(nu+1)][0]*f));}for(const o of O)o[0]+=d;}
         if(!ok){(K.miss=K.miss||[]).push([c.no,s,+q.z.toFixed(2),+q.y.toFixed(2)]);const m=Math.max(...O.map(o=>o[0]));if(!m)continue;for(const o of O)if(!o[0])o[0]=m;}
-        for(const [x,y,z,u,v] of O){P.push(s*(x+.0035),y,z);N.push(s,0,0);if(q.led)U.push(u,v);else U.push((r[0]+r[2]*u)/W,1-(r[1]+r[3]*(1-v))/H);}
+        for(const [x,y,z,u,v] of O){P.push(s*(x+(q.led?.015:.0035)),y,z);/* side display: well clear of the pointed box of the E4 body, so it cannot show through at a distance */N.push(s,0,0);if(q.led)U.push(u,v);else U.push((r[0]+r[2]*u)/W,1-(r[1]+r[3]*(1-v))/H);}
         for(let v=0;v<nv;v++)for(let u=0;u<nu;u++){const a=b+v*(nu+1)+u;I.push(a,a+1,a+nu+2,a,a+nu+2,a+nu+1);}}});
     const mg=([P,N,U,I])=>{if(!P.length)return null;const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));e.setIndex(I);e.computeVertexNormals();e.computeBoundingSphere();return e;};
     K.geo[c.no]=[mg(B[0]),mg(B[1]),mg(B[2])];}
@@ -12377,6 +12377,44 @@ const fk25Mk=(j2,MNL)=>{   /* j2: the second Fukushima of the joined page; MNL a
 const FK25=fk25Mk(false,MNL),FK26=YJ?fk25Mk(true,false):null;
 function fkWide(s,sd){return !!FK25&&FK25.wide(s,sd)||!!FK26&&FK26.wide(s,sd);}
 if(FK25&&typeof mor31W==='function')mor31W=(o=>(s,sd)=>o(s,sd)||!!sd&&fkWide(s,sd))(mor31W);   /* its places in the wall code of the page serve here, too */
+/* Fukushima, trains of the up direction on tracks 14 / 13 (the coupled Yamabiko + Tsubasa; all of them until 2027-03-13).
+   They leave by the ladder of 13 / 14 onto the DOWN main, run on it the wrong way, and take a crossover to the up main further toward Tokyo (JR East diagram shown by the user);
+   the Yamabiko from Sendai comes in by a crossover north of the station. Places (m from the platform middle) from the OpenStreetMap crossovers of this project (w/fukushima/data/osm_fk.json):
+   south: used one 616 - 753, the other one of the pair (up main -> down main toward Tokyo) 439 - 595; north 431 - 520. */
+const FKX={A:[616,753],B:[439,595],N:[431,520]};
+const fkx=st=>st.key==='fukushima'&&st.cfg.up===4.9,fkSm=(d,q)=>{const u=clamp((d-q[0])/(q[1]-q[0]),0,1);return u*u*(3-2*u);},fkT=d=>{const t=d<215?1:clamp(1-(d-215)/200,0,1);return t*t*(3-2*t);};
+/* lateral (down main 0, up main 4.2) of such a train on a down page; o = its station track (< 0) */
+function fkUpO(st,o,s){const n=(s-st.km*1000)*(UPD?-1:1),d=Math.abs(n);if(d<415)return o*fkT(d);if(n<0)return 4.2*fkSm(d,FKX.A);return st.sB?0:4.2*fkSm(d,FKX.N);}
+/* up page: own main 0 = the up main, the down main 4.2; X = its station track (> the down main) */
+latP=(o=>function(st,X,s){if(UPD&&X>5.4&&fkx(st)){const n=st.km*1000-s,d=Math.abs(n);if(!(st.sB&&n>0))return d<415?4.2+(X-4.2)*fkT(d):4.2*(1-fkSm(d,n<0?FKX.A:FKX.N));}return o(st,X,s);})(latP);
+/* rails of the three crossovers */
+{const o=window.akTracks;window.akTracks=(a,b,t)=>{if(o)o(a,b,t);for(const st of ST){if(!fkx(st))continue;const Sm=st.km*1000,DR=UPD?-1:1,na=(a-Sm)*DR,nb=(b-Sm)*DR,lo=Math.min(na,nb),hi=Math.max(na,nb),pg=v=>UPD?4.2-v:v;
+  for(const [q,sd,f] of [[FKX.A,-1,d=>4.2*fkSm(d,FKX.A)],[FKX.B,-1,d=>4.2*(1-fkSm(d,FKX.B))],[FKX.N,1,d=>4.2*fkSm(d,FKX.N)]]){if(sd>0&&st.sB)continue;const l=sd>0?q[0]:-q[1],h=sd>0?q[1]:-q[0];if(hi<=l||lo>=h)continue;const x=pg(f(Math.abs(na))),y=pg(f(Math.abs(nb)));if(!t.some(v=>Math.abs(v[0]-x)<.35&&Math.abs(v[1]-y)<.35))t.push([x,y]);}}};}
+/* interlocking for the wrong-direction run (2026-12-25): while an up train's route over the down main is set or occupied, down trains stop short of it, and the up train does not get the route while a down train is in it.
+   n = metres north of the station centre. S = crossovers and ladder south (up train leaving), N = north (up train arriving). Section ends and braking margin are estimates. */
+const FKC={S:[-753,-300],N:[360,520]};
+function fkTrains(st){const Sm=st.km*1000,DR=UPD?-1:1,A=[],t=G.time,ph=X=>X.dw>=0?(X.S[X.dw].st===st?'dwell':null):X.S[X.k+1]&&X.S[X.k+1].st===st?'arr':X.S[X.k].st===st?'dep':null;
+  A.push({id:'own',up:UPD,h:(G.s-Sm)*DR,len:TL29(),v:G.v,user:UPD&&myLat(st)>5.4,ph:G.atStation===st?'dwell':G.stopSt===st?'arr':'dep',td:G.depTime});
+  for(const tr of TRF.list){let p=tr.on?ph(tr):null,s=tr.s,v=tr.v,td=tr.td;if(!tr.on){const q=tr.S[0];if(tr.fin||q.st!==st||q.dep==null||t<q.dep-60)continue;p='dwell';s=q.s;v=0;td=q.dep;}
+    A.push({id:tr,up:UPD,h:(s-Sm)*DR,len:tl29(tr),v:v||0,user:UPD&&!!p&&lane268(tr,st)>5.4,ph:p,td});}
+  if(typeof T29!=='undefined'&&T29.act)for(const X of T29.act){const p=ph(X);A.push({id:X,up:!UPD,h:(-X.x-Sm)*DR,len:X.t,v:X.v||0,user:!UPD&&!!p&&lan29(X,st)<-.5,ph:p,td:X.td});}
+  return A;}
+function fkUpd(){const t=G.time;for(const st of ST){if(!fkx(st))continue;if(Math.abs(G.s-st.km*1000)>60000){st.fkI=null;continue;}
+  const L=fkTrains(st),I=st.fkI||{S:new Set(),N:new Set()},up=new Map(),dn=[];st.fkI=I;
+  for(const z of ['S','N']){if(z==='N'&&st.sB)continue;const [a,b]=FKC[z],busy=L.some(q=>!q.up&&q.h-q.len<b&&(q.h>a-30||q.v>1&&q.h>a-50-q.v*q.v-150)),H=new Set();
+    for(const q of L){if(!q.up||!q.user)continue;
+      const want=z==='S'?(q.ph==='dwell'?q.td!=null&&q.td-t<60:q.ph==='dep'&&q.h<=215&&q.h+q.len>a-20):q.ph==='arr'&&q.h+q.len>300&&q.h<b+500+Math.max(2500,q.v*q.v*1.2);
+      if(!want)continue;if(I[z].has(q.id)||!busy&&(z==='N'||q.ph==='dwell'))H.add(q.id);
+      else if(z==='N')up.set(q.id,Math.min(q.h,b+50));else if(q.ph==='dwell')up.set(q.id,q.h);}
+    I[z]=H;if(H.size)dn.push(a-50);}
+  st.fkUp=up;st.fkDn=dn;}}
+/* how far (s) the head of a train of our direction may go; id = 'own' or the train */
+function fkLim(id,s){let b=1e12;for(const st of ST){if(!st.fkI)continue;const Sm=st.km*1000;if(UPD){const n=st.fkUp.get(id);if(n!=null)b=Math.min(b,Sm-n);}else for(const n of st.fkDn)if(s-Sm<=n+20)b=Math.min(b,Sm+n);}return b;}
+if(typeof ahead29==='function'){
+  ahead268=(o=>function(tr,s,...z){return Math.min(o(tr,s,...z),fkLim(tr,s));})(ahead268);
+  ahead29=(o=>function(X){const r=o(X);let b=r[0];for(const st of ST){if(!st.fkI)continue;const Sm=st.km*1000;if(UPD){for(const n of st.fkDn)if(X.x+Sm<=n+20)b=Math.min(b,n-Sm);}else{const n=st.fkUp.get(X);if(n!=null)b=Math.min(b,-Sm-n);}}return b<r[0]?[b,r[1],r[2]]:r;})(ahead29);
+  trafficTick=(o=>function(dt){o(dt);fkUpd();const b=fkLim('own',G.s);if(b<1e11){const d=b-G.s;if(!TRF.block||TRF.block.d>d)TRF.block={tr:{name:'逆線運転の進路',s:G.s+d+50,v:0,S:[],dw:-1,k:0},d,gap:d+50};}})(trafficTick);
+}
 window.__fk=FK25;
 
 /* 2026-12-25 (user: the signalling of the conventional-line sections on the BVE basis, like the real train). Basis: the ATS-P of the E233-3000 data for BVE (read-me: the brake that ATS-P put in stays until the driver
@@ -14034,7 +14072,7 @@ function upwPlan(st){if(st.upw)return st.upw;const U0=opx271(st.name),c=st.cfg,o
 function upwPlace(st,s){const c=st.km*1000,t=G.time-DAY270(),R=[null,null,null];OTD.st=st;OTD.L.length=0;UPW.on.length=0;for(const q of upwPlan(st))if(t>q.a-115&&t<q.dep+170){const k=E5A&&R[q.k]?R.indexOf(null):q.k;if(k>=0)R[k]=q;}
   for(let k=0;k<PK.length;k++){const q=R[k],set=PK[k];let on=!!q,d=0,v=0,o=0,g5=null;
     if(q){const w=t<q.a||t>q.dep?way271(q,t,c-200):null;if(t<q.a){[d,v]=w||upwRun(q.a-t,.62);if(d>2600||UPD&&st.i===ST.length-1)on=false;}else if(t>q.dep){[d,v]=w||upwRun(t-q.dep,.72);if(!w)d=-d;if(d<-4800)on=false;}else [o,g5]=od252(st,q.x,t,q.a,q.dep,12);}
-    if(q&&q.fr){const z=TRF.list.find(z=>z.svc===q.fr);if(z)q.t277=z;q.fr=null;}/* Tokyo: the train that came in on this track is the one that leaves */if(q)set.ty=n7Ty(q);const lo=c-200+d+(st.sh5||0),lf=x=>{const sd=stDiv(x),at=q&&sd&&sd[0]===st;if(MNS(st.km*1000)){const u=upLatAt(x);if(!at)return u;return Math.abs(st.cfg.up-4.2)>.05?u+(q.x-st.cfg.up)*sd[1]:Math.abs(u)<.05?u:4.2+(q.x-4.2)*sd[1];}return at?4.2+(q.x-4.2)*sd[1]:4.2;};if(lo+410<s-700)on=false;
+    if(q&&q.fr){const z=TRF.list.find(z=>z.svc===q.fr);if(z)q.t277=z;q.fr=null;}/* Tokyo: the train that came in on this track is the one that leaves */if(q)set.ty=n7Ty(q);const lo=c-200+d+(st.sh5||0),lf=x=>{if(!UPD&&q&&q.x<-.5&&fkx(st))return fkUpO(st,q.x,x);const sd=stDiv(x),at=q&&sd&&sd[0]===st;if(MNS(st.km*1000)){const u=upLatAt(x);if(!at)return u;return Math.abs(st.cfg.up-4.2)>.05?u+(q.x-st.cfg.up)*sd[1]:Math.abs(u)<.05?u:4.2+(q.x-4.2)*sd[1];}return at?4.2+(q.x-4.2)*sd[1]:4.2;};if(lo+410<s-700)on=false;
     placeTrain(set,lo,lf,on,false,false,q&&q.lab);
     const pm=i=>{pathAt(lo+12.5+i*25);const l=lf(lo+12.5+i*25);_m.makeRotationY(Math.PI-_p.th);_m.setPosition(_p.x+Math.cos(_p.th)*l-cam.x,_p.y-cam.y,_p.z+Math.sin(_p.th)*l-cam.z);return _m;};
     doorsSet(set,on?o:0,q?platSide(st,q.x):0,pm,i=>NCAR-i);if(on&&d===0)OTD.L.push([q.x,o,set.ty,g5]);
