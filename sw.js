@@ -18,8 +18,11 @@ async function part(r, range) {   /* a piece of a kept file (audio and video ask
 }
 async function own(req, e) {
   const key = req.url.split(/[?#]/)[0], k = key === BASE ? BASE + 'index.html' : key, c = await caches.open(FC), range = req.headers.get('range');
-  const net = fetch(req).then(r => {
-    if (req.method === 'GET' && r.status === 200 && !range) { const w = c.put(k, r.clone()).catch(() => { }); try { e.waitUntil(w); } catch (_) { } }
+  const net = fetch(req).then(async r => {
+    if (req.method === 'GET' && r.status === 200 && !range) {
+      const h = await c.match(k, { ignoreVary: true }).catch(() => null), tag = x => x.headers.get('etag') || x.headers.get('last-modified');
+      if (!(h && tag(r) && tag(h) === tag(r))) { const w = c.put(k, r.clone()).catch(() => { }); try { e.waitUntil(w); } catch (_) { } }
+    }
     return r;
   });
   const kept = async () => {
