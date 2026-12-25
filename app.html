@@ -658,7 +658,7 @@ im('ttl/line.webp',i=>{const q=document.createElement('canvas'),w=q.width=i.widt
 load();
 addEventListener('resize',()=>{dirty=true;kick();});document.addEventListener('visibilitychange',()=>{dirty=true;kick();});if(window.ResizeObserver)new ResizeObserver(()=>{dirty=true;kick();}).observe(R);kick();
 /* free / load: during a run the pictures (about 60 MB decoded) are given back */
-return {free(){jp=ln=null;W=0;B.width=B.height=C.width=C.height=1;},load,to(n,ms){nm=n;if(!size()){V=null;W=0;return;}const g=fit(n);if(still||!ms){V=g;A=null;}else A={t:performance.now(),d:ms,f:V,g};dirty=true;kick();},
+return {free(){if(ln)ln.width=ln.height=0;jp=ln=null;W=0;B.width=B.height=C.width=C.height=1;},load,to(n,ms){nm=n;if(!size()){V=null;W=0;return;}const g=fit(n);if(still||!ms){V=g;A=null;}else A={t:performance.now(),d:ms,f:V,g};dirty=true;kick();},
   live(v){live=v;tl=0;dirty=true;kick();},hl(l){if(hl!==l){hl=l;dirty=true;kick();}},busy:()=>!!A,name:()=>nm,kick(){dirty=true;W=0;kick();},
   hit(x,y){if(!V)return null;let r=null,m=30;for(const l in LN)for(const q of LN[l].X){const d=Math.hypot((q[0]-V.x)*V.k+W/2-x,(V.y-q[1])*V.k+H/2-y);if(d<m){m=d;r=l;}}return r;}};
 })();
@@ -754,7 +754,7 @@ THREE.ColorManagement.enabled=false;   /* colours in this file are handled by ha
 window.THREE=THREE;
 /* optional: Google Photorealistic 3D Tiles. Loaded only when asked for, so the simulator still runs if these files cannot be fetched */
 window.loadTilesLib=async()=>{const [a,b,c]=await Promise.all([import("3d-tiles-renderer"),import("3d-tiles-renderer/plugins"),import("three/addons/loaders/DRACOLoader.js")]);return {TilesRenderer:a.TilesRenderer,GoogleCloudAuthPlugin:b.GoogleCloudAuthPlugin,GLTFExtensionsPlugin:b.GLTFExtensionsPlugin,TileCompressionPlugin:b.TileCompressionPlugin,TilesFadePlugin:b.TilesFadePlugin,DRACOLoader:c.DRACOLoader};};
-if(window.__ldp)await window.__ldp;for(const el of document.querySelectorAll("script.simMain")){const s=document.createElement("script");s.textContent=el.textContent;document.body.appendChild(s);}
+if(window.__ldp)await window.__ldp;for(const el of document.querySelectorAll("script.simMain")){const s=document.createElement("script");s.textContent=el.textContent;el.textContent='';document.body.appendChild(s);s.textContent='';}
 </script>
 <script type="text/plain" class="simMain">
 const ROUTE = window.__LD.route;
@@ -6310,7 +6310,7 @@ function floor30(st,q,cr,g,at3){const o=F30[q.key];if(!f30On(q.key))return;
     if(AR)for(const [k,dx] of [[0,-1.15],[1,1.15]])for(const q of [0,1])put(AR[(k+q)%2],a.x+dx,o.arr+dz+(q?5:0),0,q?-1:1,null,null,.002*q);
     if(MID&&j===cr.arr.findIndex(e=>e.info)){const F=a.info.fixtures.filter(f=>f.kind!=='ev').map(f=>f.z).sort((p,r)=>p-r)[0];if(F!=null)MID.forEach((e,k)=>put(e,a.x,F+dz-9.6-k*.56,-1,0));}}
   if(!pos.length)return;const B=new THREE.BufferGeometry(),N=new Float32Array(pos.length);for(let i=1;i<N.length;i+=3)N[i]=1;B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.frustumCulled=false;e.name='floor30';g.add(e);}
+  const map=new THREE.CanvasTexture(cv);map.onUpdate=()=>{map.onUpdate=null;cv.width=cv.height=1;};map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.frustumCulled=false;e.name='floor30';g.add(e);}
 /* sta_south: stations Omiya, Utsunomiya, Koriyama, Fukushima, Oyama, Nasu-Shiobara, Shin-Shirakawa (worker south, 2026-12-24)
    after platform photos (looked at only, sizes by eye); photo pages are listed in w/south/log.md */
 
@@ -11694,7 +11694,7 @@ function floor31(st,q,cr,g,at3){
   if(q.key==='morioka'&&own&&!e7){const ev=F.length?Math.min(...F.map(f=>f.z))+dz:dz;for(const [k,e] of [mor(11,17,1),mor(1,10,0)].entries())put(e,a.x+(k?1:-1)*Math.min(1.25,a.w/2-1.6),ev-11,0,k?1:-1,null,null,.002);}
  }
  if(!pos.length)return;const B=new THREE.BufferGeometry(),N=new Float32Array(pos.length);for(let i=1;i<N.length;i+=3)N[i]=1;B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
- const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.name='floor31';g.add(e);
+ const map=new THREE.CanvasTexture(cv);map.onUpdate=()=>{map.onUpdate=null;cv.width=cv.height=1;};map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.name='floor31';g.add(e);
 }
 {const f30=floor30;floor30=function(st,q,cr,g,at3){const o=F30[q.key];if(!(o&&o.ext))f30(st,q,cr,g,at3);try{floor31(st,q,cr,g,at3);}catch(e){console.error('floor31 '+e.stack);}};}
 /* ---- Oyama, platform of track 1: red-brown brick round the stairs and the escalator, and the banner on the track side of the escalator's wall
@@ -12570,6 +12570,59 @@ function snow2Off(){SN2.spr=0;if(SN2.lump2)SN2.lump2.visible=false;if(SN2.w){SN2
 window.__sn2=()=>[+SN2.spr.toFixed(2),SN2.w?SN2.w.count:-1,SN2.pipe?SN2.pipe.count:-1,SN2.st,SN2.lump?SN2.lump.count:0,+(SN2.hot||0).toFixed(2),SN2.side];
 window.__sn2k=k=>(ST.find(q=>q.key===k)||{}).km;window.__sn2f=()=>{const s=SV.stops[0];return [ST[s.i].key,SV.id,SV.stops.map(q=>ST[q.i].key).join(' ')];};
 window.__sn2o=()=>{const q=ST.find(t=>t.key==='ogama');return [q.stop,q.ope,Math.round(q.stopPos),q.arr,q.dep,+(SN2.hot||0).toFixed(2),Math.round(SN2.jt||0),G.door,G.atStation&&G.atStation.key,G.stopSt&&G.stopSt.key];};
+
+/* airjet (2026-12-25): compressed-air jet snow clearing at the points of the Akita line stations (developed by the JR East Akita branch, at Omagari and other stations:
+   https://www.jreast.co.jp/akita/press/pdf/20160115-8.pdf ). Air blows the snow off the moving rails. Snow days only. Which stations have it, the shape, the sizes and the
+   timing (short puffs while a train comes near) are estimates. The places are the blade tips buildChunk drew (pt30Map, frog = 0). */
+var AJ={M:null,P:null,o:null,L:[],key:'',next:0,amp:0};
+function ajTips(s0){const M=pt30Map(),tips=[],frogs=[];
+  for(let i=Math.floor((s0-250-S0)/CH);i<=Math.floor((s0+700-S0)/CH);i++)for(const q of M.get(i)||[])(q[3]?frogs:tips).push(q);
+  tips.sort((a,b)=>Math.abs(a[0]-s0)-Math.abs(b[0]-s0));
+  const out=[];for(const q of tips){const z=q[0];if(out.length>=4)break;
+    if(!snwMini(z)||inR(TUN,z)||out.some(p=>Math.abs(p.s-z)<25)||!ST.some(t=>t.key&&aks30(t.key)&&Math.abs(z-t.km*1000)<900))continue;
+    let f=null;for(const g of frogs)if(Math.abs(g[0]-z)<60&&(!f||Math.abs(g[0]-z)<Math.abs(f[0]-z)))f=g;
+    const lat=(q[1]+q[2])/2,dir=f&&f[0]<z?-1:1,side=f?-Math.sign((f[1]+f[2])/2-lat)||1:1;out.push({s:z,lat,dir,side});}
+  return out;}
+function ajBuild(){
+  /* local +z = from the blade tip towards the frog, x across the track (the cabinet on +x) */
+  const list=[[.07,.07,8,-1.08,.07,4,0x30363c],[.07,.07,8,1.08,.07,4,0x30363c],[2.23,.07,.07,0,-.16,-.35,0x30363c],[1.5,.07,.07,1.8,-.16,-.35,0x30363c],
+    [.85,1.05,.6,2.75,.27,-.6,0xc3cacf],[.9,.07,.66,2.75,.83,-.6,0x8d959b],[.42,.42,1.3,2.75,.0,.7,0x4f7f9c]];
+  for(const x of [-1,1])for(let z=.4;z<8;z+=1.5)list.push([.2,.1,.12,x*.99,.09,z,0xc9a24a]);
+  AJ.M=s2inst(s2geo(list),4,s2mat(0x101214));
+  const n=4*90,g=new THREE.BufferGeometry(),v=new Float32Array(n*3),r=new Float32Array(n*4);
+  for(let i=0;i<n;i++){r[i*4]=Math.floor(i/90);for(let k=1;k<4;k++)r[i*4+k]=Math.random();}
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('vel',new THREE.BufferAttribute(v,3));g.setAttribute('r',new THREE.BufferAttribute(r,4));
+  const m=new THREE.ShaderMaterial({uniforms:{uB:{value:new THREE.Vector4(-1,-1,-1,-1)},uPx:{value:600},uL:{value:1}},transparent:true,depthWrite:false,fog:false,
+    vertexShader:'attribute vec3 vel;attribute vec4 r;uniform vec4 uB;uniform float uPx;varying float vA;void main(){float b=r.x<.5?uB.x:r.x<1.5?uB.y:r.x<2.5?uB.z:uB.w;float age=b-r.y*.55;float on=step(0.,b)*step(0.,age)*step(age,.8);'+
+      'vec3 p=position+vel*age*(1.-.4*age);p.y-=.5*age*age;vA=on*(1.-age/.8)*(.55+.4*r.z);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=on*clamp((.18+age*(.9+r.w*.6))*uPx/max(1.,-mv.z),1.5,64.);}',
+    fragmentShader:'uniform float uL;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=vA*smoothstep(.5,.1,d);if(a<.01)discard;gl_FragColor=vec4(vec3(.93,.96,1.)*uL,a);}'});
+  AJ.P=new THREE.Points(g,m);AJ.P.frustumCulled=false;AJ.P.layers.set(5);AJ.P.visible=false;scene.add(AJ.P);}
+function ajPlace(L){const o={x:0,y:0,z:0};pathAt(L[0].s,_s2p);o.x=_s2p.x;o.y=_s2p.y;o.z=_s2p.z;AJ.o=o;
+  const g=AJ.P.geometry,P=g.attributes.position,V=g.attributes.vel,R4=g.attributes.r;
+  L.forEach((q,i)=>{pathAt(q.s,_s2p);const ry=Math.PI-_s2p.th+(q.dir<0?Math.PI:0);
+    /* local +x is left of the running direction for dir = 1, right for dir = -1 */
+    const flip=q.side*(q.dir<0?1:-1)<0;s2put(AJ.M,i,o,q.s,q.lat,0,ry+(flip?Math.PI:0),0);
+    if(flip){const s2=q.s+q.dir*8;pathAt(s2,_s2p);s2put(AJ.M,i,o,s2,q.lat,0,Math.PI-_s2p.th+(q.dir<0?0:Math.PI),0);}
+    for(let k=0;k<90;k++){const j=i*90+k,side=k&1?1:-1,z=q.s+q.dir*(.4+1.5*((k>>1)%6));pathAt(z,_s2p);const c=Math.cos(_s2p.th),n=Math.sin(_s2p.th),l=q.lat+side*.95;
+      P.setXYZ(j,_s2p.x+c*l-o.x,_s2p.y+.14-o.y,_s2p.z+n*l-o.z);
+      /* across the rail and out, a little up */
+      const a=-side*(1.2+3.2*Math.random()),u=(Math.random()-.5)*1.6;V.setXYZ(j,c*a+n*u,.5+1.8*Math.random(),n*a-c*u);}});
+  AJ.M.count=L.length;AJ.M.instanceMatrix.needsUpdate=true;P.needsUpdate=V.needsUpdate=true;g.setDrawRange(0,L.length*90);}
+function ajFrame(){const on=snowOn()&&G.mode==='run'&&/aki/i.test((SYD&&SYD.key)||'');
+  if(!on){if(AJ.M){AJ.M.visible=AJ.P.visible=false;}AJ.key='';AJ.L=[];AJ.next=0;return;}
+  const now=performance.now()/1000,s0=G.s;
+  if(now>AJ.next||Math.abs(s0-(AJ.at||0))>100){AJ.next=now+.5;AJ.at=s0;const L=ajTips(s0),key=L.map(q=>q.s.toFixed(0)+':'+q.lat.toFixed(1)).join();
+    if(key!==AJ.key){if(!AJ.M)ajBuild();AJ.key=key;AJ.L=L;if(L.length)ajPlace(L);}}
+  if(!AJ.M)return;const o=AJ.o;if(!AJ.L.length){AJ.M.visible=AJ.P.visible=false;return;}
+  AJ.M.position.set(o.x-cam.x,o.y-cam.y,o.z-cam.z);AJ.M.visible=true;AJ.P.position.copy(AJ.M.position);
+  /* puffs: while the train runs towards the point, .8 s every 1.6 s */
+  const B=AJ.P.material.uniforms.uB.value,b=[-1,-1,-1,-1];let any=false;
+  AJ.L.forEach((q,i)=>{const d=q.s-s0;if(d>10&&d<380&&G.v>.5){b[i]=(now+i*.45)%1.6;any=true;}});
+  B.set(b[0],b[1],b[2],b[3]);AJ.P.visible=any;
+  AJ.P.material.uniforms.uPx.value=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;AJ.P.material.uniforms.uL.value=Math.max(.3,.35+.65*SNWU.sK.value.y);}
+snowFrame=(o=>function(dt){o(dt);ajFrame();})(snowFrame);
+window.__aj={st:()=>({n:AJ.L.length,L:AJ.L.map(q=>[Math.round(q.s),+q.lat.toFixed(2),q.dir,q.side]),vis:!!(AJ.P&&AJ.P.visible),hw:!!(AJ.M&&AJ.M.visible)}),
+  all:()=>{const o=[];for(const a of pt30Map().values())for(const q of a)if(!q[3])o.push(Math.round(q[0]));return o.sort((a,b)=>a-b);}};
 
 /* fac300.js (2026-12-24, user: substations and other railway facilities near the stations, "it lacks reality"): lineside facilities beside all JR East Shinkansen pages.
    FAC300_SITES = [lat, lon, kind, real] : S substation, P section post / auxiliary post, B maintenance base. real=1 from OpenStreetMap (ODbL, raw/ fetched 2026-12-24), real=0 a guess (w/substation/log.md).

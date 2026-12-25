@@ -22,7 +22,7 @@ iframe.nx{opacity:.004;pointer-events:none;z-index:2}iframe.old{pointer-events:n
 <div id="box"></div><div id="ld">読み込み中…</div>
 <script>
 /* one_index.html (2026-12-25): the page of the whole app. It stays; every line runs in a frame of the same origin (app.html = the engine without a line, ld/<line>.js = the data of a line). One frame = one start of the engine, so a change of line needs no hand-made teardown: the old frame gives its graphics memory back, the new one starts under its last picture, then the old one is removed with everything in it. */
-(()=>{const V='7df303dfb8',APP='app.html',LD='ld/',H=document.documentElement,$=i=>document.getElementById(i),
+(()=>{const V='8c0c4d12c4',APP='app.html',LD='ld/',H=document.documentElement,$=i=>document.getElementById(i),
 L={tohoku:'tohokuApp.v1',joetsu:'joetsuApp.v1',hokuriku:'hokurikuApp.v1',akita:'akitaApp.v1',yamagata:'yamagataApp.v1',thru_akita:'thruAkitaApp.v1',thru_yama:'thruYamaApp.v1'},TK={thru_akita:'tohoku',thru_yama:'tohoku'},
 CP=['view','seats','car220','accel','mute','vol','tod','rain','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203'];
 let cur=null,nx=null,sp=null,el=null,tm=0;const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
