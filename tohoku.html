@@ -16402,12 +16402,14 @@ function passKit(ctx,B,dest){
         const d=out.getChannelData(c),Fi=Math.round(.008*sr),Fo=Math.round(.08*sr);for(let i=0;i<M;i++)d[i]=i<E1?y[i]*Math.min(1,i/Fi,(E1-i)/Fo):0;}
       return out;};
     const dvLoad=async()=>{if(DV.cls||DV.busy)return;if(!T8.get){setTimeout(dvLoad,1000);return;}DV.busy=1;try{for(const k of ['cls','opn']){const a=await T8.get('Sound/door'+k+'.wav'),b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let q=0,pk=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){q+=c[i]*c[i];pk=Math.max(pk,Math.abs(c[i]));}
-          const v=dvClip(b,DVP[k]);v.frms=Math.sqrt(q/c.length)||1e-6;v.fpk=pk;DV[k]=v;}}catch(x){console.warn('door voice',x);}DV.busy=0;};
+          const v=dvClip(b,DVP[k]);v.frms=Math.sqrt(q/c.length)||1e-6;v.fpk=pk;if(k==='cls'){/* the door sound without the spoken lead: beep + closing */const o0=Math.round(DVP.cls.len*b.sampleRate),tl=ctx.createBuffer(b.numberOfChannels,b.length-o0,b.sampleRate);for(let n=0;n<b.numberOfChannels;n++)tl.getChannelData(n).set(b.getChannelData(n).subarray(o0));DV.tail=tl;}DV[k]=v;}}catch(x){console.warn('door voice',x);}DV.busy=0;};
     dvLoad();
-    const d2=E.door;E.door=function(cl,view){const own=v5&&v5.on&&v5.B.doorcls?v5.k:'',b=cl?DV.cls:DV_OPEN?DV.opn:null;if(!b||!(own==='2'||own==='3'||own==='4')){dvLoad();d2(cl,view);return;}
-      const V=view==='pax'||view==='ext'?view:'cab',L=Math.min((V==='pax'?.075:V==='ext'?.065:.1)/b.frms,.9/b.fpk),s=ctx.createBufferSource(),g=gain(L),f=filt('lowpass',V==='cab'?7000:12000,.5);
-      s.buffer=b;s.connect(g);g.connect(f);f.connect(sfx);s.start(ctx.currentTime+.01);dly=b.duration;d2(cl,view);dly=0;};}
-  if(TOHOKU){ // E5系の運転台の音(どちらも録画の実測):
+    const d2=E.door;E.door=function(cl,view){const own=v5&&v5.on&&v5.B.doorcls?v5.k:'',mine=own==='2'||own==='3'||own==='4',b=cl?DV.cls:DV_OPEN?DV.opn:null;if(!b||(cl?!mine&&!DV.tail:!mine)){dvLoad();d2(cl,view);return;}
+      const V=view==='pax'||view==='ext'?view:'cab',L=Math.min((V==='pax'?.075:V==='ext'?.065:.1)/b.frms,.9/b.fpk),say1=(buf,at)=>{const s=ctx.createBufferSource(),g=gain(L),f=filt('lowpass',V==='cab'?7000:12000,.5);s.buffer=buf;s.connect(g);g.connect(f);f.connect(sfx);s.start(ctx.currentTime+.01+at);};
+      /* 2026-12-25 (user): closing = the beep first, a moment later the voice and the closing sound together */
+      if(cl){if(mine)d2(cl,view);else say1(DV.tail,0);say1(b,.35);return;}
+      say1(b,0);dly=b.duration;d2(cl,view);dly=0;};}
+      if(TOHOKU){ // E5系の運転台の音(どちらも録画の実測):
     // 現示が変わったとき = 高い2打音(2604.7Hz、0.42秒後から3433Hzがふくらむ)。運転の録画で、現示が上がったときにも下がったときにも鳴っていた音
     E.bell=E.bellUp=function(){const t=ctx.currentTime+.02;tone(2604.7,t,.15,.004,.46);tone(3433,t+.42,.085,.42,.3);};
     // パターン接近 = 「これATC」の録音の2打音(886.6Hz → 0.44秒後に701Hz、奇数次倍音つき、約0.5秒の減衰)
@@ -16447,7 +16449,7 @@ function mediaBless(){for(const a of [ANN.el,DOORSND.open,DOORSND.close,SP280]){
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(G.mode!=='title'||AC)initAudio();try{mediaBless();}catch(e){}},true));
 /* v231: standing on a platform (view 'on the platform') the sounds of the own cab are not heard */
 const pf231=()=>!TOHOKU&&curView()==='ext'&&!!LOOK.T&&!!LOOK.T.stn&&!!STW.st;
-const sfxBell=()=>{if(AE&&!pf231()&&!(typeof atsp30Bell==='function'&&atsp30Bell())&&!(E5A&&AE.ding&&AE.ding()))AE.bell();},sfxBellUp=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&(G.v>2||E5A&&r>20))AE.whoosh(.65,r,T);};
+const sfxBell=()=>{if(AE&&!pf231()&&!(typeof atsp30Bell==='function'&&atsp30Bell())&&!(E5A&&AE.ding&&AE.ding()))AE.bell();},sfxBellUp=()=>{if(AE&&!pf231()&&!(E5A&&AE.ding&&AE.ding()))AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE&&!E5A/* E5A has the recorded voice: no read-aloud on top */)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&(G.v>2||E5A&&r>20))AE.whoosh(.65,r,T);};
 /* v212 (user: the other trains should use the same brake sounds and so on, but not simply as loud): up to two other trains near the listener get the own train's recordings (motor, regeneration, rub before the stop, brake release, doors), by their own speed and acceleration.
    Level and treble fall with the distance to the nearest point of the train, again inside the cab / saloon, and at speed our own running noise covers them */
 const OTHS=[null,null],OTHM=new Map();
