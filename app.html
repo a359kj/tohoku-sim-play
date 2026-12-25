@@ -3497,7 +3497,7 @@ function wipBuild(){const L=1.7391,e2=new THREE.Vector3(0,.96/L,1.45/L),ex=new T
   const base=new THREE.Group();base.matrixAutoUpdate=false;base.matrix.copy(M).setPosition(O.clone().addScaledVector(e2,-.02).addScaledVector(ez,-.03));cabG.add(base);
   const g=WIP.g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:0x101214}),box=(w,y0,y1,dz,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,y1-y0,dz),bm);m.position.set(0,(y0+y1)/2,z);m.frustumCulled=false;g.add(m);};
   box(.03,0,.8,.016,-.012);box(.018,.3,1.12,.02,.008);box(.045,.3,1.12,.006,.02);box(.06,.66,.74,.03,0);base.add(g);g.rotation.z=WIP.A;}
-function wipUpd(dt){if(!WIP.U)return;const U=WIP.U,run=G.mode==='run',md=run?WIP.mode:0,vk=G.v*3.6,bl=clamp((vk-60)/160,0,1),rn=run?Math.max(WX.rain,WX.snow*.5)*(1-tunF)*wet237():0,rg=.3*rn*(1-.8*bl);
+function wipUpd(dt){if(!WIP.U)return;const U=WIP.U,run=G.mode==='run',md=run?WIP.mode:0,vk=G.v*3.6,bl=clamp((vk-60)/160,0,1),rn=run?Math.max(WX.rain,WX.snow*.5,typeof SN2!=='undefined'&&SN2?SN2.spr:0)*(1-tunF)*wet237():0,rg=.3*rn*(1-.8*bl);
   if(!run){WIP.W=0;WIP.used=0;}
   if(!G.paused){WIP.W=clamp(WIP.W+(rg*(1-WIP.W)-(.6*bl+.003)*WIP.W)*dt,0,1);WIP.sc+=dt*(vk<55?-.09*(1-vk/55):1.75*(vk-55)/230)/(1+3*clamp(vk/285,0,1));if(Math.abs(WIP.sc)>600)WIP.sc=0;   /* v203 (user: the drops fly the wrong way): the way run was stretched together with the pattern (1+3 spd), so while the train gained speed all drops raced DOWN the glass, and they crept up when it stood. Now only the pattern is stretched: down by their weight below 55 km/h, up and outwards by the wind above */
     WIP.T=md===3?.85:1.3;if(WIP.ph>0||md>0&&(md!==1||WIP.wait<=0)){WIP.ph+=dt/WIP.T;WIP.R=0;WIP.used=1;if(WIP.ph>=1){if(md>1)WIP.ph-=1;else{WIP.ph=0;WIP.wait=5;}}}else{WIP.wait-=dt;WIP.R+=rg*dt;}}
@@ -12411,11 +12411,13 @@ function snwPts(n,size,fill,vs){const g=new THREE.BufferGeometry(),a=new Float32
   const p=new THREE.Points(g,m);p.frustumCulled=false;p.layers.set(5);scene.add(p);return p;}
 function snwBuild(){camera.layers.enable(5);const F=SNW.fx={};
   F.jet=snwPts(2*64*90,0,(i,a,o)=>{const h=Math.floor(i/180),k=i%180;a[o]=h+.5;a[o+1]=k<90?1:-1;a[o+2]=(k%90)/90;a[o+3]=Math.random();},
-    'float side=r.y,age=fract(r.z+r.w*.37+t*.9),w2=fract(r.w*7.31),w3=fract(r.w*13.77);float u=uH+floor(r.x)*6.+(side>0.?3.:0.)+(w3-.5)*age*1.5;float v=(side<0.?-3.3:3.3+sK.x*4.2)-side*age*2.8+(r.w-.5)*age*1.3;float y=.35+age*(1.-age)*(4.8+1.6*w2)+(w2-.5)*age*.5;'+
-    'float on=step(sZ.x,u)*step(u,sZ.y)+step(sZ.z,u)*step(u,sZ.w);float pulse=.55+.45*sin(t*1.7+floor((floor(r.x)+uG)*1.7));vA=on*pulse*(1.-age*.6)*.6*step(-10.,u);float sz=.07+.36*age;');
+    'float side=r.y,age=fract(r.z+r.w*.03+t*1.15),w2=fract(r.w*7.31),w3=fract(r.w*13.77),w4=fract(r.w*29.3);float n=floor(r.x)+uG,ph=fract(n*.618+side*.27);float mist=step(.8,w4),back=step(.93,fract(r.w*53.1));'+
+    'float sw=sin((t-age*.85)*1.5+ph*6.283)*1.05;float ang=sw+(w3-.5)*(.1+mist*.8)*(.4+age);float d=age*(5.6+1.1*w2)*(1.-back*.65);float u=uH+floor(r.x)*6.+(side>0.?3.:0.)+sin(ang)*d;float v=(side<0.?-3.3:3.3+sK.x*4.2)-side*cos(ang)*d*(1.-back*2.);'+
+    'float y=.38+d*(.82-d*.13)+(w2-.5)*age*.35-mist*age*w2*.5;float on=step(sZ.x,u)*step(u,sZ.y)+step(sZ.z,u)*step(u,sZ.w);float beat=.72+.28*step(.45,fract(age*5.-t*7.+ph));'+
+    'vA=on*beat*(1.-age*.45)*mix(1.,.38,mist)*step(-300.,u);if(u<0.&&side<0.)v=min(v,-1.72);float sz=mix(.11+.34*age,.45+1.05*age,mist);');
     F.spray=snwPts(1400,0,(i,a,o)=>{for(let k=0;k<4;k++)a[o+k]=Math.random();},
     'float age=fract(r.x+t*(.4+.5*r.y));float u=uH-r.z*uLen-age*40.;float side=r.w<.5?-1.:1.;float v=side*(1.25+r.y*.5+age*(1.+3.5*fract(r.w*7.)));float y=.1+age*(.4+2.8*fract(r.y*13.))+sin(t*3.+r.x*30.)*.3*age;'+
-    'float on=1.-clamp(step(sZ.x,u)*step(u,sZ.y)+step(sZ.z,u)*step(u,sZ.w),0.,1.);vA=uAmp*on*(1.-age)*(.25+.3*fract(r.z*31.));float sz=.25+age*1.9;');
+    'float on=1.-clamp(step(sZ.x,u)*step(u,sZ.y)+step(sZ.z,u)*step(u,sZ.w),0.,1.);vA=uAmp*mix(.62,1.,on)*(1.-age)*(.25+.3*fract(r.z*31.));float sz=mix(.14+age*1.1,.25+age*1.9,on);y*=mix(.7,1.,on);');
   /* plough banks: one ribbon each side, steep towards the track, running out flat over the field; lumps in the shape, grain in the picture */
   const N=SNWN,M=7,pos=new Float32Array(2*N*M*3),idx=[];for(let sd=0;sd<2;sd++)for(let k=0;k<N-1;k++)for(let j=0;j<M-1;j++){const a=(sd*N+k)*M+j,b=a+M;if(sd)idx.push(a,a+1,b,b,a+1,b+1);else idx.push(a,b,a+1,a+1,b,b+1);}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setIndex(idx);
@@ -12445,7 +12447,7 @@ function snwWalls(s0){const W=SNW.walls,i0=Math.floor(s0/24)*4,key=String(i0);
 var snwDbl=s=>!(one30(s)||singleAt(s));
 /* before the scene is drawn */
 function snowFrame(dt){const on=snowOn()&&G.mode==='run';
-  if(!on){SNWU.sA.value.set(0,0,0);SNWU.sNow.value=0;if(SNW.fx){SNW.fx.jet.visible=SNW.fx.spray.visible=false;SNW.walls.visible=false;SNW.wk='';}return;}
+  if(!on){SNWU.sA.value.set(0,0,0);SNWU.sNow.value=0;if(SNW.fx){SNW.fx.jet.visible=SNW.fx.spray.visible=false;SNW.walls.visible=false;SNW.wk='';}snow2Off();return;}
   if(!SNW.fx)snwBuild();_snv=_snv||new THREE.Vector3();
   const s0=G.s,W=camera.getWorldPosition(_snv),ax=W.x+cam.x,ay=W.y+cam.y,az=W.z+cam.z;pathAt(s0,_snq);const fx=Math.sin(_snq.th),fz=-Math.cos(_snq.th),rx=Math.cos(_snq.th),rz=Math.sin(_snq.th);
   const sp0=snwMini(s0)?130:300,q=[-sp0,0,sp0].map(d=>{const pl=plat(s0+d);pathAt(s0+d,_snq);const dx=_snq.x+Math.cos(_snq.th)*pl-ax,dz=_snq.z+Math.sin(_snq.th)*pl-az;return [dx*fx+dz*fz,dx*rx+dz*rz,_snq.y-ay];});
@@ -12458,9 +12460,9 @@ function snowFrame(dt){const on=snowOn()&&G.mode==='run';
   SNWU.sNow.value=WX.snow;const len=TLEN||250;for(let i=0;i<10;i++){const x=s0+6-i*(len+16)/9,pl=plat(x);pathAt(x,_snq);SNWU.sP.value[i].set(_snq.x+Math.cos(_snq.th)*pl-ax,_snq.y-ay,_snq.z+Math.sin(_snq.th)*pl-az);}
   const t=(performance.now()/1000)%3600,px=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5,F=SNW.fx;
   for(const m of [F.jet,F.spray]){m.position.copy(W);m.material.uniforms.t.value=t;m.material.uniforms.uPx.value=px;}
-  const j=F.jet.material.uniforms;const off=u0-(((s0%6)+6)%6),n6=Math.round((off+36)/6);j.uH.value=off-n6*6;j.uG.value=(((Math.floor(s0/6)-n6)%1000)+1000)%1000;F.jet.visible=Z2.length>0&&tunF<.9&&!stationNear(s0,330);
+  const j=F.jet.material.uniforms;const off=u0-(((s0%6)+6)%6),n6=Math.round((off+90)/6);j.uH.value=off-n6*6;j.uG.value=(((Math.floor(s0/6)-n6)%1000)+1000)%1000;F.jet.visible=Z2.length>0&&tunF<.9&&!stationNear(s0,330);
   const sp=F.spray.material.uniforms,amp=clamp((vk-50)/160,0,1)*snwCover(s0)*(1-tunF);sp.uH.value=u0;sp.uLen.value=len;sp.uAmp.value=amp;F.spray.visible=amp>.02&&!G.paused||amp>.02;
-  snwWalls(s0);}
+  snwWalls(s0);snow2Frame(dt,s0,u0);}
 
 /* ---- the start screen: one button beside the start ---- */
 function snwBtn(){if(SNW.btn)return SNW.btn;const b=SNW.btn=document.createElement('button');b.type='button';b.id='snw273';b.textContent='雪ダイヤ';
@@ -12471,6 +12473,103 @@ function snwBtn(){if(SNW.btn)return SNW.btn;const b=SNW.btn=document.createEleme
 if(SAVE.snow&&SV)applyService(SV.id);
 /* for page checks */
 window.__snw={st:()=>({on:snowOn(),snow:WX.snow,live:SNW.live,hi:GFX.hi,pp:!!(PP.ok&&PP.on),view:SAVE.view,A:SNWU.sA.value.toArray(),Z:SNWU.sZ.value.toArray(),H:SNWU.sH.value.toArray(),C:SNWU.sC.value.toArray(),lim:Z.filter(z=>z.snow).map(z=>[Math.round(z.start),Math.round(z.end),z.limit])}),step:n=>step273(n),scale:r=>{renderer.setPixelRatio(r);},tod:v=>{SAVE.tod=v;},warp:(s,v)=>{__sim.jump(s,v);},lim:s=>limitAt(s),view:(v,i)=>setView(v,i),u:()=>SNWU,obj:()=>SNW,fx:()=>SNW.fx?[SNW.fx.jet.visible,SNW.fx.spray.visible,camera.layers.mask,SNW.fx.jet.material.uniforms.uH.value,SNW.fx.jet.material.uniforms.uPx.value,SNW.fx.spray.material.uniforms.uAmp.value,SNW.fx.jet.parent===scene,renderer.info.render.points]:null};
+
+/* snow2 (2026-12-25): sprinkler heads and fan jets as on the Joetsu viaducts, and bogie snow removal on the conventional lines.
+   Sources: Joetsu heads = rotating impact sprinklers on both outer sides, 6 m apart, staggered, about 10 C (JRTT / RTRI / JR East);
+   Ogama (Akita km 6.0, up line) = 56 hot water units spraying about 60 C from below for 3 min, infrared heaters over the wire (JR East Morioka 2018, Commons photos);
+   workers = yellow rain suits and helmets, long snow spatulas, at the bogies (JR East Morioka). Positions, sizes and counts are estimates. */
+var SN2={spr:0,w:null,o:null,pipe:null,st:'',work:0,k:''};
+var _s2p={x:0,y:0,z:0,th:0},_s2m=null,_s2q=null,_s2v=null,_s2s=null,_s2e=null,_s2w=null;
+/* plain boxes with a colour, merged into one geometry: [w,h,d, x,y,z, colour, rotX, rotZ] */
+function s2geo(list){const P=[],N=[],C=[],col=new THREE.Color();for(const b of list){const g=new THREE.BoxGeometry(b[0],b[1],b[2]).toNonIndexed();if(b[7])g.rotateX(b[7]);if(b[8])g.rotateZ(b[8]);g.translate(b[3],b[4],b[5]);col.set(b[6]);
+    const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(col.r,col.g,col.b);}g.dispose();}
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));o.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return o;}
+function s2mat(e){return new THREE.MeshLambertMaterial({vertexColors:true,emissive:e||0});}
+function s2inst(geo,n,mat){const m=new THREE.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.visible=false;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m;}
+/* instance i at lateral lat from the line at s, height y above the rail, turned by ry (+ pitch rx), relative to origin o */
+function s2put(M,i,o,s,lat,y,ry,rx,k){pathAt(s,_s2p);_s2v.set(_s2p.x+Math.cos(_s2p.th)*lat-o.x,_s2p.y+y-o.y,_s2p.z+Math.sin(_s2p.th)*lat-o.z);_s2e.set(rx||0,ry,0,'YXZ');_s2q.setFromEuler(_s2e);_s2s.setScalar(k===undefined?1:k);M.setMatrixAt(i,_s2m.compose(_s2v,_s2q,_s2s));}
+/* local +z of a thing beside the track (side = +1 right of it) turned to the track */
+function s2face(s,side){pathAt(s,_s2p);return Math.atan2(-side*Math.cos(_s2p.th),-side*Math.sin(_s2p.th));}
+
+function s2build(){_s2m=new THREE.Matrix4();_s2q=new THREE.Quaternion();_s2v=new THREE.Vector3();_s2s=new THREE.Vector3();_s2e=new THREE.Euler();_s2w=new THREE.Vector3();
+  /* one sprinkler: 6 m of header pipe on the duct, riser, brass body and nozzle towards +z (the track) */
+  SN2.pipe=s2inst(s2geo([[.11,.11,6.05,0,-.2,0,0x22262a,0,0,0]].map(b=>[6.05,.11,.11,0,-.2,-.16,0x22262a]).concat([
+    [.06,.52,.06,0,.06,0,0x8d9399],[.14,.08,.14,0,-.18,0,0x3a3f44],[.11,.11,.11,0,.34,0,0xa88a4a],[.045,.045,.22,0,.37,.12,0xb49655,-.45],[.2,.025,.04,0,.42,-.04,0x6d6f72]])),220,s2mat());
+  /* workers: yellow suit and helmet, dark boots, spatula held forward and down (+z) */
+  const fig=s2geo([[.17,.24,.3,-.13,.12,.02,0x20242a],[.17,.24,.3,.13,.12,.02,0x20242a],[.18,.64,.22,-.12,.56,0,0xe6b81c],[.18,.64,.22,.12,.56,0,0xe6b81c],
+    [.5,.6,.3,0,1.16,0,0xf4c81e],[.52,.07,.32,0,1.08,0,0xdfe6ea],[.2,.2,.2,0,1.57,.02,0xc69a7c],[.3,.13,.32,0,1.71,.02,0xf6d21c],[.34,.03,.38,0,1.65,.04,0xf6d21c],
+    [.13,.13,.52,-.27,1.2,.24,0xf4c81e,.5],[.13,.13,.52,.27,1.12,.24,0xf4c81e,.6],[.1,.1,.11,-.2,1.07,.49,0x2b4d8c],[.1,.1,.11,.2,.95,.47,0x2b4d8c],
+    [.04,.04,1.4,0,.82,.74,0x9aa3ab,.6],[.3,.025,.24,0,.43,1.32,0x2f6b48,.6]]);
+  SN2.w=s2inst(fig,32,s2mat(0x3a300a));
+  const lump=new THREE.IcosahedronGeometry(1,1);lump.scale(1.15,.62,.9);SN2.lump=s2inst(lump,200,new THREE.MeshLambertMaterial({color:0xeef3f8,emissive:0x2c333c,flatShading:true}));}
+
+/* heads every 6 m on each outer side (the same places the jets start from) */
+function s2pipes(s0){const M=SN2.pipe,key=String(Math.floor(s0/48));
+  if(key!==SN2.pk){SN2.pk=key;const b=Math.floor(s0/48)*48,o={x:0,y:0,z:0};pathAt(b,_s2p);o.x=_s2p.x;o.y=_s2p.y;o.z=_s2p.z;M.userData.o=o;let n=0;
+    for(let k=-17;k<=80;k++)for(const side of [-1,1]){const s=b+k*6+(side>0?3:0),g=snwAt(s);if(!g[4]||s<R.start||s>R.end||inR(TUN,s)||stationNear(s,330)||n>=220)continue;
+      s2put(M,n++,o,s,side<0?-3.3:3.3+(snwDbl(s)?4.2:0),0,s2face(s,side),0);}
+    M.count=n;M.instanceMatrix.needsUpdate=true;}
+  const o=M.userData.o;M.position.set(o.x-cam.x,o.y-cam.y,o.z-cam.z);M.visible=M.count>0;}
+
+/* ---- where the snow is cleared ---- */
+var SN2AT={fukushima:{n:20,line:/yama/i}};   /* up Tsubasa only (by hand); Morioka's hand work was replaced by the Ogama machine */
+function s2work(dt,s0){const key=(SYD&&SYD.key)||'';let st=null;if(UPD)for(const q of ST){const d=SN2AT[q.key];if(d&&d.line.test(key)&&Math.abs(q.km*1000-s0)<420){st=q;break;}}
+  const W=SN2.w,L=SN2.lump;if(!st){W.visible=L.visible=false;SN2.st='';return;}
+  if(SN2.st!==st.key){SN2.st=st.key;SN2.work=0;SN2.at=null;}
+  const stop=G.v<.15;if(stop&&SN2.at===null)SN2.at=s0;if(!stop&&SN2.at!==null&&Math.abs(s0-SN2.at)>30)SN2.done=st.key;
+  if(stop&&!G.paused)SN2.work+=dt;
+  const head=stop?s0:st.km*1000,len=TLEN||148,nc=Math.max(2,Math.min(8,Math.round(len/20.5))),cl=len/nc,lat=plat(head-len/2);
+  /* the side away from the platform */
+  let pl=0;if(st.cfg&&st.cfg.pl)for(const q of st.cfg.pl)for(const e of q)if(Math.abs(Math.abs(e-lat)-1.75)<.5)pl=Math.sign(e-lat);const side=pl?-pl:1;SN2.side=side;
+  const B=[];for(let c=0;c<nc;c++){const mid=head-2.6-(c+.5)*cl;B.push(mid+cl/2-3,mid-cl/2+3);}
+  const o={x:0,y:0,z:0};pathAt(head,_s2p);o.x=_s2p.x;o.y=_s2p.y;o.z=_s2p.z;const t=performance.now()/1000,n=SN2AT[st.key].n,prog=Math.min(1,SN2.work/150);
+  let k=0;for(let i=0;i<n&&i<B.length*2;i++){const bi=Math.floor(i*B.length/Math.min(n,B.length*2)),s=B[bi]+((i&1)?.9:-.9)*(n>B.length?1:0),ry=s2face(s,side);
+    if(stop){const sw=Math.sin(t*3.6+i*2.3);s2put(W,k++,o,s,lat+side*(2.38+.05*sw),-.3,ry+.28*Math.sin(t*1.3+i),.2+.16*sw);}
+    else s2put(W,k++,o,s,lat+side*2.75,-.3,ry,0);}
+  W.count=k;W.instanceMatrix.needsUpdate=true;W.position.set(o.x-cam.x,o.y-cam.y,o.z-cam.z);W.visible=true;
+  if(stop)s2snow(L,o,B,lat,[side],Math.min(1,SN2.work/150),true);else{L.count=0;L.visible=false;}}
+/* packed snow on the bogies (shrinks) and, where nothing washes it away, what has fallen */
+function s2snow(L,o,B,lat,sides,prog,keep){let m=0;for(const side of sides)for(let b=0;b<B.length;b++){const s=B[b];for(let j=0;j<4;j++){const h=Math.abs(Math.sin(b*12.9+j*78.2+side))%1,left=Math.max(0,1-prog*1.25+h*.25-(j%2)*.1);
+        if(left>.08)s2put(L,m++,o,s+(j-1.5)*.62,lat+side*(1.5+.08*h),.42+.22*h,h*6,0,(.14+.1*h)*left);
+        const fall=keep?Math.min(1,prog*1.6-h*.5):0;if(fall>.05)s2put(L,m++,o,s+(j-1.5)*.7+(h-.5),lat+side*(1.6+.45*h),-.26,h*9,0,(.09+.11*h)*fall);}}
+  L.count=m;L.instanceMatrix.needsUpdate=true;L.position.set(o.x-cam.x,o.y-cam.y,o.z-cam.z);L.visible=m>0;}
+/* ---- the Ogama machine: rows of hot water nozzles under the bogies, infrared heaters over the wire, boiler house and water channel on the outer side ---- */
+function s2ogama(dt,s0){const key=(SYD&&SYD.key)||'';const st=UPD&&/aki/i.test(key)?ST.find(q=>q.key==='ogama'):null;
+  if(!st||Math.abs(s0-st.stopPos)>900){if(SN2.o)SN2.o.visible=SN2.st2.visible=SN2.lump2.visible=false;SN2.hot=0;SN2.jt=0;return;}
+  const len=TLEN||148,nc=Math.max(2,Math.min(8,Math.round(len/20.5))),cl=len/nc,head=st.stopPos,lat=plat(head-len/2);
+  const B=[];for(let c=0;c<nc;c++){const mid=head-2.6-(c+.5)*cl;B.push(mid+cl/2-3,mid-cl/2+3);}
+  if(!SN2.o||SN2.ohead!==head){if(SN2.o)scene.remove(SN2.o);SN2.ohead=head;const g=new THREE.Group(),o={x:0,y:0,z:0},z=head-len/2;pathAt(z,_s2p);o.x=_s2p.x;o.y=_s2p.y;o.z=_s2p.z;g.userData.o=o;const mat=s2mat(),H=len/2+10;
+    let pl=0;if(st.cfg&&st.cfg.pl)for(const q of st.cfg.pl)for(const e of q)if(Math.abs(Math.abs(e-lat)-1.75)<.5)pl=Math.sign(e-lat);const side=pl?-pl:1;
+    const run=(geo,list)=>{const M=new THREE.InstancedMesh(geo,mat,list.length);M.frustumCulled=false;list.forEach((q,i)=>s2put(M,i,o,z+q[0],lat+q[1],q[2],q[3]===undefined?-(pathAt(z+q[0],_s2p),_s2p.th):q[3],0));g.add(M);};
+    const row=[[3.2,.09,.09,0,-.13,0,0xb49655]];for(let x=-1.5;x<=1.51;x+=.2)row.push([.045,.12,.045,x,-.03,0,0xd0b269]);
+    const nz=[],arm=[];for(const s of B)for(let k=0;k<4;k++)nz.push([s-z+(k-1.5)*.62,0,0]);for(let d=-H;d<=H;d+=17)arm.push([d,0,0]);
+    run(s2geo(row),nz);
+    run(s2geo([[.24,7.4,.24,side*3.4,3.3,0,0x8e959c],[5,.16,.16,side*1,6.9,0,0x8e959c],[.85,.4,.55,-.9,6.6,0,0xe6e9ec],[.85,.4,.55,.9,6.6,0,0xe6e9ec],[.6,.06,.4,-.9,6.37,0,0x8a5a48],[.6,.06,.4,.9,6.37,0,0x8a5a48]]),arm);
+    run(s2geo([[7,4.4,22,0,2,0,0xdcdfe2],[7.2,.3,22.2,0,4.35,0,0xbfc5ca],[1,2.4,1,-1,5.5,-4,0xc7ccd1],[1,2.4,1,-1,5.5,3,0xc7ccd1],[.08,2.2,1.2,-side*3.55,.9,6,0x4a3a30]]),[[-10,side*11,0]]);
+    const ch=[];for(let d=-H;d<=H;d+=6)ch.push([d,side*16.5,0]);run(s2geo([[1.8,.08,6.05,0,-.25,0,0x2d4a5c],[.2,.3,6.05,-1,-.2,0,0x9a9d9c],[.2,.3,6.05,1,-.2,0,0x9a9d9c]]),ch);
+    scene.add(g);SN2.o=g;
+    if(!SN2.st2){SN2.lump2=s2inst(SN2.lump.geometry,160,SN2.lump.material);
+      /* straight white jets from each nozzle row, then steam rolling out from under the train */
+      SN2.st2=snwPts(7000,0,(i,a,j)=>{for(let k=0;k<4;k++)a[j+k]=Math.random();},
+        'float c=floor(r.x*uG),e=step(.5,fract(r.x*uG));float u=uH-c*uLen-mix(3.,uLen-3.,e)+(floor(r.y*4.)-1.5)*.62;float x=(floor(r.z*18.)/17.-.5)*3.5;float steam=step(.72,r.w);float age=fract(fract(r.w*17.3)+t*mix(2.2,.35,steam)+r.y*.3);float side=x<0.?-1.:1.;'+
+        'float v=mix(x+(fract(r.z*91.)-.5)*.14*age,x+side*age*age*(1.2+3.*fract(r.w*13.))+(fract(r.z*37.)-.5)*age*2.,steam);float y=mix(-.02+age*1.25,.1+age*(1.1+2.8*fract(r.y*57.)),steam);u+=steam*(fract(r.y*23.)-.5)*age*4.;'+
+        'vA=uAmp*mix(1.-.25*age,.42*(1.-age),steam);float sz=mix(.09+.11*age,.4+age*2.3,steam);');}}
+  const o=SN2.o.userData.o;SN2.o.position.set(o.x-cam.x,o.y-cam.y,o.z-cam.z);SN2.o.visible=true;
+  /* 3 minutes of spraying once the train stands on its mark */
+  const there=G.v<.15&&Math.abs(s0-head)<15;if(there&&!G.paused)SN2.jt=(SN2.jt||0)+dt;
+  const spray=there&&SN2.jt<180;SN2.hot=spray?Math.min(1,(SN2.hot||0)+dt*.8):Math.max(0,(SN2.hot||0)-dt*.4);
+  if(SN2.jt>0&&Math.abs(s0-head)<15&&there)s2snow(SN2.lump2,o,B,lat,[-1,1],Math.min(1,SN2.jt/165),false);else if(Math.abs(s0-head)<15&&G.v<.15)s2snow(SN2.lump2,o,B,lat,[-1,1],0,false);else SN2.lump2.visible=false;
+  const P=SN2.st2,m=P.material.uniforms,j=SNW.fx.jet.material.uniforms;m.uH.value=head-2.6-s0+SN2.u0;m.uLen.value=cl;m.uG.value=nc;m.uAmp.value=SN2.hot;m.t.value=j.t.value;m.uPx.value=j.uPx.value;camera.getWorldPosition(_s2w);P.position.copy(_s2w);P.visible=SN2.hot>.02;}
+/* called at the end of snowFrame */
+function snow2Frame(dt,s0,u0){if(!SN2.w)s2build();SN2.u0=u0;
+  const g=snwAt(s0),g2=snwAt(s0+60),wet=(g[4]||g2[4])&&!inR(TUN,s0)&&!stationNear(s0,330);
+  /* drops thrown up onto the windscreen, coming in beats as the train passes the heads */
+  const t=performance.now()/1000,v=Math.min(1,G.v/40);SN2.spr=wet?(.55+.45*v)*(.78+.22*Math.sin(t*(3+G.v*.35))):Math.max(0,SN2.spr-dt*1.5);
+  s2pipes(s0);s2work(dt,s0);s2ogama(dt,s0);}
+function snow2Off(){SN2.spr=0;if(SN2.lump2)SN2.lump2.visible=false;if(SN2.w){SN2.w.visible=SN2.lump.visible=SN2.pipe.visible=false;SN2.pk=undefined;}if(SN2.o){SN2.o.visible=SN2.st2.visible=false;}}
+window.__sn2=()=>[+SN2.spr.toFixed(2),SN2.w?SN2.w.count:-1,SN2.pipe?SN2.pipe.count:-1,SN2.st,SN2.lump?SN2.lump.count:0,+(SN2.hot||0).toFixed(2),SN2.side];
+window.__sn2k=k=>(ST.find(q=>q.key===k)||{}).km;window.__sn2f=()=>{const s=SV.stops[0];return [ST[s.i].key,SV.id,SV.stops.map(q=>ST[q.i].key).join(' ')];};
+window.__sn2o=()=>{const q=ST.find(t=>t.key==='ogama');return [q.stop,q.ope,Math.round(q.stopPos),q.arr,q.dep,+(SN2.hot||0).toFixed(2),Math.round(SN2.jt||0),G.door,G.atStation&&G.atStation.key,G.stopSt&&G.stopSt.key];};
 
 /* fac300.js (2026-12-24, user: substations and other railway facilities near the stations, "it lacks reality"): lineside facilities beside all JR East Shinkansen pages.
    FAC300_SITES = [lat, lon, kind, real] : S substation, P section post / auxiliary post, B maintenance base. real=1 from OpenStreetMap (ODbL, raw/ fetched 2026-12-24), real=0 a guess (w/substation/log.md).
