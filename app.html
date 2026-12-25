@@ -6377,7 +6377,7 @@ function floor30(st,q,cr,g,at3){const o=F30[q.key];if(!f30On(q.key))return;
     if(AR)for(const [k,dx] of [[0,-1.15],[1,1.15]])for(const q of [0,1])put(AR[(k+q)%2],a.x+dx,o.arr+dz+(q?5:0),0,q?-1:1,null,null,.002*q);
     if(MID&&j===cr.arr.findIndex(e=>e.info)){const F=a.info.fixtures.filter(f=>f.kind!=='ev').map(f=>f.z).sort((p,r)=>p-r)[0];if(F!=null)MID.forEach((e,k)=>put(e,a.x,F+dz-9.6-k*.56,-1,0));}}
   if(!pos.length)return;const B=new THREE.BufferGeometry(),N=new Float32Array(pos.length);for(let i=1;i<N.length;i+=3)N[i]=1;B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  const map=new THREE.CanvasTexture(cv);map.onUpdate=()=>{map.onUpdate=null;cv.width=cv.height=1;};map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.frustumCulled=false;e.name='floor30';g.add(e);}
+  const map=new THREE.CanvasTexture(cv);map.onUpdate=map.userData.lite=()=>{map.onUpdate=null;cv.width=cv.height=1;};map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.frustumCulled=false;e.name='floor30';g.add(e);}
 /* sta_south: stations Omiya, Utsunomiya, Koriyama, Fukushima, Oyama, Nasu-Shiobara, Shin-Shirakawa (worker south, 2026-12-24)
    after platform photos (looked at only, sizes by eye); photo pages are listed in w/south/log.md */
 
@@ -11817,7 +11817,7 @@ function floor31(st,q,cr,g,at3){
   if(q.key==='morioka'&&own&&!e7){const ev=F.length?Math.min(...F.map(f=>f.z))+dz:dz;for(const [k,e] of [mor(11,17,1),mor(1,10,0)].entries())put(e,a.x+(k?1:-1)*Math.min(1.25,a.w/2-1.6),ev-11,0,k?1:-1,null,null,.002);}
  }
  if(!pos.length)return;const B=new THREE.BufferGeometry(),N=new Float32Array(pos.length);for(let i=1;i<N.length;i+=3)N[i]=1;B.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
- const map=new THREE.CanvasTexture(cv);map.onUpdate=()=>{map.onUpdate=null;cv.width=cv.height=1;};map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.name='floor31';g.add(e);
+ const map=new THREE.CanvasTexture(cv);map.onUpdate=map.userData.lite=()=>{map.onUpdate=null;cv.width=cv.height=1;};map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=16;const m=selfLit(new THREE.MeshStandardMaterial({map,roughness:.8,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,alphaTest:.5}),.4),e=new THREE.Mesh(B,m);e.receiveShadow=true;e.name='floor31';g.add(e);
 }
 {const f30=floor30;floor30=function(st,q,cr,g,at3){const o=F30[q.key];if(!(o&&o.ext))f30(st,q,cr,g,at3);try{floor31(st,q,cr,g,at3);}catch(e){console.error('floor31 '+e.stack);}};}
 /* ---- Oyama, platform of track 1: red-brown brick round the stairs and the escalator, and the banner on the track side of the escalator's wall
@@ -13128,7 +13128,7 @@ function*wlJob(act,target){
   {const M=new Map(),T=new Set(),O=[];scene.traverseVisible(o=>{if(!o.isMesh&&!o.isLine&&!o.isPoints&&!o.isSprite)return;if(o.isMesh)O.push(o);for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;if(!renderer.properties.get(m).currentProgram&&!M.has(m))M.set(m,o);for(const k of ['map','normalMap','emissiveMap','alphaMap','roughnessMap']){const t=m[k];if(t&&t.isTexture&&t.image&&renderer.properties.get(t).__version!==t.version)T.add(t);}}});
     const all=M.size+T.size+O.length||1;let d=0;const up=()=>wlPct(62+28*++d/all);
     for(const [m,o] of M){const c=o.children;o.children=[];try{hbComp(o);}finally{o.children=c;}up();yield;}
-    for(const t of T){const im=t.image;try{if(im){if(im.getContext&&im.width*im.height>262144)yield*hbRect(t,im.getContext('2d'),0,0,im.width,im.height,true);else if(im.width)renderer.initTexture(t);}}catch(e){console.error(e);}up();yield;}
+    for(const t of T){const im=t.image;try{if(im){if(im.getContext&&im.width*im.height>262144){yield*hbRect(t,im.getContext('2d'),0,0,im.width,im.height,true);if(t.userData.lite&&renderer.properties.get(t).__version===t.version)t.userData.lite();}else if(im.width)renderer.initTexture(t);}}catch(e){console.error(e);}up();yield;}
     for(let i=0;i<200;i++){let k=1;for(const m of M.keys())if(!hbReady(m)){k=0;break;}if(k)break;yield 'frame';}
     /* the first use of a program waits for its link: ask one by one, not all in the first picture */
     for(const p of renderer.info.programs||[]){const a=performance.now();try{p.getUniforms();p.getAttributes();}catch(e){}if(performance.now()-a>2)yield;}
