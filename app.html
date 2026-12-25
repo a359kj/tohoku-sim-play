@@ -7313,7 +7313,7 @@ window.E7SCR={spd:e7ScrSpd,ope:e7ScrOpe,veh:e7ScrVeh,state:e7State,size:{spd:[11
 /* 2026-12-25 user (video of E5 + E6 coupling at Morioka): while the two sets close in, the right monitor shows speed, place, the distance still to go and the two noses. Drawn here, no picture used. Hand-driven coupling (CP31, mini's cab, until coupled); also the standing E5 while the other set creeps up to it */
 function cpScrQ(){if(G.mode!=='run'||!SV||typeof CP31==='undefined'||E7L)return null;let d;
   if(CP31.on){if(CP31.st>=5)return null;d=CP31.Sc-G.s;}else{if(!UPD||SV.cars!==17)return null;const c=cut29(SV),I=c&&up29();if(!I||I.st!=='s'||!(I.tc>G.time))return null;d=ap29(I.tc-G.time)[0];if(d>=29.9)return null;}
-  return d>300?null:{d:Math.max(0,d),v:Math.round(Math.max(0,G.v*3.6)),km:KP219(G.s).toFixed(1),line:e5Ln()};}
+  return d>300?null:{k:MINI30==='E6'?'E6':CP31.on?e34M(SV):(MK29(SV)||{k:'E6'}).k,d:Math.max(0,d),v:Math.round(Math.max(0,G.v*3.6)),km:KP219(G.s).toFixed(1),line:e5Ln()};}
 function cpScr(g,q){const J=E5F(),N=CM4.nu,w='#f4f7ff',y='#ffe94a',T=(s,x,yy,px,col,al,num)=>cm4T(g,String(s),x,yy,px,col,al||'left',num?N:J,600);
   g.textBaseline='middle';g.fillStyle='#000';g.fillRect(0,0,1280,960);
   g.fillStyle='#1b55d6';g.fillRect(0,40,1280,120);g.fillStyle='#8fc6f4';g.fillRect(0,160,1280,6);
@@ -7325,7 +7325,7 @@ function cpScr(g,q){const J=E5F(),N=CM4.nu,w='#f4f7ff',y='#ffe94a',T=(s,x,yy,px,
   const nose=(tip,dir,mini)=>{g.save();g.translate(tip,0);g.scale(dir,1);/* x = 0 at the tip, the body runs to -x */
     const path=()=>{g.beginPath();g.moveTo(-900,590);g.lineTo(-370,590);g.bezierCurveTo(-250,600,-190,690,-95,718);g.quadraticCurveTo(-6,740,-6,772);g.quadraticCurveTo(-8,806,-70,826);g.lineTo(-900,826);g.closePath();};
     path();g.fillStyle='#eef1f4';g.fill();g.save();path();g.clip();
-    if(mini){g.fillStyle='#c4202e';g.beginPath();g.moveTo(-900,580);g.lineTo(-330,580);g.bezierCurveTo(-220,600,-170,690,-40,745);g.lineTo(-190,730);g.bezierCurveTo(-260,690,-300,650,-400,646);g.lineTo(-900,646);g.closePath();g.fill();g.fillStyle='#9aa0a8';g.fillRect(-900,742,900,9);}
+    if(mini){const L={E6:['#eef1f4','#c4202e','#9aa0a8'],E3:['#dfe3e8','#5a2d82','#e8902c'],E8:['#f4f6f7','#5e3375','#f2bd1a']}[q.k]||['#eef1f4','#c4202e','#9aa0a8'];if(q.k!=='E6'){g.fillStyle=L[0];g.fillRect(-900,580,900,260);}g.fillStyle=L[1];g.beginPath();g.moveTo(-900,580);g.lineTo(-330,580);g.bezierCurveTo(-220,600,-170,690,-40,745);g.lineTo(-190,730);g.bezierCurveTo(-260,690,-300,650,-400,646);g.lineTo(-900,646);g.closePath();g.fill();g.fillStyle=L[2];g.fillRect(-900,742,900,q.k==='E6'?9:16);}
     else{g.fillStyle='#10906c';g.beginPath();g.moveTo(-900,580);g.lineTo(-330,580);g.bezierCurveTo(-200,610,-120,720,0,752);g.lineTo(0,760);g.lineTo(-900,738);g.closePath();g.fill();g.strokeStyle='#d8548e';g.lineWidth=12;g.beginPath();g.moveTo(-900,743);g.lineTo(0,765);g.stroke();}
     g.fillStyle='#232a36';for(let x=-520;x>-900;x-=62)g.fillRect(x,668,38,34);g.beginPath();g.moveTo(-336,628);g.lineTo(-282,636);g.lineTo(-236,672);g.lineTo(-318,662);g.closePath();g.fill();g.restore();
     g.fillStyle='#8b919b';g.fillRect(-10,764,10,22);/* coupler */g.fillStyle='#4a505c';for(const x of [-430,-600,-760])g.fillRect(x,826,96,24);g.restore();};
@@ -7336,7 +7336,7 @@ function e5Mon(){const D=CAB4.d,n12=[1,2,3,4,5,6,7,8,9,10,11,12].map(String),w='
   /* right monitor as on the real E5 (hotel simulator photo): car numbers, two side views of the ten cars with a grid of cells in each car, blue band at the foot */
   /* right monitor redrawn after the hotel simulator photo (2026-12-21, user: still wrong): blue head at the top, car numbers, two thin line drawings of the ten cars (upper one ruled into small cells, lower one with a row of small squares), small labels at the left, thick light blue band at the foot. Cells white; red only for emergency */
   /* right screen = vehicle status, redrawn 2026-12-22 after the user's photo of the real E5 screens (prtimes): blue head, a row of boxed car numbers 1-10 with the arrow at the leading end, then two blocks of white status dots joined by lines (a ladder per row, one dot per car joint) with short labels on the left, the side view of the train with yellow car boxes between two dot rows, a legend, a blue band near the bottom. Labels are hard to read in the photo: ATC and S-TIMS are readable, the others are estimates */
-  const Q=D.e7?null:cpScrQ();if(Q)e5Up(D.mon2,'cp'+[Q.d.toFixed(1),Q.v,Q.km,Q.line].join(),g=>cpScr(g,Q));else e5Up(D.mon2,[fmtClock(G.time),Math.round(G.v*3.6),(G.s/100)|0,eb,shut,UPD,C17].join(),g=>{if(D.e7){e7ScrVeh(g,e7State());return;}e5Head(g);const nc=C17?17:D.e7?12:D.e6||D.nm==='E3'?7:10,n0=(D.e6||D.nm==='E3')&&!C17?11:1,x=290,cw=880/nc,W2='#f4f7ff',DOT='#eef3ff',LN='#c9d2e0',lab=(s,yy)=>{g.fillStyle=W2;g.textAlign='left';g.textBaseline='middle';g.font='600 30px '+J;g.fillText(s,40,yy,220);};
+  const Q=D.e7?null:cpScrQ();if(Q)e5Up(D.mon2,'cp'+[Q.d.toFixed(1),Q.v,Q.km,Q.line,Q.k].join(),g=>cpScr(g,Q));else e5Up(D.mon2,[fmtClock(G.time),Math.round(G.v*3.6),(G.s/100)|0,eb,shut,UPD,C17].join(),g=>{if(D.e7){e7ScrVeh(g,e7State());return;}e5Head(g);const nc=C17?17:D.e7?12:D.e6||D.nm==='E3'?7:10,n0=(D.e6||D.nm==='E3')&&!C17?11:1,x=290,cw=880/nc,W2='#f4f7ff',DOT='#eef3ff',LN='#c9d2e0',lab=(s,yy)=>{g.fillStyle=W2;g.textAlign='left';g.textBaseline='middle';g.font='600 30px '+J;g.fillText(s,40,yy,220);};
     g.fillStyle='#46588a';g.fillRect(0,116,1280,84);/* grey-blue band behind the car numbers */
     g.strokeStyle=LN;g.lineWidth=4;g.beginPath();g.moveTo(x+30,134);g.lineTo(x+nc*cw-30,134);g.quadraticCurveTo(x+nc*cw+2,134,x+nc*cw+2,156);g.quadraticCurveTo(x+nc*cw+2,178,x+nc*cw-30,178);g.lineTo(x+30,178);g.quadraticCurveTo(x-2,178,x-2,156);g.quadraticCurveTo(x-2,134,x+30,134);g.stroke();
     for(let i=0;i<nc;i++){const a=x+i*cw+6;g.lineWidth=3;g.strokeStyle=LN;g.strokeRect(a,140,cw-12,32);cm4T(g,String(i+n0),a+(cw-12)/2,158,28,W2,'center',N,600);g.fillStyle=DOT;for(const f of [.22,.78]){g.beginPath();g.arc(x+i*cw+cw*f,184,8,0,7);g.fill();}}
@@ -12416,6 +12416,52 @@ if(ATS30){
     for(;n<pool.length;n++)pool[n].visible=false;})(sigs30);
   window.__atsp30b={BC,reset,S30};
 }
+/* sig_mor.js (2026-12-25, user's reference video of the coupling at Morioka; then: Fukushima too). Lineside pieces the app did not draw: home signals with orange
+   diamond number boards, the third home signal with a black plate, the departure board, the green arrow lamp. Own drawing, no picture used. ALL PLACES ARE ESTIMATES.
+   Morioka: page of the Akita line, up (the approach from the north, ATS-P). Fukushima: page of the Yamagata line, up; page of the Tohoku line: north and south end of track 14. */
+const SGM={g:null,key:'',it:[]};
+function sgmList(){if(!E5A||E7L||typeof stand30!=='function')return null;
+  const mz=typeof MINI30!=='undefined'?MINI30:'',mn=typeof MNL!=='undefined'&&MNL,find=k=>ST.find(q=>q.key===k);let st=null,kind='';
+  const near=q=>q&&q.stop&&Math.abs(G.s-q.km*1000)<1900;
+  if(UPD&&mz==='E6'&&near(find('morioka'))){st=find('morioka');kind='m';}
+  else if(UPD&&mn&&near(find('fukushima'))){st=find('fukushima');kind='y';}
+  else if(!mn&&!mz&&!(typeof THA!=='undefined'&&THA)&&near(find('fukushima'))){st=find('fukushima');kind='f';}
+  return st?{st,kind,key:kind+(UPD?'u':'d')+Math.round(st.km*1000)}:null;}
+function sgmMake(C){const T=THREE,st=C.st,c=st.km*1000,IT=[],M=col=>new T.MeshLambertMaterial({color:col}),bk=M(0x15171a),gr=M(0x7d8487);
+  const tex=(w,h,paint)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;paint(cv.getContext('2d'));const t=new T.CanvasTexture(cv);t.anisotropy=8;return new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.5,color:0xd8d8d8});};
+  const word=(g,t,x,y,px,col,w)=>{g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.font='800 '+px+'px sumi,"Yu Gothic","Meiryo",sans-serif';g.fillText(t,x,y,w);};
+  const dia=t=>new T.Mesh(new T.PlaneGeometry(.66,.66),tex(256,256,g=>{g.fillStyle='#f28a17';g.beginPath();g.moveTo(128,2);g.lineTo(254,128);g.lineTo(128,254);g.lineTo(2,128);g.fill();word(g,t,128,132,88,'#111',190);}));
+  const plate=t=>new T.Mesh(new T.PlaneGeometry(.56,.3),tex(256,136,g=>{g.fillStyle='#111316';g.fillRect(0,0,256,136);word(g,t,128,70,104,'#f4f4f0',236);}));
+  const add=(g,m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m;};
+  const post=(g,h)=>add(g,new T.Mesh(new T.CylinderGeometry(.065,.065,h,8).translate(0,h/2,0),gr),0,-.4,0);
+  const head=g=>{const L=[];post(g,4.9);add(g,new T.Mesh(new T.BoxGeometry(.56,.5,.05),bk),0,4.4,.09);for(const y of [-.25,.25])add(g,new T.Mesh(new T.CylinderGeometry(.28,.28,.05,28).rotateX(Math.PI/2),bk),0,4.4+y,.09);
+    for(let k=0;k<3;k++){const m=new T.MeshBasicMaterial({color:0x222222,toneMapped:false});add(g,new T.Mesh(new T.CircleGeometry(.1,22),m),0,4.4+(k-1)*.25,.121);L.push(m);}return L;};
+  const item=(o)=>{o.g=new T.Group();o.g.visible=false;IT.push(o);return o;};
+  const mast=s=>{const f=((s%50)+50)%50,q={s,x:s+(f<12?12-f:f>38?38-f:0)};stand30(q,-2.8,-.35,.3,-1);return q;};
+  const sideL=s=>pf30(s,plat(s)-2.15)?2.35:-2.35;   /* l of a post is counted from the own train's way (plat(s): into the side tracks) */
+  const dep=(s,l,face)=>{const o=item({t:'dep',s,x:s,l,face});post(o.g,3.1);add(o.g,new T.Mesh(new T.PlaneGeometry(.52,.52),tex(256,256,g=>{g.fillStyle='#f4f5f2';g.fillRect(0,0,256,256);g.strokeStyle='#111';g.lineWidth=12;g.strokeRect(8,8,240,240);word(g,'出',128,136,176,'#111',220);})),0,2.75,.08);return o;};
+  const arrow=(s,l,face)=>{const o=item({t:'arr',s,x:s,l,face});post(o.g,3.2);add(o.g,new T.Mesh(new T.BoxGeometry(.46,.46,.14),bk),0,2.95,0);
+    const paint=(col)=>tex(128,128,g=>{g.fillStyle=col;g.beginPath();g.moveTo(64,12);g.lineTo(108,62);g.lineTo(78,62);g.lineTo(78,116);g.lineTo(50,116);g.lineTo(50,62);g.lineTo(20,62);g.fill();});
+    o.on=paint('#4dffa8');o.off=paint('#16281f');o.on.color.setHex(0xffffff);o.on.toneMapped=false;o.m=add(o.g,new T.Mesh(new T.PlaneGeometry(.4,.4),o.off),0,2.95,.08);};
+  const home=(s,l,txt,black,face,t)=>{const o=item({t:t||'h',s,x:s,l,face});o.L=head(o.g);const p=black?plate(txt):dia(txt);add(o.g,p,0,black?3.55:3.25,.13);return o;};
+  if(C.kind==='f'){const DR=UPD?-1:1,L14=UPD?22.4:-17.5,out=UPD?1:-1,at=(n,off)=>{const s=c+DR*n;return [s,latP(st,L14,s)+out*off];};
+    home(...at(232,2.6),'場',false,DR>0?1:0);dep(...at(-208,2.1),DR>0?1:0);arrow(...at(-200,2.1),DR>0?1:0);for(const o of IT)o.abs=1;}
+  else{const sp=c+194;/* Tokyo end of the platform */
+    if(C.kind==='m'){home(c-650,-2.8,'1場',false,0);home(c-380,-2.8,'2場',false,0);
+      home(c-150,sideL(c-150),'三場',true,0,'h3');}
+    else{home(c-700,-2.8,'1場',false,0);const q=mast(c-350);
+      if(sig30().some(z=>z.t==='h'&&Math.abs(z.s-(c-350))<1)){const o=item({t:'brd',s:q.s,x:q.x,l:q.l,abs:1,face:0});add(o.g,dia('2場'),-.3,3.15,.16);}else home(c-350,-2.8,'2場',false,0);}
+    dep(sp+8,sideL(sp+8),0);arrow(sp+2,sideL(sp+2)*.97,0);}
+  return IT;}
+function sgmTick(cx,cy,cz){const C=sgmList();
+  if(!C||C.key!==SGM.key){for(const o of SGM.it)scene.remove(o.g);SGM.it=[];SGM.key='';if(!C)return;SGM.it=sgmMake(C);for(const o of SGM.it)scene.add(o.g);SGM.key=C.key;}
+  const CP=typeof CP31!=='undefined'&&CP31.on&&CP31.st<5?CP31.st:null,at=G.atStation===C.st||Math.abs(G.s-C.st.stopPos)<3,run=G.mode==='run';
+  for(const o of SGM.it){const l=o.abs?o.l:plat(o.x)+o.l;pathAt(o.x);const k=Math.cos(_p.th),n=Math.sin(_p.th);o.g.position.set(_p.x+k*l-cx,_p.y-cy,_p.z+n*l-cz);o.g.rotation.y=-_p.th+(o.face?Math.PI:0);o.g.visible=true;
+    if(o.L){let a=2;if(C.kind!=='f'){if(run&&G.s-10>o.x)a=0;else if(CP!=null)a=o.t==='h3'?(CP<2?0:1):1;}
+      o.L.forEach((m,i)=>m.color.setHex(i===a?[0xff2a18,0xffb21e,0x2bffb0][i]:[0x2a0d0b,0x2c220c,0x0b2a22][i]));}
+    if(o.t==='arr'){const B=TRF.block,open=run&&CP==null&&at&&G.depTime-G.time<60&&!(B&&!B.sg&&B.d<150);o.m.material=open?o.on:o.off;o.lit=open;}}}
+if(E5A&&!E7L)s22Update=(o=>function(s,cx,cy,cz,dt){o(s,cx,cy,cz,dt);try{sgmTick(cx,cy,cz);}catch(e){if(!SGM.er){SGM.er=1;console.error(e);}}})(s22Update);
+window.__sgm={SGM,list:sgmList};
 /* 2026-12-25 (user): level crossings of the conventional-line sections made more like the real ones. Added to the groups built by xBuild (sta_aki.js) and yXing (sta_yam.js).
    Basis: the list of crossing equipment in the Tohoku transport bureau paper on mini-Shinkansen crossings (soumu.go.jp/kanku/tohoku: gates on the whole road width, bar about 80 cm high, red lamps, emergency button,
    a beam or wire with a danger notice over the road under the wire) and the JTSB report RA2010-2-2 (warning, about 8 s, then the bars come down in about 6 s; bars down about 20 s before the train).
