@@ -7310,13 +7310,33 @@ function e7ScrVeh(g,s){const w='#f2f4fb',x=300,cw=78;e7Head(g,s,'車両状態');
   ['ATC','非常ブレーキ','B不足','MR圧低下','無電圧','主変換','BCU','補助電源','S-TIMS'].forEach((t,r)=>{const yy=362+r*56+(r>4?18:0),red=r===1&&s.eb,c=red?'#ff453a':C[r%4];
     e7Txt(g,t,40,yy+2,34,w);e7Box(g,x-10,yy-9,12*cw+20,18,c);for(let i=0;i<12;i++){g.fillStyle=red?'#ffd0cc':'#ffffff';g.beginPath();g.arc(x+i*cw+cw/2,yy,14,0,7);g.fill();}});}
 window.E7SCR={spd:e7ScrSpd,ope:e7ScrOpe,veh:e7ScrVeh,state:e7State,size:{spd:[1120,880],ope:[1280,960],veh:[1280,960]},target:{spd:'DISPLAY_speed',ope:'DISPLAY_operation',veh:'DISPLAY_vehicle'}};
+/* 2026-12-25 user (video of E5 + E6 coupling at Morioka): while the two sets close in, the right monitor shows speed, place, the distance still to go and the two noses. Drawn here, no picture used. Hand-driven coupling (CP31, mini's cab, until coupled); also the standing E5 while the other set creeps up to it */
+function cpScrQ(){if(G.mode!=='run'||!SV||typeof CP31==='undefined'||E7L)return null;let d;
+  if(CP31.on){if(CP31.st>=5)return null;d=CP31.Sc-G.s;}else{if(!UPD||SV.cars!==17)return null;const c=cut29(SV),I=c&&up29();if(!I||I.st!=='s'||!(I.tc>G.time))return null;d=ap29(I.tc-G.time)[0];if(d>=29.9)return null;}
+  return d>300?null:{d:Math.max(0,d),v:Math.round(Math.max(0,G.v*3.6)),km:KP219(G.s).toFixed(1),line:e5Ln()};}
+function cpScr(g,q){const J=E5F(),N=CM4.nu,w='#f4f7ff',y='#ffe94a',T=(s,x,yy,px,col,al,num)=>cm4T(g,String(s),x,yy,px,col,al||'left',num?N:J,600);
+  g.textBaseline='middle';g.fillStyle='#000';g.fillRect(0,0,1280,960);
+  g.fillStyle='#1b55d6';g.fillRect(0,40,1280,120);g.fillStyle='#8fc6f4';g.fillRect(0,160,1280,6);
+  T(q.v,330,102,84,w,'right',1);T('km/h',350,116,42,w,'left',1);T(q.line,640,104,58,w);T(q.km,1150,102,72,w,'right',1);T('km',1168,116,42,w,'left',1);
+  T('あと',60,330,70,w);g.strokeStyle=w;g.lineWidth=6;g.strokeRect(230,250,370,160);T(q.d.toFixed(1),575,336,130,y,'right',1);T('m',625,360,70,w,'left',1);
+  if(q.d<1)T('距離注意',985,332,84,y,'center');else{g.fillStyle='#1f9a4c';g.fillRect(750,272,470,118);T('併合準備完了',985,334,66,w,'center');}
+  /* the two noses, side view: E5 ahead on the left, the mini on the right; the gap closes with the distance */
+  const gap=q.d<=0?0:14+440*Math.pow(Math.min(1,q.d/30),.6);
+  const nose=(tip,dir,mini)=>{g.save();g.translate(tip,0);g.scale(dir,1);/* x = 0 at the tip, the body runs to -x */
+    const path=()=>{g.beginPath();g.moveTo(-900,590);g.lineTo(-370,590);g.bezierCurveTo(-250,600,-190,690,-95,718);g.quadraticCurveTo(-6,740,-6,772);g.quadraticCurveTo(-8,806,-70,826);g.lineTo(-900,826);g.closePath();};
+    path();g.fillStyle='#eef1f4';g.fill();g.save();path();g.clip();
+    if(mini){g.fillStyle='#c4202e';g.beginPath();g.moveTo(-900,580);g.lineTo(-330,580);g.bezierCurveTo(-220,600,-170,690,-40,745);g.lineTo(-190,730);g.bezierCurveTo(-260,690,-300,650,-400,646);g.lineTo(-900,646);g.closePath();g.fill();g.fillStyle='#9aa0a8';g.fillRect(-900,742,900,9);}
+    else{g.fillStyle='#10906c';g.beginPath();g.moveTo(-900,580);g.lineTo(-330,580);g.bezierCurveTo(-200,610,-120,720,0,752);g.lineTo(0,760);g.lineTo(-900,738);g.closePath();g.fill();g.strokeStyle='#d8548e';g.lineWidth=12;g.beginPath();g.moveTo(-900,743);g.lineTo(0,765);g.stroke();}
+    g.fillStyle='#232a36';for(let x=-520;x>-900;x-=62)g.fillRect(x,668,38,34);g.beginPath();g.moveTo(-336,628);g.lineTo(-282,636);g.lineTo(-236,672);g.lineTo(-318,662);g.closePath();g.fill();g.restore();
+    g.fillStyle='#8b919b';g.fillRect(-10,764,10,22);/* coupler */g.fillStyle='#4a505c';for(const x of [-430,-600,-760])g.fillRect(x,826,96,24);g.restore();};
+  nose(640-gap/2,1,false);nose(640+gap/2,-1,true);g.fillStyle='#5d6470';g.fillRect(0,850,1280,6);}
 function e5Mon(){const D=CAB4.d,n12=[1,2,3,4,5,6,7,8,9,10,11,12].map(String),w='#f4f7ff',y='#ffe94a',J=E5F(),N=CM4.nu,A=G.atc,eb=G.bn===8||G.atcEB,pw=!eb&&G.effT>.06&&G.effB<.06,br=rgnOn(),nb=G.atcCmd>.05?(G.sys==='ATS'?'ATSB':'ATCB')+clamp(Math.round(G.atcCmd/2.7*7),1,7):'',bs=eb?'非常':G.bn>0?'B'+G.bn:nb,shut=G.door==='closed',C17=!D.e7&&cab17();/* 17 cars while coupled, both directions */
   const k=[fmtClock(G.time),Math.round(G.v*3.6),(G.s/100)|0,G.pn,bs,Math.round(A.pat),pw,br,shut,C17,G.sys].join();
   e5Up(D.mon,k+[D.nm,D.e7,UPD].join(),g=>e7ScrOpe(g,e7State()));
   /* right monitor as on the real E5 (hotel simulator photo): car numbers, two side views of the ten cars with a grid of cells in each car, blue band at the foot */
   /* right monitor redrawn after the hotel simulator photo (2026-12-21, user: still wrong): blue head at the top, car numbers, two thin line drawings of the ten cars (upper one ruled into small cells, lower one with a row of small squares), small labels at the left, thick light blue band at the foot. Cells white; red only for emergency */
   /* right screen = vehicle status, redrawn 2026-12-22 after the user's photo of the real E5 screens (prtimes): blue head, a row of boxed car numbers 1-10 with the arrow at the leading end, then two blocks of white status dots joined by lines (a ladder per row, one dot per car joint) with short labels on the left, the side view of the train with yellow car boxes between two dot rows, a legend, a blue band near the bottom. Labels are hard to read in the photo: ATC and S-TIMS are readable, the others are estimates */
-  e5Up(D.mon2,[fmtClock(G.time),Math.round(G.v*3.6),(G.s/100)|0,eb,shut,UPD,C17].join(),g=>{if(D.e7){e7ScrVeh(g,e7State());return;}e5Head(g);const nc=C17?17:D.e7?12:D.e6||D.nm==='E3'?7:10,n0=(D.e6||D.nm==='E3')&&!C17?11:1,x=290,cw=880/nc,W2='#f4f7ff',DOT='#eef3ff',LN='#c9d2e0',lab=(s,yy)=>{g.fillStyle=W2;g.textAlign='left';g.textBaseline='middle';g.font='600 30px '+J;g.fillText(s,40,yy,220);};
+  const Q=D.e7?null:cpScrQ();if(Q)e5Up(D.mon2,'cp'+[Q.d.toFixed(1),Q.v,Q.km,Q.line].join(),g=>cpScr(g,Q));else e5Up(D.mon2,[fmtClock(G.time),Math.round(G.v*3.6),(G.s/100)|0,eb,shut,UPD,C17].join(),g=>{if(D.e7){e7ScrVeh(g,e7State());return;}e5Head(g);const nc=C17?17:D.e7?12:D.e6||D.nm==='E3'?7:10,n0=(D.e6||D.nm==='E3')&&!C17?11:1,x=290,cw=880/nc,W2='#f4f7ff',DOT='#eef3ff',LN='#c9d2e0',lab=(s,yy)=>{g.fillStyle=W2;g.textAlign='left';g.textBaseline='middle';g.font='600 30px '+J;g.fillText(s,40,yy,220);};
     g.fillStyle='#46588a';g.fillRect(0,116,1280,84);/* grey-blue band behind the car numbers */
     g.strokeStyle=LN;g.lineWidth=4;g.beginPath();g.moveTo(x+30,134);g.lineTo(x+nc*cw-30,134);g.quadraticCurveTo(x+nc*cw+2,134,x+nc*cw+2,156);g.quadraticCurveTo(x+nc*cw+2,178,x+nc*cw-30,178);g.lineTo(x+30,178);g.quadraticCurveTo(x-2,178,x-2,156);g.quadraticCurveTo(x-2,134,x+30,134);g.stroke();
     for(let i=0;i<nc;i++){const a=x+i*cw+6;g.lineWidth=3;g.strokeStyle=LN;g.strokeRect(a,140,cw-12,32);cm4T(g,String(i+n0),a+(cw-12)/2,158,28,W2,'center',N,600);g.fillStyle=DOT;for(const f of [.22,.78]){g.beginPath();g.arc(x+i*cw+cw*f,184,8,0,7);g.fill();}}
@@ -9706,7 +9726,7 @@ function par29M(){if(par29M.M)return par29M.M;const M=par29M.M=new Map();for(con
    Max (Joetsu, the fictitious timetable): Toki 355 with Tanigawa as far as Echigo-Yuzawa, Toki 350 / 354 from Echigo-Yuzawa to Tokyo (user 2026-12-25); parted / joined for real in e34.js */
 function cpl29(v,st){if(!v||!E5A||!v.name)return null;const m=/^(Max)?(はやぶさ|やまびこ|こまち|つばさ|とき|たにがわ)(\d+)号$/.exec(v.name);if(!m)return null;
   const k=m[2],n=+m[3],up=!!UPD;let A,B,sp,nm;
-  if(E7L){if(!m[1]||k!=='とき')return null;const q={355:['越後湯沢','d'],350:['越後湯沢','u'],354:['越後湯沢','u']}[n];if(!q||q[1]!==(up?'u':'d'))return null;sp=q[0];nm='Maxとき・Maxたにがわ';
+  if(E7L){if(!m[1]||k!=='とき')return null;const q={355:['越後湯沢','d'],350:['高崎','u'],354:['高崎','u']}[n];if(!q||q[1]!==(up?'u':'d'))return null;sp=q[0];nm='Maxとき・Maxたにがわ';
     A={name:'Maxとき'+n+'号',dest:up?'東京':'新潟',col:null,en:'Max Toki'};B={name:'Maxたにがわ'+n+'号',dest:up?'東京':'越後湯沢',col:'#f02c28',en:'Max Tanigawa'};}
   else{if(m[1]||k==='とき'||k==='たにがわ')return null;const M=par29M(),h=k==='はやぶさ'||k==='こまち',an=(h?'はやぶさ':'やまびこ'),bn=(h?'こまち':'つばさ'),a=M.get(an+n+'号'),b=M.get(bn+n+'号');
     if(!(a&&a.p===bn+n+'号'||b&&b.p===an+n+'号'||typeof MNL!=='undefined'&&MNL&&k==='つばさ'&&[122,123,124,127,128,131,132,133,135,137,138,140,141,142,143,144,145,146,149,150,153,154,156,157].includes(n)))return null;
@@ -18409,14 +18429,14 @@ if(E5A&&!E7L){for(const [c,n] of [['6','E6系 こまち'],['8','E8系 つばさ'
 if(E7L&&OWNSV.some(e34T)){CS273.push('4');CN273[4]='E4系';}
 /* ---- parting / joining at Echigo-Yuzawa (user 2026-12-25: both there). Down: cars 9-16 (Toki, in front) go on to Niigata, cars 1-8 (Tanigawa) stay. Up: the own set (1-8) arrives first, the other comes up behind it. Which set does what is an estimate */
 function e34J(v){return v&&E7L&&{'Maxとき355号':'d','Maxとき350号':'u','Maxとき354号':'u'}[v.name]||'';}
-function e34Y(v){const d=e34J(v);return d&&d===(UPD?'u':'d')&&ST.find(q=>q.key==='echigoyuzawa')||null;}
+function e34Y(v){const d=e34J(v);return d&&d===(UPD?'u':'d')&&ST.find(q=>q.key===(d==='u'?'takasaki':'echigoyuzawa'))||null;}
 /* cars where it stands at st (stop places) / when it leaves st (lengths) */
 function e34P(v,st){const y=e34Y(v);return y&&st&&st.i!=null?(UPD?st.i>=y.i:st.i<=y.i)?16:8:e34T(v);}
 function e34N(v,st){const y=e34Y(v);return y&&st&&st.i!=null?(UPD?st.i>=y.i:st.i<y.i)?16:8:e34T(v);}
 /* cars 9-16 are the own train (down, after the parting) */
 function e34Off(){return !!SV&&SV.e4o===8&&!UPD;}
 /* what is drawn: a / b = set on the Tokyo / Niigata side is there, da / db = metres it stands further to Tokyo / Niigata than coupled, j = coupled */
-function e34W(S,L,c){const d=e34J(L),y=d&&ST.find(q=>q.key==='echigoyuzawa');if(!y)return null;const W={a:1,b:1,da:0,db:0,j:1};
+function e34W(S,L,c){const d=e34J(L),y=d&&ST.find(q=>q.key===(d==='u'?'takasaki':'echigoyuzawa'));if(!y)return null;const W={a:1,b:1,da:0,db:0,j:1};
   if(S===OWN){if(G.mode!=='run'||!e34Y(L))return null;const p=G.s-y.stopPos,Z=E34.sp;if(d==='d'){if(L.e4o===8){W.j=0;W.da=Math.max(0,p);W.a=p<1500?1:0;}}else if(L.e4o===8){W.j=0;if(Z&&Z.tc!=null){W.db=Math.max(.01,ap29(Z.tc-G.time)[0]);W.b=W.db<2600?1:0;}else W.b=0;}return W;}
   if(UPD?c>y.stopPos:c<y.stopPos)return W;W.j=0;if(d==='d')W.a=0;else W.b=0;return W;}
 function e34Rst(){if(typeof SVCS!=='undefined')for(const v of SVCS)if(v.e4o){delete v.e4o;v.cars=16;}E34.sp=null;}
