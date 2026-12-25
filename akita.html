@@ -2743,7 +2743,7 @@ function buildChunk(ch,ci){
   const s0=S0+ci*CH;pathAt(s0);const ox=_p.x,oy=_p.y,oz=_p.z;ch.ci=ci;ch.ox=ox;ch.oy=oy;ch.oz=oz;
   W=ch;ch.n=0;WD=ch.d;WD.n=0;
   const i0=Math.round((s0-S0)/DS),xoS=TOHOKU?null:ST.find(q=>(q.i===0||q.i===ST.length-1)&&s0+CH>q.km*1000-XO1-5&&s0<q.km*1000+XO1+5),xoD=s=>(s-xoS.km*1000)*(xoS.i===0?1:-1),curved=Math.abs(TH[Math.min(NP-1,i0+16)]-TH[i0])>0.003||!!(xoS&&Math.max(xoD(s0),xoD(s0+CH))>215)||(!TOHOKU&&ST.some(q=>{const d=Math.abs(s0+CH/2-q.km*1000);return q.stop&&Math.abs(q.cfg.ox||0)>10&&d>215-CH/2&&d<415+CH/2;}));   /* v211: finer pieces at the points the own train runs over */
-  const step=curved?12.5:25,n=CH/step,fr=[],GO=[],BL=[],BR=[],DV=[],RLf=[],RRf=[],CUT=[];
+  const step=curved||mor31Fine(s0,CH)?12.5:25,n=CH/step,fr=[],GO=[],BL=[],BR=[],DV=[],RLf=[],RRf=[],CUT=[];
   for(let k=0;k<=n;k++){const s=s0+k*step;fr.push(mkFrame(s,ox,oy,oz));GO.push(RM.on&&!TOHOKU&&(inR(BRG,s)||inR(VIA,s))?rmPierG(s):groundOff(s));RLf.push(relAt(s,-1));RRf.push(relAt(s,1));CUT.push(RM.on&&!TOHOKU?rmCutH(s):null);
     const sd=stDiv(s);DV.push(sd);BL.push(-3.6-(sd?sd[0].cfg.extL*sd[1]:0));BR.push((one30(s)||singleAt(s)?3.6:7.8)+(sd?sd[0].cfg.extR*sd[1]:0));if(one30(s)||singleAt(s)){/* single line: extR was worked out for a double track, so the deck edge and its wall cut across the outer station track (user photo, Morioka): the edges now keep 3.1 m outside every track */const q=stationNear(s,XO1);if(q&&q.cfg)for(const x of (q.cfg.tr||[]).map(a=>a[0])){const l=latP(q,x,s);if(!l)continue;BR[k]=Math.max(BR[k],l+3.1);BL[k]=Math.min(BL[k],l-3.1);}}}
   if(window.fkEdge)fkEdge(fr,BL,BR,DV);const rnd=mulberry(ci*7919+13),U0=urbanAt(s0+CH/2);
@@ -2771,7 +2771,7 @@ function buildChunk(ch,ci){
     if(!TOHOKU&&!tun&&!slabD&&!tS){/* v230: the Tokaido page, too (bare concrete lay between its ballasted tracks) */let la=1e9,ha=-1e9,lb=1e9,hb=-1e9;for(const t of tracks){la=Math.min(la,t[0]);ha=Math.max(ha,t[0]);lb=Math.min(lb,t[1]);hb=Math.max(hb,t[1]);}la=Math.max(la-2,bla+.3);lb=Math.max(lb-2,blb+.3);ha=Math.min(ha+2,bra-.3);hb=Math.min(hb+2,brb-.3);const ST230=(p,q,r,u)=>quad(p,q,r,u,C(0x7d746a),1,-2001,0,-2000,1);
       if(tracks.length===2){/* v230: in curves each track is tilted by itself; the stones between and beside them follow the edges of both beds (a bare grey step showed between the tracks) */const E=(f,t,d)=>PC(f,t,t+d,-.003),[A,B]=tracks;ST230(P(a,la,-.06),E(a,A[0],-1.25),E(b,A[1],-1.25),P(b,lb,-.06));ST230(E(a,A[0],1.25),E(a,B[0],-1.25),E(b,B[1],-1.25),E(b,A[1],1.25));ST230(E(a,B[0],1.25),P(a,ha,-.06),P(b,hb,-.06),E(b,B[1],1.25));}
       else ST230(P(a,la,-.06),P(a,ha,-.06),P(b,hb,-.06),P(b,lb,-.06));strip(a,b,la,-.06,la-.25,-.25,lb,-.06,lb-.25,-.25,BALL,.85);strip(a,b,ha,-.06,ha+.25,-.25,hb,-.06,hb+.25,-.25,BALL,.85);}
-    if(TOHOKU||E5A){const oa=plat(a.s),ob=plat(b.s);if((oa||ob)&&!tracks.some(t=>Math.abs(t[0]-oa)<.35&&Math.abs(t[1]-ob)<.35))tracks.push([oa,ob]);}/* the own train always has rails under it, also into a platform track beyond the other main */if(window.yamNarrow)yamNarrow(tracks,a.s,b.s);if(window.akTracks)akTracks(a.s,b.s,tracks);
+    if(TOHOKU||E5A){const oa=plat(a.s),ob=plat(b.s);if((oa||ob)&&!tracks.some(t=>Math.abs(t[0]-oa)<.35&&Math.abs(t[1]-ob)<.35))tracks.push([oa,ob]);}/* the own train always has rails under it, also into a platform track beyond the other main */if(window.yamNarrow)yamNarrow(tracks,a.s,b.s);if(window.akTracks)akTracks(a.s,b.s,tracks);mor31Tr(tracks,a.s,b.s);
     const v0=(a.s-s0)/5,v1=(b.s-s0)/5,tsh=tun?.5:1,slab=slabD||!!tS,tu0=slab?.502:.002,tu1=slab?.998:.498,TB=slab?[1,1,.99]:[.86,.83,.79];
     /* v33 (user: odd breaks in the track): overlapping tracks at station throats were coplanar and flickered. Later tracks sit a few mm lower; a later track still on top of an earlier one gets no own bed; every bed gets side faces so no slit shows */
     for(let ti=0;ti<tracks.length;ti++){const t=tracks[ti],dy=-.003*ti;
@@ -10120,7 +10120,7 @@ if(SYD&&(SYD.single||THA)){
   function akSigns(K,A,arr,j,a,box,sign,C,Y,r0,r1,eave){const st=AKST[K],x=a.x,w=a.w,dz=a.info.localZ||0,h=a.info.length/2,DK=C(0x2c3033),STEEL=C(0x70767a),mid=dz+(r0+r1)/2;
     const faces=[[arr[j-1],-1],[arr[j+1],1]].filter(q=>q[0]&&!q[0].info&&AKB[K][parseInt(q[0].v)]).map(q=>({no:parseInt(q[0].v),side:q[1]}));
     for(const F of faces){const off=Math.max(.2,Math.min(w/2-st.w/2-.15,1.25)),bx=x+F.side*off,skip=K==='akita'&&F.no===12?1:0;
-      for(const z of [-h*.22,h*.27]){const zz=Math.max(dz+r0+3,Math.min(dz+r1-3,dz+z)),by=3.62;
+      for(const z of [-h*.22,h*.27]){const sg=faces.length>1&&off<st.w/2+(st.head?.06:.55)?Math.min(4,Math.max(0,(r1-r0-6)/2)):0/* narrow island: the boards and number plates of its two tracks hung in the same place, now 8 m apart */,zz=Math.max(dz+r0+3+sg,Math.min(dz+r1-3-sg,dz+z))+F.side*sg,by=3.62;
         box(bx,by,zz,st.w+.08,st.h+.08,.12,DK);for(const e of [-1,1])box(bx+e*st.w*.36,(by+st.h/2+eave)/2,zz,.04,eave-by-st.h/2,.04,STEEL);
         for(const d of [-1,1])akBoard(sign,K,F.no,bx,by,zz+d*.07,skip,d>0?0:Math.PI);
         if(!st.head){const px=bx-F.side*(st.w/2+.28);box(px,by,zz,.42,.42,.1,DK);box(px,(by+.21+eave)/2,zz,.04,eave-by-.21,.04,STEEL);for(const d of [-1,1])sign(px,by,zz+d*.06,.38,.38,d>0?0:Math.PI,'akno'+F.no,(R,t,hh)=>{R(0,0,1024,hh,'#17191c');R(80,hh*.08,864,hh*.84,'#f6f6f2');t(String(F.no),512,hh*.54,hh*.66,'#17191c',800);});}}
@@ -11550,7 +11550,7 @@ function tha30Tab(){const S=t30S();if(S.mk)return S.mk;const m=SYD.tha.main,s0=T
   const kp=s=>{for(const c of m.curves)if(s>=c.s0&&s<c.s1)return kap30(c,s);return 0;};
   for(let i=0;i<=n;i++){const s=s0+i*5;T.push([x,z,th,h(s)-h0]);for(let j=0;j<5;j++){th+=kp(s+j+.5);x+=Math.sin(th);z-=Math.cos(th);}}
   return S.mk={s0,n,T};}
-function tha30At(s){const K=tha30Tab(),f=clamp((s-K.s0)/5,0,K.n-.001),i=f|0,t=f-i,a=K.T[i],b=K.T[i+1];pathAt(K.s0);const y0=_p.y;pathAt(s);const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,th=a[2]+(b[2]-a[2])*t;return {x,z,th,y:y0+a[3]+(b[3]-a[3])*t,M:(x-_p.x)*Math.cos(_p.th)+(z-_p.z)*Math.sin(_p.th),dy:_p.y-(y0+a[3]+(b[3]-a[3])*t)};}
+function tha30At(s){const K=tha30Tab(),f=clamp((s-K.s0)/5,0,K.n-.001),i=f|0,t=f-i,a=K.T[i],b=K.T[i+1];pathAt(K.s0);const y0=_p.y;pathAt(s);const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,th=a[2]+(b[2]-a[2])*t,yb=_p.y,q=clamp((s-K.s0-80)/140,0,1),ym=yb+(y0+a[3]+(b[3]-a[3])*t-yb)*q*q*(3-2*q);/* the first 80 m of the points on one level */return {x,z,th,y:ym,M:(x-_p.x)*Math.cos(_p.th)+(z-_p.z)*Math.sin(_p.th),dy:yb-ym};}
 const T30END=2900;
 /* one chunk of it, with the drawing functions of buildChunk: slab bed, rails, deck, walls, legs, masts, wires */
 function tha30Main(s0,step,n,ox,oy,oz,ch){if(s0>THA+T30END||s0+step*n<THA+700)return;const S0m=THA+724,F=s=>{if(s<S0m)return Object.assign(mkFrame(s,ox,oy,oz),{ca:0,M:0,dy:0});const q=tha30At(s),c=Math.cos(q.th),d=Math.sin(q.th);return {s,x:q.x-ox,y:q.y-oy,z:q.z-oz,nx:c,nz:d,dx:d,dz:-c,ca:0,M:q.M,dy:q.dy};};
@@ -11615,6 +11615,11 @@ const _m31={};
 function m31Tab(T,d){const f=clamp((d-M31.J)/20,0,T.length/4-1.001),i=(f|0)*4,t=f-(f|0),g=k=>T[i+k]+(T[i+4+k]-T[i+k])*t;return [g(0),g(1),g(2),g(3)];}
 function m31Rel(T,d,l,base){const b=m31At(M31.J,base||0),q=m31Tab(T,d),c=Math.cos(b.th),n=Math.sin(b.th),th=b.th+q[3],x=b.x+c*q[0]+n*q[1],z=b.z+n*q[0]-c*q[1];return{x:x+Math.cos(th)*l,y:b.y+q[2],z:z+Math.sin(th)*l,th};}
 function m31At(d,l){const m=m31St();if(d>M31.J&&!m31Br())return m31Rel(MOR31D.BT,d,l);const s=m.km*1000+(UPD?-d:d);pathAt(s,_m31);const a=m31Dn(d),L=UPD?a-l:a+l;return{x:_m31.x+Math.cos(_m31.th)*L,y:_m31.y,z:_m31.z+Math.sin(_m31.th)*L,th:_m31.th+(UPD?Math.PI:0)};}
+/* the points at the junction: over the first 80 m both lines are on one level (the heights of the two tables part from there on), and on the page of the main line the engine itself draws the track of the approach line as far as M31E (sleepers of the points, frog, switch machine, no bed over another) */
+(()=>{const B=MOR31D.BT,T=MOR31D.MT,br=m31Br();for(let i=0;i<13;i++){const t=clamp((i*20-80)/140,0,1),k=t*t*(3-2*t),b=B[i*4+2],m=T[i*4+2];if(br)T[i*4+2]=b+(m-b)*k;else B[i*4+2]=m+(b-m)*k;}})();
+let M31E=0;function m31End(){if(!M31E){const m=m31St(),k0=m.km*1000;M31E=UPD?k0-(S0+Math.floor((k0-804-S0)/12.5)*12.5):S0+Math.ceil((k0+804-S0)/12.5)*12.5-k0;}return M31E;}
+function mor31Fine(s0,len){if(!m31St()||m31Br())return false;const a=m31D(s0),b=m31D(s0+len);return Math.max(a,b)>M31.J&&Math.min(a,b)<900;}
+function mor31Tr(tr,s0,s1){if(!m31St()||m31Br())return;const a=m31D(s0),b=m31D(s1),lo=Math.min(a,b),hi=Math.max(a,b);if(hi<=M31.J||hi>m31End()+.1)return;const l=(d,s)=>{const g=m31Gap(Math.max(d,M31.J));return UPD?m31Dn(d)+g:-g;};tr.push([l(a,s0),l(b,s1)]);}
 /* the main line north of the junction, l from the down main */
 function m31Main(d,l){if(m31Br()&&THA){const q=tha30At(THA+d);return{x:q.x+Math.cos(q.th)*l,y:q.y,z:q.z+Math.sin(q.th)*l,th:q.th};}return m31Rel(MOR31D.MT,d,l,m31Sol()&&UPD?-4.2:0);}
 /* distance between the approach line and the down main at d */
@@ -11642,7 +11647,7 @@ if(E5A&&!E7L&&m31St()){
     if(THA)e5oPut=(o=>function(S,c,f,dn){const d=m31D(c);return o(S,c,typeof f==='function'&&d>400&&d<9000&&!(S===OWN&&MINI30)&&!(S.lab&&S.lab.e6)?m31Way(f,'main'):f,dn);})(e5oPut);}
 }
 /* ================= drawing ================= */
-const M31C={bal:0x7b746b,rail:0xb9bec3,web:0x5a463a,con:0xb4b6b3,cd:0x9a9d99,wall:0xc2c4c1,pf:0xa3a39e,edge:0xe8e6dc,yel:0xd8b32a,pole:0x8f979b,wire:0x4c545c,roof:0x54705f,roofU:0xc9ccc8,br:0xd9dad6,win:0x5b6b78,dark:0x55585a};
+const M31C={slb:0x8f887d,bal:0x7b746b,rail:0xb9bec3,web:0x5a463a,con:0xb4b6b3,cd:0x9a9d99,wall:0xc2c4c1,pf:0xa3a39e,edge:0xe8e6dc,yel:0xd8b32a,pole:0x8f979b,wire:0x4c545c,roof:0x54705f,roofU:0xc9ccc8,br:0xd9dad6,win:0x5b6b78,dark:0x55585a};
 /* wayside ground (height of the conventional rails), one value every 50 m */
 function m31Gnd(){const R=[],on=RM.on;let miss=0;for(let d=-750;d<=1750;d+=50){const p=m31At(d,0);let y=null;if(on){const s=m31St().km*1000+(UPD?-d:d),q=[];if(d<=M31.J||m31Br())for(const l of d<700?[-55,-40,-25]:[-12]){const r=rmRel(s,UPD?m31Dn(d)-l:m31Dn(d)+l);if(r!==null){pathAt(s,_m31);q.push(_m31.y+r);}}if(q.length){q.sort((a,b)=>a-b);y=q[q.length>>1]+.62;}else if(d<=M31.J||m31Br())miss++;}R.push([d,y,p.y]);}
   let h=null;const H=R.filter(r=>r[1]!==null).map(r=>r[2]-r[1]).sort((a,b)=>a-b);h=H.length?H[H.length>>1]:8.35;M31.H=h;M31.miss=miss;
@@ -11659,19 +11664,19 @@ function m31Build(){const m=m31St(),O=m31At(0,0),G=m31Gnd(),R=new THREE.Group(),
   const S=(f,g,l0,h0,l1,h1,col,sh,k0,q0,k1,q1)=>Q(P3(f,l0,h0),P3(f,l1,h1),P3(g,k1===undefined?l1:k1,q1===undefined?h1:q1),P3(g,k0===undefined?l0:k0,q0===undefined?h0:q0),col,sh);
   const box=(f,l,a,w,len,h0,h1,col,sh=1)=>{const q=(x,z,h)=>P3(f,l+x*w/2,h,a+z*len/2);Q(q(-1,-1,h1),q(1,-1,h1),q(1,1,h1),q(-1,1,h1),col,sh);Q(q(-1,-1,h0),q(1,-1,h0),q(1,1,h0),q(-1,1,h0),col,sh*.6);for(const [x,z,x2,z2,k] of [[-1,-1,1,-1,.9],[1,-1,1,1,.82],[1,1,-1,1,.9],[-1,1,-1,-1,.82]])Q(q(x,z,h0),q(x2,z2,h0),q(x2,z2,h1),q(x,z,h1),col,sh*k);};
   const line=(pts,step,h)=>{/* pts = flat d,l list -> frames; h(d) = height */const L=[];for(let i=0;i+3<pts.length;i+=2){const[d0,l0,d1,l1]=pts.slice(i,i+4),n=Math.max(1,Math.ceil(Math.hypot(d1-d0,l1-l0)/step));for(let j=i?1:0;j<=n;j++){const t=j/n,d=d0+(d1-d0)*t,p=m31At(d,l0+(l1-l0)*t);p.y=h(d);p.d=d;L.push(p);}}return fr(L);};
-  const track=(F,t,gz,o={})=>{for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],w=o.w||1.55;T(P3(f,t-w,-.17),P3(f,t+w,-.17),P3(g,t+w,-.17),P3(g,t-w,-.17),f.L/2.4,g.L/2.4);
-      if(!o.deck)for(const e of [-1,1])S(f,g,t+e*w,-.17,t+e*(w+.75),-.62,M31C.bal,.9);
+  const track=(F,t,gz,o={})=>{for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],w=o.w||1.55;if(o.slab){const x0=o.cl&&!t?clamp(1.25-m31Gap(f.d),-w,w):t-w,x1=o.cl&&!t?clamp(1.25-m31Gap(g.d),-w,w):t-w;if(x0<t+w-.01||x1<t+w-.01)S(f,g,x0,-.17,t+w,-.17,M31C.slb,1.06,x1,-.17,t+w,-.17);}else T(P3(f,t-w,-.17),P3(f,t+w,-.17),P3(g,t+w,-.17),P3(g,t-w,-.17),f.L/2.4,g.L/2.4);
+      if(!o.deck)for(const e of [-1,1])S(f,g,t+e*w,-.17,t+e*(w+.75),-.62,M31C.bal,.9);if(o.slab){/* rust beside the rails, side of the slab, joints every 5 m */for(const e of [-1,1])for(const q of [-.2,.2]){const r=t+e*gz/2+q;S(f,g,r-.12,-.166,r+.12,-.166,0x6b5c4e,1);}for(const e of [-1,1])S(f,g,t+e*w,-.17,t+e*(w+.12),-.6,M31C.slb,.78);for(let z=Math.ceil(f.L/5)*5;z<g.L;z+=5){const c={x:f.x+f.fx*(z-f.L),y:f.y+(g.y-f.y)*(z-f.L)/(g.L-f.L||1),z:f.z+f.fz*(z-f.L),rx:f.rx,rz:f.rz,fx:f.fx,fz:f.fz};Q(P3(c,t-w,-.165,-.03),P3(c,t+w,-.165,-.03),P3(c,t+w,-.165,.03),P3(c,t-w,-.165,.03),M31C.dark,.8);}}
       for(const e of [-1,1]){const r=t+e*gz/2;S(f,g,r-.035,0,r+.035,0,M31C.rail,1.1);S(f,g,r-.05,-.15,r-.035,0,M31C.web,1);S(f,g,r+.05,-.15,r+.035,0,M31C.web,.9);}}};
   const wire=(F,t)=>{for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],m=L=>{const u=(L/50-Math.floor(L/50))*2-1;return 5.55+.75*u*u;};S(f,g,t-.02,5.05,t+.02,5.05,M31C.wire,1);S(f,g,t,5.03,t,5.07,M31C.wire,1);S(f,g,t-.018,m(f.L),t+.018,m(f.L)+.02,M31C.wire,1,t-.018,m(g.L),t+.018,m(g.L)+.02);}};
   /* viaduct under the frames: deck, walls (wl, wr: true / false or a function of d), legs */
-  const via=(F,lo,hi,o)=>{const on=(q,d)=>typeof q==='function'?q(d):q,wh=o.wh||1.1;for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],d=f.d;S(f,g,lo,-.6,hi,-.6,M31C.cd,1);S(f,g,lo,-1.75,hi,-1.75,M31C.cd,.55);
+  const via=(F,lo,hi0,o)=>{const hiF=typeof hi0==='function'?hi0:()=>hi0;let hi=0;const on=(q,d)=>typeof q==='function'?q(d):q,wh=o.wh||1.1;for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],d=f.d,h2=hiF(g.d);hi=hiF(d);S(f,g,lo,-.6,hi,-.6,M31C.cd,1,lo,-.6,h2,-.6);S(f,g,lo,-1.75,hi,-1.75,M31C.cd,.55,lo,-1.75,h2,-1.75);
       for(const [l,e,q] of [[lo,1,o.wl],[hi,-1,o.wr]]){const w=on(q,d);if(w){S(f,g,l+e*.18,-.6,l+e*.18,wh,M31C.wall,.95);S(f,g,l,wh,l+e*.18,wh,M31C.wall,1.05);}S(f,g,l,-1.75,l,w?wh:-.6,M31C.con,.85);}
-      for(let z=Math.ceil(f.L/(o.sp||20))*(o.sp||20);z<g.L;z+=o.sp||20){const t=(z-f.L)/(g.L-f.L||1),c={x:f.x+(g.x-f.x)*t,y:f.y+(g.y-f.y)*t,z:f.z+(g.z-f.z)*t,rx:f.rx,rz:f.rz,fx:f.fx,fz:f.fz},dd=f.d+(g.d-f.d)*t,h=G(dd)-.6-c.y;if(h>-2.9)continue;box(c,(lo+hi)/2,0,hi-lo-.8,1.1,-2.6,-1.75,M31C.con,.9);for(const x of [lo+1.3,hi-1.3])box(c,x,0,.95,1.05,h-.8,-2.6,M31C.con,.95);}}};
+      for(let z=Math.ceil(f.L/(o.sp||20))*(o.sp||20);z<g.L;z+=o.sp||20){const t=(z-f.L)/(g.L-f.L||1),c={x:f.x+(g.x-f.x)*t,y:f.y+(g.y-f.y)*t,z:f.z+(g.z-f.z)*t,rx:f.rx,rz:f.rz,fx:f.fx,fz:f.fz},dd=f.d+(g.d-f.d)*t,h=G(dd)-.6-c.y;if(h>-2.9||hi-lo<5)continue;box(c,(lo+hi)/2,0,hi-lo-.8,1.1,-2.6,-1.75,M31C.con,.9);for(const x of [lo+1.3,hi-1.3])box(c,x,0,.95,1.05,h-.8,-2.6,M31C.con,.95);}}};
   const mast=(f,l,e,t,h0)=>{box(f,l,0,.24,.24,h0,7.1,M31C.pole);const y=(l0,h,l1,h1)=>{for(const z of [-.04,.04])Q(P3(f,l0,h-.04,z),P3(f,l1,h1-.04,z),P3(f,l1,h1+.04,z),P3(f,l0,h+.04,z),M31C.pole,.9);};y(l,6.6,t,6.35);y(l,5.7,t+e*.3,6.35);y(t+e*.3,6.35,t,5.08);};
   /* ---- the yard ---- */
   const lat=new Map(),EL=[],zn=d=>d<-60?0:d<560?1:2;
-  const ramp=d=>{const g=G(d);if(d<=480)return g;const t=clamp((d-480)/355,0,1);return g+(br(d)-g)*(t*t*(3-2*t)*.5+t*.5);};
-  for(const [id,k,sg,el,q] of MOR31D.W){const h=k===1?ramp:k===2?br:G;
+  const ramp=d=>{const g=G(d);if(d<=480)return g;const t=clamp((d-480)/355,0,1);return g+(br(d)+.162-g)*(t*t*(3-2*t)*.5+t*.5);};
+  for(const [id,k,sg,el,q] of MOR31D.W){const h=k===1?ramp:k===2?d=>br(d)+.162:G;
     /* one mesh per stretch of the yard */
     const parts=[];let cur=[q[0],q[1]];for(let i=0;i+3<q.length;i+=2){const n=Math.max(1,Math.ceil(Math.abs(q[i+2]-q[i])/120));for(let j=1;j<=n;j++){const t=j/n,d=q[i]+(q[i+2]-q[i])*t,l=q[i+1]+(q[i+3]-q[i+1])*t;cur.push(d,l);if(j<n||i+5<q.length){if(zn(cur[0])!==zn(d)){parts.push(cur);cur=[d,l];}}}}if(cur.length>2)parts.push(cur);
     for(const c of parts){zone=zn((c[0]+c[c.length-2])/2);const F=line(c,8,h);track(F,0,sg?1.435:1.067);if(el)wire(F,0);
@@ -11708,10 +11713,10 @@ function m31Build(){const m=m31St(),O=m31At(0,0),G=m31Gnd(),R=new THREE.Group(),
     box(f,w,0,.2,len,y0,h,wc,.9);for(const p of PF.slice(1)){const c=near((a+b)/2,p.L),r=near((a+b)/2,p.R);const x=((c===null?p.L:c)+(r===null?p.R:r))/2;if((a+b)/2>p.a-20&&(a+b)/2<p.b+25)for(const z of [-1,1])box(f,x,z*(len/2-.8),.7,.7,.9,y0-.5,M31C.con);}
     if(w<-100)for(const x of [w+1,-61.5,-36.5])box(f,x,0,.8,.8,-.6,y0-.5,M31C.con);}
   /* ---- the other Shinkansen line beyond the junction ---- */
-  const LN=(fn,a,b,st)=>{const L=[];for(let d=a;d<=b+.1;d+=st){const p=fn(d);p.d=d;L.push(p);}return fr(L);};
+  const LN=(fn,a,b,st)=>{const L=[];for(let d=a;d<=b+.1;d+=st){const p=fn(d);p.d=d;p.y+=m31Sol()?.166:.17;/* top of the rail, as everywhere on the page */L.push(p);}return fr(L);};
   if(!THA){const main=m31Sol(),F=LN(d=>main?m31Main(d,0):m31At(d,0),M31.J,main?2600:3480,10),tt=main?[0,4.2]:[0],lim=main&&UPD?11.4:7.5,gap=d=>m31Gap(d)<=lim,cut=F.filter(f=>f.d<=2030);
-    const up=main?F:cut;for(let i=0;i+1<F.length;i+=40){const z=F.slice(i,i+41);zone=3+i/40;for(const t of tt){track(z,t,1.435,{deck:i<130,w:1.3});wire(z,t);}
-      const v=z.filter(f=>main||f.d<=2030);if(v.length>1)via(v,main?-3.6:-3.4,main?7.8:3.4,{wl:d=>!(main?gap(d):d>M31T[0]&&d<M31T[1]),wr:d=>!(!main&&gap(d)),wh:1.9,sp:10});
+    const E0=LN(d=>m31At(d,0),m31End(),M31E+10,10)[0],nE=Math.floor((M31E-M31.J)/10),wB=d=>Math.min(3.4,Math.max(-1.2,m31Gap(d)-1.3));E0.L=M31E-M31.J;for(let i=0;i+1<F.length;i+=40){const z=F.slice(i,i+41);zone=3+i/40;for(const t of tt)if(main){track(z,t,1.435,{deck:1,slab:1,w:1.25,cl:1});wire(z,t);}if(!main&&i+41>=nE){const y=i<=nE?[E0].concat(z.filter(f=>f.d>M31E+.5)):z;track(y,0,1.435,{deck:1,slab:1,w:1.25});wire(y,0);}
+      const v=z.filter(f=>main||f.d<=2030);if(v.length>1)via(v,main?-3.6:-3.4,main?7.8:d=>m31Gap(d)<4.7?wB(d):3.4,{wl:d=>!(main?gap(d):d>M31T[0]&&d<M31T[1]),wr:d=>!(!main&&gap(d)),wh:1.73,sp:10});
       for(const f of z)if(Math.round(f.d/10)%5===0&&f.d>M31.J+10){if(main){for(const l of gap(f.d)?[7.2]:[-3,7.2])box(f,l,0,.26,.26,-.6,7.4,M31C.pole);for(const [y,h] of [[7.2,.1],[6.6,.07]])box(f,gap(f.d)?4:2.1,0,gap(f.d)?6.4:10.2,.1,y-h,y+h,M31C.pole);}
           else if(gap(f.d)&&!main){/* one beam over both lines */const w=m31Gap(f.d);box(f,-3,0,.26,.26,-.6,7.4,M31C.pole);box(f,w+7.2,0,.26,.26,-.6,7.4,M31C.pole);for(const [y,h] of [[7.2,.1],[6.6,.07]])box(f,(w+4.2)/2,0,w+10.2,.1,y-h,y+h,M31C.pole);}
           else if(f.d<=M31T[0]||f.d>=M31T[1])mast(f,-3,1,0,-.6);}}}
@@ -17101,6 +17106,10 @@ function e34W(S,L,c){const d=e34J(L),y=d&&ST.find(q=>q.key==='echigoyuzawa');if(
   if(S===OWN){if(G.mode!=='run'||!e34Y(L))return null;const p=G.s-y.stopPos,Z=E34.sp;if(d==='d'){if(L.e4o===8){W.j=0;W.da=Math.max(0,p);W.a=p<1500?1:0;}}else if(L.e4o===8){W.j=0;if(Z&&Z.tc!=null){W.db=Math.max(.01,ap29(Z.tc-G.time)[0]);W.b=W.db<2600?1:0;}else W.b=0;}return W;}
   if(UPD?c>y.stopPos:c<y.stopPos)return W;W.j=0;if(d==='d')W.a=0;else W.b=0;return W;}
 function e34Rst(){if(typeof SVCS!=='undefined')for(const v of SVCS)if(v.e4o){delete v.e4o;v.cars=16;}E34.sp=null;}
+/* the model of the own train was read only when it was first seen from outside (5 - 17 s without a train on a busy computer): read it a few seconds after the start of a run, while the train still stands */
+function ownAhead(){if(!E5A||G.mode!=='run'||!SV){ownAhead.v=null;return;}if(ownAhead.v!==SV){ownAhead.v=SV;ownAhead.t=performance.now();return;}if(!ownAhead.t||performance.now()-ownAhead.t<4000)return;ownAhead.t=0;
+  const m=MK29(SV),k=e34T(SV)?'E4':typeof loc30==='function'&&loc30(SV)?'':MINI30?(MINI30==='E8'&&e34M(SV)==='E3'?'E3':MINI30):m?m.k:E7L||SV.e7?'E7':'';if(k&&!MINI.st[k])miniLoad(k);}
+setInterval(()=>{try{ownAhead();}catch(e){}},1000);
 function e34Tick(){const L=SV,y=e34Y(L);if(!y||G.mode!=='run'){E34.sp=null;return;}
   let Z=E34.sp;if(!Z||Z.L!==L||G.time<Z.t-1)Z=E34.sp={L,ta:null,tc:null,st:0};Z.t=G.time;const p=G.s-y.stopPos;
   if(p<-60)Z.ta=Z.tc=null;else if(Z.ta==null&&p<60&&G.atStation===y&&G.v<.3&&G.door!=='opening'){const q=G.record[y.key];Z.st=q&&q.arr!=null?0:1;Z.ta=G.time;if(UPD)Z.tc=Z.st?G.time-1:G.time+120;}
