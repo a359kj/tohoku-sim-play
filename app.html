@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>try{for(let w=window;w!==w.parent;){w=w.parent;if(w.__dg){window.__dg=w.__dg;w.__dg.hook(window);break;}}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0e1013">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
@@ -670,8 +671,8 @@ window.ONE=null;try{for(let w=window;w!==w.parent;){w=w.parent;if(w.__one){windo
 (()=>{const O=window.ONE,k=location.hash.slice(1),$=i=>document.getElementById(i),T=$('title'),M=window.MAP273;let ok;window.__ldp=new Promise(r=>{ok=r;});
 if(!O){location.replace('./'+(k?'?l='+k:''));return;}
 O.css(window);
-const start=(l,sheet)=>{if(window.__l1)return;window.__l1=l;window.__sheet1=sheet||'';O.use(l);let n=0;
-  const get=()=>{const s=document.createElement('script');s.src=O.ld+l+'.js?v='+O.v;s.onload=()=>ok();s.onerror=()=>{s.remove();if(++n<4)setTimeout(get,800*n);else{const e=$('err');e.style.display='grid';e.textContent='路線のデータを読み込めませんでした。通信状態を確認して、ページを開き直してください。';}};document.head.appendChild(s);};get();};
+const start=(l,sheet)=>{if(window.__l1)return;window.__l1=l;window.__sheet1=sheet||'';O.use(l);let n=0;if(window.__dg)__dg.b(5,l);
+  const get=()=>{const s=document.createElement('script');s.src=O.ld+l+'.js?v='+O.v;s.onload=()=>{if(window.__dg)__dg.e(5);ok();};s.onerror=()=>{s.remove();if(++n<4)setTimeout(get,800*n);else{const e=$('err');e.style.display='grid';e.textContent='路線のデータを読み込めませんでした。通信状態を確認して、ページを開き直してください。';}};document.head.appendChild(s);};get();};
 if(O.L[k]){start(k);return;}
 const step=s=>{try{sessionStorage.setItem('t273',JSON.stringify({s,at:Date.now()+6e5}));}catch(e){}},
   leave=(l,s,sheet)=>{if(window.__l1)return;step(s);T.classList.add('ld1');if(s>1){T.classList.add('nv');M.live(false);M.hl(l);M.to(l,700);}setTimeout(()=>start(l,sheet),s>1?420:30);};
@@ -746,7 +747,7 @@ const t0=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>s
 <div id="gAttr" style="display:none;position:fixed;left:8px;bottom:6px;z-index:40;font:600 12px/1.3 sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;max-width:70vw"></div>
 
 <!-- v43: three.js r170 as ES modules through an import map (was r128 global build). The simulator code below stays a classic script: the module loads THREE, puts it on window and then runs the two blocks in order -->
-<script src="sounds.js"></script>
+<script>if(window.__dg)__dg.s(3);</script><script src="sounds.js"></script><script>if(window.__dg)__dg.s(4);</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","3d-tiles-renderer":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.4/build/index.js","3d-tiles-renderer/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.4/build/index.plugins.js"}}</script>
 <script type="module">
 import * as THREE from "three";
@@ -754,7 +755,7 @@ THREE.ColorManagement.enabled=false;   /* colours in this file are handled by ha
 window.THREE=THREE;
 /* optional: Google Photorealistic 3D Tiles. Loaded only when asked for, so the simulator still runs if these files cannot be fetched */
 window.loadTilesLib=async()=>{const [a,b,c]=await Promise.all([import("3d-tiles-renderer"),import("3d-tiles-renderer/plugins"),import("three/addons/loaders/DRACOLoader.js")]);return {TilesRenderer:a.TilesRenderer,GoogleCloudAuthPlugin:b.GoogleCloudAuthPlugin,GLTFExtensionsPlugin:b.GLTFExtensionsPlugin,TileCompressionPlugin:b.TileCompressionPlugin,TilesFadePlugin:b.TilesFadePlugin,DRACOLoader:c.DRACOLoader};};
-if(window.__ldp)await window.__ldp;for(const el of document.querySelectorAll("script.simMain")){const s=document.createElement("script");s.textContent=el.textContent;el.textContent='';document.body.appendChild(s);s.textContent='';}
+if(window.__dg&&window.__ldp&&!window.__l1)__dg.s(20);if(window.__ldp)await window.__ldp;if(window.__dg)__dg.s(6);for(const el of document.querySelectorAll("script.simMain")){const s=document.createElement("script");s.textContent=el.textContent;el.textContent='';document.body.appendChild(s);s.textContent='';}
 </script>
 <script type="text/plain" class="simMain">
 const ROUTE = window.__LD.route;
@@ -3170,7 +3171,7 @@ function buildChunk(ch,ci){
   for(const [g,n] of [[ch.geo,ch.n],[ch.d.geo,ch.d.n]]){for(const k of ['position','color','uv','normal','sun'])g.attributes[k].needsUpdate=true;g.setDrawRange(0,n);}
 }
 function init3D(){
-  renderer=new THREE.WebGLRenderer({canvas,antialias:TOHOKU||!GFX.hi,powerPreference:'high-performance'});
+  if(window.__dg)__dg.s(7);renderer=new THREE.WebGLRenderer({canvas,antialias:TOHOKU||!GFX.hi,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,LT203?1.75:GFX.hi?2:1.25));renderer.debug.checkShaderErrors=/[?&]gl=check/.test(location.search);/* perf25: asking for the shader log makes every new program wait for the GPU; ?gl=check turns it on again */if(LT203){PP.ao=PP.bloom=0;MBL.k=0;N7.D0=20;N7.D1=90;}   /* v169: high quality renders at the device resolution up to 2 (was 1.75; the iPad is 2) */
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
   renderer.shadowMap.enabled=GFX.hi;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -13418,10 +13419,10 @@ function n7Dest(S){const D=S.cd;carbDestDraw(S);const X=S.n7,P=D.m.geometry.attr
       for(let k=0;k<4;k++){v.set(sx*Q[k][3],Q[k][1],Q[k][0]).applyMatrix4(X.M[no]);P.setXYZ(b+k,v.x,v.y,v.z);U.setXY(b+k,Q[k][2]?.99:.01,k<2?v0:v1);}}}
   sgPlace(S,X,P,U,v,ph);P.needsUpdate=U.needsUpdate=true;}
 let NOSES=[],UPS=null;const CARB={st:null,P:{},NEAR:120,HI:30,E:null,v3:new THREE.Vector3(),cp:new THREE.Vector3()};
-function carbLoad(){if(E5A||CARB.st)return;CARB.st='load';
+function carbLoad(){if(E5A||CARB.st)return;CARB.st='load';if(window.__dg)__dg.b(11);
   Promise.all([fetch('car/cars.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}).catch(()=>null),
     new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='car/cars_ao.jpg';}),
-    new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='car/seats_ao.jpg';})]).then(([buf,im,ims])=>{   /* v166: the detailed seat rows have their own atlas (shading + cloth pattern) */
+    new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='car/seats_ao.jpg';})]).then(([buf,im,ims])=>{if(window.__dg)__dg.e(11);   /* v166: the detailed seat rows have their own atlas (shading + cloth pattern) */
     if(!buf||!im){CARB.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
     const pos=new Float32Array(buf,o,nv*3);o+=nv*12;const nor=new Float32Array(buf,o,nv*3);o+=nv*12;const uv=new Float32Array(buf,o,nv*2);o+=nv*8;const c8=new Uint8Array(buf,o,nv*4);o+=nv*4;const idx=new Uint32Array(buf,o,ni);
     const sub=(i0,i1)=>{const map=new Map(),P=[],N=[],U=[],C=[],I=[];for(let i=i0;i<i1;i++){const v=idx[i];let w=map.get(v);if(w===undefined){w=P.length/3;map.set(v,w);P.push(pos[v*3],pos[v*3+1],pos[v*3+2]);N.push(nor[v*3],nor[v*3+1],nor[v*3+2]);U.push(uv[v*2],uv[v*2+1]);C.push(G22(c8[v*4]/255),G22(c8[v*4+1]/255),G22(c8[v*4+2]/255),c8[v*4+3]/255);}I.push(w);}
@@ -13869,9 +13870,9 @@ function stKitTex(){const c=document.createElement('canvas');c.width=c.height=10
 const STP={st:null,P:{},mO:null,mA:null,mM:null};
 /* floor openings (stairs, escalators): litPatch drops the floor top inside these rectangles (STK-local centre x,z + axis dx,dz | half length, half width, floor y), offset stHo = STK.position each frame */
 const HO={stHa:{value:Array.from({length:16},()=>new THREE.Vector4())},stHb:{value:Array.from({length:16},()=>new THREE.Vector4())},stHo:{value:new THREE.Vector3()},stHn:{value:0}};
-function stpLoad(){if(STP.st)return;STP.st='load';
+function stpLoad(){if(STP.st)return;STP.st='load';if(window.__dg)__dg.b(12);
   Promise.all([fetch('st/parts.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}).catch(()=>null),
-    new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='st/parts_ao.jpg';})]).then(([buf,im])=>{
+    new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='st/parts_ao.jpg';})]).then(([buf,im])=>{if(window.__dg)__dg.e(12);
     if(!buf||!im){STP.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
     const pos=new Float32Array(buf,o,nv*3);o+=nv*12;const nor=new Float32Array(buf,o,nv*3);o+=nv*12;const uv=new Float32Array(buf,o,nv*2);o+=nv*8;const c8=new Uint8Array(buf,o,nv*4);o+=nv*4;const idx=new Uint32Array(buf,o,ni);
     const sub=(i0,i1)=>{const map=new Map(),P=[],N=[],U=[],C=[],I=[];for(let i=i0;i<i1;i++){const v=idx[i];let w=map.get(v);if(w===undefined){w=P.length/3;map.set(v,w);P.push(pos[v*3],pos[v*3+1],pos[v*3+2]);N.push(nor[v*3],nor[v*3+1],nor[v*3+2]);U.push(uv[v*2],uv[v*2+1]);C.push(G22(c8[v*4]/255),G22(c8[v*4+1]/255),G22(c8[v*4+2]/255),c8[v*4+3]/255);}I.push(w);}return {P,N,U,C,I};};
@@ -18838,11 +18839,11 @@ function loop(t){if(THR.dead)return;
    /* v200: even steps. The clock of the browser jitters (Safari rounds it to 1 ms) and a hitch used to throw the train forward in one frame; now the time still to be run is paid out at the average frame length, and what is left over is caught up within about ten frames. No time is lost */
    const raw=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(raw<FST.a*2.5)FST.a+=(clamp(raw,FST.a*.5,FST.a*2)-FST.a)*.06;FST.l+=raw;const cap=Math.max(.034,FST.a*2.5),dt=FST.l<=cap?FST.l:cap+(FST.l-cap)*.15;FST.l-=dt;   /* v261 (user: the train moves jerkily, the speed does not come across): an ordinary frame moves the train by its own real length (frames of 6 and 18 ms used to get the same averaged step, so the train jumped back and forth against the time shown); only a hitch (over 2.5 x the average) is still paid out over the next frames */
   if(G.mode==='run'&&!G.paused){for(let i=0;i<SAVE.accel;i++)tick(dt);}
-  if(!TOHOKU){if(THR.hold===2)return;pre280();}const c0=performance.now();if(!THR.hold)drainFX();if(TOHOKU||!THR.still&&!idle273(t)&&!idle274(t))render(dt);updateHUD(t);drawPat(t);updateAudio();gfxWatch(dt);if(G.mode==='run'&&!G.paused){const P=PF196;P.n++;P.t+=dt;P.w=Math.max(P.w,dt);P.c+=performance.now()-c0;if(dt>.034)P.j++;if(P.t>15){P.txt=Math.round(P.n/P.t)+' コマ/秒・いちばん長い間 '+Math.round(P.w*1000)+'ms・引っかかり '+P.j+' 回（直近15秒）・計算 '+(P.c/P.n).toFixed(1)+'ms';P.n=P.t=P.w=P.c=P.j=0;}}
+  if(!TOHOKU){if(THR.hold===2)return;pre280();}const c0=performance.now();if(!THR.hold)drainFX();if(TOHOKU||!THR.still&&!idle273(t)&&!idle274(t))render(dt);updateHUD(t);drawPat(t);updateAudio();gfxWatch(dt);if(window.__dg&&window.__dgm!==G.mode){window.__dgm=G.mode;__dg.m(G.mode);}if(G.mode==='run'&&!G.paused){const P=PF196;P.n++;P.t+=dt;P.w=Math.max(P.w,dt);P.c+=performance.now()-c0;if(dt>.034)P.j++;if(P.t>15){P.txt=Math.round(P.n/P.t)+' コマ/秒・いちばん長い間 '+Math.round(P.w*1000)+'ms・引っかかり '+P.j+' 回（直近15秒）・計算 '+(P.c/P.n).toFixed(1)+'ms';P.n=P.t=P.w=P.c=P.j=0;}}
 }
 try{init3D();}catch(e){const el=$('err');el.style.display='grid';el.textContent='この端末では 3D 表示 (WebGL) を開始できませんでした。別のブラウザでお試しください。';console.error(e);return;}
-buildOpts();layoutHandles();if(!TOHOKU)offInit239();ensureChunks(FST213().stopPos,true);
-G.s=FST213().stopPos;G.time=FST213().dep-30;thruStart();
+if(window.__dg)__dg.s(8);buildOpts();layoutHandles();if(!TOHOKU)offInit239();ensureChunks(FST213().stopPos,true);
+G.s=FST213().stopPos;G.time=FST213().dep-30;thruStart();if(window.__dg)__dg.s(9);
 requestAnimationFrame(loop);
 
 /* テスト・デバッグ用 */
