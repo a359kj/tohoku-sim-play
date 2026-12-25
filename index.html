@@ -22,7 +22,7 @@ iframe.nx{opacity:.004;pointer-events:none;z-index:2}iframe.old{pointer-events:n
 <div id="box"></div><div id="ld">読み込み中…</div>
 <script>
 /* one_index.html (2026-12-25): the page of the whole app. It stays; every line runs in a frame of the same origin (app.html = the engine without a line, ld/<line>.js = the data of a line). One frame = one start of the engine, so a change of line needs no hand-made teardown: the old frame gives its graphics memory back, the new one starts under its last picture, then the old one is removed with everything in it. */
-(()=>{const V='a1ffc4d471',APP='app.html',LD='ld/',H=document.documentElement,$=i=>document.getElementById(i),
+(()=>{const V='e604ea0756',APP='app.html',LD='ld/',H=document.documentElement,$=i=>document.getElementById(i),
 L={tohoku:'tohokuApp.v1',joetsu:'joetsuApp.v1',hokuriku:'hokurikuApp.v1',akita:'akitaApp.v1',yamagata:'yamagataApp.v1',thru_akita:'thruAkitaApp.v1',thru_yama:'thruYamaApp.v1'},TK={thru_akita:'tohoku',thru_yama:'tohoku'},
 CP=['view','seats','car220','accel','mute','vol','tod','rain','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203'];
 let cur=null,nx=null,sp=null,el=null,tm=0;const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
@@ -73,7 +73,14 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 /* ?l=<line> (the old addresses of the lines): straight to the trains of that line */
 const m=/[?&]l=([a-z_]+)/.exec(location.search),k=m&&L[m[1]]?O.tk(m[1]):'';if(k)try{sessionStorage.setItem('t273',JSON.stringify({s:2,at:Date.now()+6e5}));}catch(e){}
 if(m)try{history.replaceState(null,'',location.pathname);}catch(e){}
-cur=mk(k,'');})();
+cur=mk(k,'');
+/* offline copy and update notice (as the Tokaido play page). The engine only runs once a line is chosen, so the first screen (the map) is looked after here */
+if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+const upd=()=>{const w=cur&&cur.contentWindow;if(!w||w.__l1||nx)return;fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{s=s.trim();if(!/^[0-9a-f]{10}$/.test(s)||s===V||w.__l1)return;
+  try{if(sessionStorage.getItem('ver236')===s)return;sessionStorage.setItem('ver236',s);sessionStorage.setItem('ver236new','1');}catch(e){return;}location.replace(location.pathname+'?v='+s);}).catch(()=>{});};
+setTimeout(upd,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd();});
+try{if(sessionStorage.getItem('ver236new')){sessionStorage.removeItem('ver236new');const d=document.createElement('div');d.id='ver236n';d.textContent='新しい版に更新しました';
+  d.style.cssText='position:fixed;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);z-index:60;background:#1f7fe0;color:#fff;padding:8px 18px;border-radius:20px;font:14px sans-serif;pointer-events:none;white-space:nowrap';document.body.appendChild(d);setTimeout(()=>d.remove(),5000);}}catch(e){}})();
 </script>
 </body>
 </html>
