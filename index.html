@@ -24,11 +24,11 @@ iframe.nx{opacity:.004;pointer-events:none;z-index:2}iframe.old{pointer-events:n
 window.__dg=(()=>{const N={1:'最初の画面',2:'本体の読み込み',3:'音の読み込み',4:'3Dライブラリの読み込み',5:'路線データの読み込み',6:'プログラムの起動',7:'3D画面の準備',8:'線路と地形の組み立て',9:'最初の描画',10:'運転台の読み込み',11:'車両の読み込み',12:'駅の部品の読み込み',20:'地図の画面',21:'列車選びの画面',22:'走行中',90:'エラー',91:'エラー',92:'3D画面の停止'},
 C=n=>'E-'+(n<10?'0':'')+n,rd=()=>{try{return JSON.parse(localStorage.getItem('one.dgp')||'null');}catch(e){return null;}};
 let st=1,line='',gone=false,last='';const P=new Map(),box=[];
-const save=()=>{try{let c=st;for(const k of P.keys())c=k;const x=gone||document.hidden?1:0,key=c+'|'+line+'|'+x+'|'+(Date.now()/3e4|0);if(key===last)return;last=key;localStorage.setItem('one.dg',JSON.stringify({c,l:line,t:Date.now(),v:'4fd67dbba4',x}));}catch(e){}};
+const save=()=>{try{let c=st;for(const k of P.keys())c=k;const x=gone||document.hidden?1:0,key=c+'|'+line+'|'+x+'|'+(Date.now()/3e4|0);if(key===last)return;last=key;localStorage.setItem('one.dg',JSON.stringify({c,l:line,t:Date.now(),v:'35629ea4cb',x}));}catch(e){}};
 const show=(id,text,sub,close)=>{let d=document.getElementById(id);if(d)return;d=document.createElement('div');d.id=id;const s=document.createElement('small'),b=document.createElement('span');b.textContent=' ×';b.style.cssText='padding:0 4px 0 10px;font-size:16px;cursor:pointer';s.textContent=sub;s.style.cssText='margin-left:8px;opacity:.7';d.append(text,s,b);
   d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc('+(id==='dgE'?44:8)+'px + var(--sat,0px));z-index:80;max-width:94vw;box-sizing:border-box;background:rgba(20,22,28,.94);color:#fff;border:1px solid #e0a030;border-radius:8px;padding:5px 10px;font:12px/1.5 sans-serif;word-break:break-all';
   b.onclick=()=>{d.remove();if(close)close();};document.body.appendChild(d);};
-const err=(n,msg,at)=>show('dgE',C(n)+' '+String(msg||'').slice(0,90),(at?at+' ':'')+C(st)+' 版4fd67dbba4');
+const err=(n,msg,at)=>show('dgE',C(n)+' '+String(msg||'').slice(0,90),(at?at+' ':'')+C(st)+' 版35629ea4cb');
 const D={
  s(n){st=n;if(n===2)P.clear();save();},
  b(n,l){if(l)line=l;P.delete(n);P.set(n,1);save();},
@@ -38,7 +38,7 @@ const D={
   w.addEventListener('error',e=>{if(!w.__gone1&&e.message)err(90,e.message,at(e.filename,e.lineno,e.colno));});
   w.addEventListener('unhandledrejection',e=>{if(w.__gone1)return;const r=e.reason,m=/([^\/\s(]+):(\d+):(\d+)/.exec(r&&r.stack||'');err(91,r&&r.message||r,m?at(m[1],m[2],m[3]):'');});
   w.document.addEventListener('webglcontextlost',e=>{if(!w.__gone1&&e.target.isConnected)err(92,'3D画面が止まりました','');},true);}};
-const p=(()=>{try{const q=JSON.parse(localStorage.getItem('one.dg')||'null');if(q&&!q.x)localStorage.setItem('one.dgp',JSON.stringify(q));}catch(e){}return rd();})();
+const p=(()=>{try{const q=JSON.parse(localStorage.getItem('one.dg')||'null');if(q&&!q.x){localStorage.setItem('one.dgp',JSON.stringify(q));let s={};try{s=JSON.parse(localStorage.getItem('one.sf')||'{}')||{};}catch(e){}localStorage.setItem('one.sf',JSON.stringify({d:Math.min(3,(s.d|0)+1),g:0}));}}catch(e){}return rd();})();
 const drop=()=>{try{localStorage.removeItem('one.dgp');}catch(e){}};
 if(p&&N[p.c]){const d=new Date(p.t),z=n=>(n<10?'0':'')+n;show('dgP','前回は「'+C(p.c)+' '+N[p.c]+'」で止まりました',(p.l||'-')+' '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+z(d.getMinutes())+' 版'+String(p.v).slice(0,10),drop);}
 addEventListener('pagehide',()=>{gone=true;save();});addEventListener('pageshow',()=>{gone=false;save();});document.addEventListener('visibilitychange',save);
@@ -49,7 +49,7 @@ D.hook(window);save();return D;})();
 <div id="box"></div><div id="ld">読み込み中…</div>
 <script>
 /* one_index.html (2026-12-25): the page of the whole app. It stays; every line runs in a frame of the same origin (app.html = the engine without a line, ld/<line>.js = the data of a line). One frame = one start of the engine, so a change of line needs no hand-made teardown: the old frame gives its graphics memory back, the new one starts under its last picture, then the old one is removed with everything in it. */
-(()=>{const V='4fd67dbba4',APP='app.html',LD='ld/',H=document.documentElement,$=i=>document.getElementById(i),
+(()=>{const V='35629ea4cb',APP='app.html',LD='ld/',H=document.documentElement,$=i=>document.getElementById(i),
 L={tohoku:'tohokuApp.v1',joetsu:'joetsuApp.v1',hokuriku:'hokurikuApp.v1',akita:'akitaApp.v1',yamagata:'yamagataApp.v1',thru_akita:'thruAkitaApp.v1',thru_yama:'thruYamaApp.v1'},TK={thru_akita:'tohoku',thru_yama:'tohoku'},
 CP=['view','seats','car220','accel','mute','vol','tod','rain','snow','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203'];
 const TIGHT=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1||/[?&]tight=1/.test(location.search);let cur=null,nx=null,sp=null,el=null,tm=0;const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
