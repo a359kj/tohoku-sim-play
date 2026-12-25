@@ -2855,7 +2855,7 @@ function buildChunk(ch,ci){
     if(!TOHOKU&&!tun&&!slabD&&!tS){/* v230: the Tokaido page, too (bare concrete lay between its ballasted tracks) */let la=1e9,ha=-1e9,lb=1e9,hb=-1e9;for(const t of tracks){la=Math.min(la,t[0]);ha=Math.max(ha,t[0]);lb=Math.min(lb,t[1]);hb=Math.max(hb,t[1]);}la=Math.max(la-2,bla+.3);lb=Math.max(lb-2,blb+.3);ha=Math.min(ha+2,bra-.3);hb=Math.min(hb+2,brb-.3);const ST230=(p,q,r,u)=>quad(p,q,r,u,C(0x7d746a),1,-2001,0,-2000,1);
       if(tracks.length===2){/* v230: in curves each track is tilted by itself; the stones between and beside them follow the edges of both beds (a bare grey step showed between the tracks) */const E=(f,t,d)=>PC(f,t,t+d,-.003),[A,B]=tracks;ST230(P(a,la,-.06),E(a,A[0],-1.25),E(b,A[1],-1.25),P(b,lb,-.06));ST230(E(a,A[0],1.25),E(a,B[0],-1.25),E(b,B[1],-1.25),E(b,A[1],1.25));ST230(E(a,B[0],1.25),P(a,ha,-.06),P(b,hb,-.06),E(b,B[1],1.25));}
       else ST230(P(a,la,-.06),P(a,ha,-.06),P(b,hb,-.06),P(b,lb,-.06));strip(a,b,la,-.06,la-.25,-.25,lb,-.06,lb-.25,-.25,BALL,.85);strip(a,b,ha,-.06,ha+.25,-.25,hb,-.06,hb+.25,-.25,BALL,.85);}
-    if(TOHOKU||E5A){const oa=plat(a.s),ob=plat(b.s);if((oa||ob)&&!tracks.some(t=>Math.abs(t[0]-oa)<.35&&Math.abs(t[1]-ob)<.35))tracks.push([oa,ob]);}/* the own train always has rails under it, also into a platform track beyond the other main */brnTracks(tracks,a.s,b.s);if(window.yamNarrow)yamNarrow(tracks,a.s,b.s);if(window.akTracks)akTracks(a.s,b.s,tracks);mor31Tr(tracks,a.s,b.s);
+    if(TOHOKU||E5A){const oa=plat(a.s),ob=plat(b.s);if((oa||ob)&&!tracks.some(t=>Math.abs(t[0]-oa)<.35&&Math.abs(t[1]-ob)<.35))tracks.push([oa,ob]);}/* the own train always has rails under it, also into a platform track beyond the other main */brnTracks(tracks,a.s,b.s);if(window.yamNarrow)yamNarrow(tracks,a.s,b.s);if(window.akTracks)akTracks(a.s,b.s,tracks);mor31Tr(tracks,a.s,b.s);{const T=window.TL30||(window.TL30=[]);if(!k)T.length=0;T.push([a.s,b.s,tracks]);}/* the tracks really drawn in this chunk, for the masts */
     const v0=(a.s-s0)/5,v1=(b.s-s0)/5,tsh=tun?.5:1,slab=slabD||!!tS,tu0=slab?.502:.002,tu1=slab?.998:.498,TB=slab?[1,1,.99]:[.86,.83,.79];
     /* v33 (user: odd breaks in the track): overlapping tracks at station throats were coplanar and flickered. Later tracks sit a few mm lower; a later track still on top of an earlier one gets no own bed; every bed gets side faces so no slit shows */
     for(let ti=0;ti<tracks.length;ti++){const t=tracks[ti],dy=-.003*ti;
@@ -3073,7 +3073,7 @@ function buildChunk(ch,ci){
       if(inR(TUN,sp)||inR(TUN,sp+40)||inR(BRG,sp)||inR(LAKE,sp)||(side*SGN<0&&inR(SEA,sp)))continue;
       const sd=stDiv(sp),hs=i>=nb,g0=groundOff(sp),near=(sd?E5A?s26Near(sd[0],side):26:14-1.7*g0)+r1*r1*(hs?150:U0>.5?230:320);let w=8+r2*(U0>.6?26:8),dep=8+r3*18;
       let hgt=U0<.25?5+r4*4:6+U0*U0*r4*r4*(core?(core===true?130:core):62)+U0*r5*10;if(near<40&&!core)hgt=Math.min(hgt,26);
-      if(side*SGN<0&&depot&&near<120)continue;if(ex&&side===ex[2]&&near<75)continue;
+      if(side*SGN<0&&depot&&near<120)continue;if(ex&&side===ex[2]&&near<75)continue;if(SKL&&side===(UPD?-1:1)&&sp>SKL.a-300&&sp<SKL.b+300){const m=Math.max(...skP(sp).map(Math.abs),...skP(sp+40).map(Math.abs));if((side<0?3.6:7.8)+near<m+14)continue;}/* Saikyo line and its stations */
       /* kind: 0 house with a gable roof, 1 factory or warehouse, 2 mid-rise block with a penthouse and a water tank, 3 glass tower with red aircraft warning lights */
       let kind=hs||U0<.3||(U0<.5&&hgt<11)?0:(core&&hgt>55)?3:2;if(ind&&!hs&&!sd&&U0<.75&&r5<.42&&near>36)kind=1;
       if(kind===0){w=7+r2*4;dep=6.5+r3*3;hgt=5.4+r4*1.6;}else if(kind===1){w=45+r2*50;dep=24+r3*26;hgt=8+r4*6;}
@@ -7241,7 +7241,7 @@ function e7ScrSpd(g,s){const W=1120,H=880,WT='#f1eef8',BL='#4f9df5',GN='#c4dc44'
   for(let v=5;v<vm;v+=5){const h=v%10?30:58;e7Box(g,X(v)-2,y1-h,4,h,WT);}
   for(const v of SC)if(v>0&&v<vm)e7Box(g,X(v)-4,y0,8,y1-y0,WT);
   g.strokeStyle=WT;g.lineWidth=8;g.strokeRect(x0,y0,x1-x0,y1-y0);e7Txt(g,'km/h',x1,y1+42,44,WT,'right',1);
-  if(!s.title&&L-s.vk<=20){const b0=Math.max(0,L-20),a0=290,a1=830,fy=500,fh=118,E=v=>a0+(a1-a0)*clamp((v-b0)/30,0,1);
+  if(!s.title){const b0=Math.max(0,L-20),a0=290,a1=830,fy=500,fh=118,E=v=>a0+(a1-a0)*clamp((v-b0)/30,0,1);
     for(let i=0;i<4;i++)e5Fig(g,b0+i*10,a0+(a1-a0)*i/3,fy-40,44);
     if(L>b0)e7Box(g,a0,fy,E(L)-a0,fh/2,BL);if(s.vk>b0)e7Box(g,a0,fy+fh/2,E(s.vk)-a0,fh/2,GN);
     for(let i=1;i<30;i++){const h=(b0+i)%10===0?fh:(b0+i)%5===0?78:46;e7Box(g,a0+(a1-a0)*i/30-2,fy+fh-h,4,h,WT);}
@@ -9023,7 +9023,7 @@ function pax291(st,ud,dt){const c=st.cfg,here=G.atStation===st,open=here&&OWND>.
   if(open){const sig=wkDoors291(G.s-FO220()).join();if(sig!==ud.sig){ud.sig=sig;if(ud.gen){if(ud.gen===2)ud.alt=null;ud.gen=0;}}}/* a car model that loads late moves its doors */
   if(open&&!ud.gen&&c.pedge!=null&&ud.fr){ud.gen=1;const OE=c.pedge,g=OE<c.ox?-1:1,k=st.km*1000,D=wkDoors291(G.s-FO220()).filter(d=>Math.abs(d-k)<205),at=s=>P(ud.fr(s),OE-g*.35,1.25);ud.bT=clamp((G.doorCloseAt||0)-G.time-3.5,0,8);
     for(const p of ud.ppl){if(p.q==null)continue;let b=null;for(const d of D)if(b==null||Math.abs(d-p.s)<Math.abs(b-p.s))b=d;if(b!=null&&Math.abs(b-p.s)<6){const q=at(b);p.tx=q[0];p.tz=q[2];}else p.tx=null;}
-    if(!ud.alt){ud.alt=[];ud.gen=2;const rp=mulberry(Math.round(k)+11);for(const d of D){if(rp()<.45)continue;const n=1+Math.floor(rp()*2);for(let j=0;j<n;j++){const s1=d+(rp()-.5)*5,l1=OE+g*(3+rp()*4);if(window.akOnPf&&!akOnPf(st,s1,l1)||typeof s22Free==='function'&&!s22Free(st,s1,l1))continue;const a=at(d),q=P(ud.fr(s1),l1,1.25);ud.alt.push({x0:a[0],z0:a[2],x1:q[0],z1:q[2],y:a[1],t:2+Math.floor(rp()*6),sc:.92+rp()*.13,dl:j*1.1+rp()*2});}}}}
+    if(!ud.alt){ud.alt=[];ud.gen=2;const rp=mulberry(Math.round(k)+11);for(const d of D){if(rp()<.45)continue;const n=1+Math.floor(rp()*2);for(let j=0;j<n;j++){const s1=d+(rp()-.5)*5,l1=OE+g*Math.min(pfMax(c,OE),3+rp()*4);if(window.akOnPf&&!akOnPf(st,s1,l1)||typeof s22Free==='function'&&!s22Free(st,s1,l1))continue;const a=at(d),q=P(ud.fr(s1),l1,1.25);ud.alt.push({x0:a[0],z0:a[2],x1:q[0],z1:q[2],y:a[1],t:2+Math.floor(rp()*6),sc:.92+rp()*.13,dl:j*1.1+rp()*2});}}}}
   if(open||ud.ot>0)ud.ot+=dt;if(open)ud.tc=ud.ot;return open;}
 /* the open door of the own train nearest to s: [distance, car index, end] */
 function wkNear291(s,x){const base=s-OKB();let b=null;for(let i=0;i<ONC();i++)for(const k of [-1,1]){const o=(ODR()[i]||[])[k<0?0:1];if(o==null||noDoor(i+1,k))continue;const d=base-12.5-i*25+o-x;if(!b||Math.abs(d)<Math.abs(b[0]))b=[d,i,k];}return b;}
@@ -9984,8 +9984,8 @@ function spd30(g,u,F,vk){const R=(x,y,w,h)=>g.fillRect(x*u,y*u,w*u,h*u),T=(t,x,y
   g.fillStyle='#9fd42a';R(bx,by+bh,X(vk)-bx,bh);g.strokeStyle=W;g.lineWidth=.9*u;g.strokeRect(bx*u,by*u,bw*u,bh*2*u);g.beginPath();g.moveTo(bx*u,(by+bh)*u);g.lineTo((bx+bw)*u,(by+bh)*u);g.stroke();
   for(let v=30;v<150;v+=30)ln(X(v),by,by+bh);g.lineWidth=.6*u;for(let v=2;v<150;v+=2)ln(X(v),by+bh*2-(v%10?bh*.38:bh*.72),by+bh*2);
   g.fillStyle=W;g.font=F(11,600);g.textAlign='right';T('km/h',bx+bw,by+bh*2+9);
-  const L=lmp30();g.textAlign='center';LP30.forEach((q,i)=>{const w=72,h=42,x=bx+(i%3)*77,y=93+(i>2?46:0),on=L[i];g.fillStyle=on?q[1]:'#14171b';R(x,y,w,h);g.strokeStyle=on?q[1]:'#4a525b';g.lineWidth=.7*u;g.strokeRect(x*u,y*u,w*u,h*u);g.fillStyle=on?'#14180c':'#8a939d';
-    const t=q[0],n=t.length>5?[t.slice(0,4),t.slice(4)]:[t];g.font=F(n[1]?16.5:20,700);n.forEach((a,k)=>T(a,x+w/2,y+h/2+.8+(n[1]?(k-.5)*18:0)));});
+  {const c=Math.max(15,Math.round(vk/5)*5),ax=40,aw=176,X2=v=>ax+aw*(clamp(v,c-15,c+15)-(c-15))/30;g.fillStyle='#9fd42a';R(ax,97,X2(vk)-ax,13);g.strokeStyle=W;g.lineWidth=.9*u;g.strokeRect(ax*u,97*u,aw*u,13*u);g.lineWidth=.6*u;g.fillStyle=W;g.font=F(12,600);g.textAlign='center';for(let v=c-15;v<=c+15;v++){const b=(v-c+15)%10===0;ln(X2(v),b?97:110-((v-c)%5?3:7),110);if(b)T(String(v),X2(v),89);}}/* fine scale, c-15..c+15 */const L=lmp30();g.textAlign='center';LP30.forEach((q,i)=>{const w=72,h=33,x=bx+(i%3)*77,y=114+(i>2?35:0),on=L[i];g.fillStyle=on?q[1]:'#14171b';R(x,y,w,h);g.strokeStyle=on?q[1]:'#4a525b';g.lineWidth=.7*u;g.strokeRect(x*u,y*u,w*u,h*u);g.fillStyle=on?'#14180c':'#8a939d';
+    const t=q[0],n=t.length>5?[t.slice(0,4),t.slice(4)]:[t];g.font=F(n[1]?14.5:19,700);n.forEach((a,k)=>T(a,x+w/2,y+h/2+.8+(n[1]?(k-.5)*15:0)));});
   g.textAlign='left';}
 /* ---- 2, 3. the switch and the EB button ---- */
 /* the EB key on the desk (user 2026-12-24): F81's panel pictures of the E3 and the E6 (so the E8 too) have it, right of the confirm knob under the watch. Its place = the middle of the key in the picture, thrown from the picture's eye onto the model */
@@ -10238,8 +10238,8 @@ if(SYD&&(SYD.single||THK)){
     const mem=(l0,y0,l1,y1,w,c)=>{quad(P(f,l0,y0),P(f,l1,y1),P(f,l1,y1+w),P(f,l0,y0+w),c,.85);quad(P(f,l0,y0),P(f,l1,y1),P(f,l1,y1,w),P(f,l0,y0,w),c,.65);};
     const pole=l=>{quad(P(f,l-.15,-.6),P(f,l+.15,-.6),P(f,l+.11,7.9),P(f,l-.11,7.9),PO,.95);for(const e of [-.13,.13])quad(P(f,l+e,-.6),P(f,l+e,-.6,.26),P(f,l+e,7.9,.2),P(f,l+e,7.9),PO,.7);};
     const q=ST.find(t=>t.key&&aks30(t.key)&&Math.abs(sp-t.km*1000)<260),tr=q?((SYD.stn[q.key]||{}).tr||[]).map(a=>a[0]):[];   /* SYD.stn is already in this direction's laterals */
-    if(!tr.length){const nl=window.akNarrow?akNarrow(sp):null,l=nl!==null&&nl<0&&nl>-8?2.9:-2.9;if(l>0){pole(l);mem(l,7.1,-.25,5.95,.07,ST_);mem(l,5.9,-.45,5.9,.07,ST_);mem(l,5.25,.25,5.12,.05,ST_);mem(-.02,5.12,-.02,5.92,.03,ST_);return;}pole(l);mem(l,7.1,.25,5.95,.07,ST_);mem(l,5.9,.45,5.9,.07,ST_);mem(l,5.25,-.25,5.12,.05,ST_);mem(.02,5.12,.02,5.92,.03,ST_);for(const y of [5.9,7.0]){mem(l+.35,y-.04,l+.6,y-.09,.17,IN);}return;}
-    const all=[0,...tr],l0=Math.min(...all)-6.5,l1=Math.max(...all)+6.5;pole(l0);pole(l1);mem(l0,6.85,l1,6.85,.08,ST_);mem(l0,7.5,l1,7.5,.08,ST_);
+    let m=0,M=0;for(const [a,b,T] of window.TL30||[])if(sp>=a&&sp<=b)for(const t of T){const x=t[0]+(t[1]-t[0])*(sp-a)/(b-a||1);if(Math.abs(x)<30){m=Math.min(m,x);M=Math.max(M,x);}}/* a loop track still drawn here (turnouts reach beyond the station part): the pole goes to the free side, or both sides get one */const nl=window.akNarrow?akNarrow(sp):null,l=m<-.7||nl!==null&&nl<0&&nl>-8?2.9:-2.9,two=l>0&&M>.7;if(!tr.length&&!two){if(l>0){pole(l);mem(l,7.1,-.25,5.95,.07,ST_);mem(l,5.9,-.45,5.9,.07,ST_);mem(l,5.25,.25,5.12,.05,ST_);mem(-.02,5.12,-.02,5.92,.03,ST_);return;}pole(l);mem(l,7.1,.25,5.95,.07,ST_);mem(l,5.9,.45,5.9,.07,ST_);mem(l,5.25,-.25,5.12,.05,ST_);mem(.02,5.12,.02,5.92,.03,ST_);for(const y of [5.9,7.0]){mem(l+.35,y-.04,l+.6,y-.09,.17,IN);}return;}
+    const all=tr.length?[0,...tr]:[m,0,M],g=tr.length?6.5:3,l0=Math.min(...all)-g,l1=Math.max(...all)+g;pole(l0);pole(l1);mem(l0,6.85,l1,6.85,.08,ST_);mem(l0,7.5,l1,7.5,.08,ST_);
     for(let l=l0,i=0;l<l1-.05;l+=.9,i++){const b=Math.min(l1,l+.9);mem(l,i%2?7.5:6.85,b,i%2?6.85:7.5,.05,ST_);}
     for(const t of all){mem(t,5.15,t,6.86,.04,ST_);mem(t-.7,5.2,t+.1,5.12,.04,ST_);}};
 
@@ -10524,7 +10524,7 @@ if(SYD&&(SYD.single||THK)){
     const bk=new THREE.BoxGeometry(SD,SD,.012);bk.rotateZ(Math.PI/4);add(bk,grey(0x6f7376),H,0);   /* the plate itself, grey back */
     /* the support runs behind the plate and ends on what is really drawn over or under this spot */
     const up=supRay(st,s,cx,H+HD,1);let a=H-HD*.5,b;
-    let fl=null;if(up!=null)b=up+.02;else{fl=supRay(st,s,cx,H-HD,-1);a=fl!=null?fl-.02:1.18;b=H+HD*.5;}
+    let fl=null;if(up!=null)b=up+.02;else{fl=supRay(st,s,cx,H-HD,-1);a=fl!=null&&fl>.5?fl-.02:Math.max(-1.1,groundOff(s)-.1);b=H+HD*.5;}
     add(new THREE.BoxGeometry(.045,Math.max(.05,b-a),.045),grey(0x9a9ea1),(a+b)/2,.028);
     for(const dy of [-.09,.09])add(new THREE.BoxGeometry(.1,.035,.03),grey(0x55595c),H+dy,.017);   /* two clamps between plate and support */
     g.userData={a,b,roof:up!=null,fl};scene.add(g);Z=g;}
@@ -12111,7 +12111,7 @@ function m31Build(){const m=m31St(),O=m31At(0,0),G=m31Gnd(),R=new THREE.Group(),
   const S=(f,g,l0,h0,l1,h1,col,sh,k0,q0,k1,q1)=>Q(P3(f,l0,h0),P3(f,l1,h1),P3(g,k1===undefined?l1:k1,q1===undefined?h1:q1),P3(g,k0===undefined?l0:k0,q0===undefined?h0:q0),col,sh);
   const box=(f,l,a,w,len,h0,h1,col,sh=1)=>{const q=(x,z,h)=>P3(f,l+x*w/2,h,a+z*len/2);Q(q(-1,-1,h1),q(1,-1,h1),q(1,1,h1),q(-1,1,h1),col,sh);Q(q(-1,-1,h0),q(1,-1,h0),q(1,1,h0),q(-1,1,h0),col,sh*.6);for(const [x,z,x2,z2,k] of [[-1,-1,1,-1,.9],[1,-1,1,1,.82],[1,1,-1,1,.9],[-1,1,-1,-1,.82]])Q(q(x,z,h0),q(x2,z2,h0),q(x2,z2,h1),q(x,z,h1),col,sh*k);};
   const line=(pts,step,h)=>{/* pts = flat d,l list -> frames; h(d) = height */const L=[];for(let i=0;i+3<pts.length;i+=2){const[d0,l0,d1,l1]=pts.slice(i,i+4),n=Math.max(1,Math.ceil(Math.hypot(d1-d0,l1-l0)/step));for(let j=i?1:0;j<=n;j++){const t=j/n,d=d0+(d1-d0)*t,p=m31At(d,l0+(l1-l0)*t);p.y=h(d);p.d=d;L.push(p);}}return fr(L);};
-  const track=(F,t,gz,o={})=>{for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],w=o.w||1.55;if(o.slab){const x0=o.cl&&!t?clamp(1.25-m31Gap(f.d),-w,w):t-w,x1=o.cl&&!t?clamp(1.25-m31Gap(g.d),-w,w):t-w;if(x0<t+w-.01||x1<t+w-.01)S(f,g,x0,-.17,t+w,-.17,M31C.slb,1.06,x1,-.17,t+w,-.17);}else T(P3(f,t-w,-.17),P3(f,t+w,-.17),P3(g,t+w,-.17),P3(g,t-w,-.17),f.L/2.4,g.L/2.4);
+  const TK=[],PQ=[],free=(f,l)=>{const x=f.x+f.rx*l,z=f.z+f.rz*l;for(const q of TK){if(Math.abs(q[0]-x)>25||Math.abs(q[1]-z)>25)continue;const dx=q[2]-q[0],dz=q[3]-q[1],u=clamp(((x-q[0])*dx+(z-q[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-q[0]-dx*u,z-q[1]-dz*u)<2.3)return false;}return true;},fit=(f,l,out)=>{for(let k=0;k<=24;k++)for(const e of k?[out,-out]:[1])if(free(f,l+e*k*.25))return l+e*k*.25;return null;},post=(f,l,out,h0,h1,w)=>{const L=fit(f,l,out);if(L===null)return;box(f,L,0,w,w,h0,h1,M31C.pole);if(Math.abs(L-l)>.05)box(f,(L+l)/2,0,Math.abs(L-l),.09,h1-.4,h1-.3,M31C.pole);},later=fn=>{const z=zone;PQ.push(()=>{zone=z;fn();});};const track=(F,t,gz,o={})=>{for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1];TK.push([f.x+f.rx*t,f.z+f.rz*t,g.x+g.rx*t,g.z+g.rz*t]);}for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],w=o.w||1.55;if(o.slab){const x0=o.cl&&!t?clamp(1.25-m31Gap(f.d),-w,w):t-w,x1=o.cl&&!t?clamp(1.25-m31Gap(g.d),-w,w):t-w;if(x0<t+w-.01||x1<t+w-.01)S(f,g,x0,-.17,t+w,-.17,M31C.slb,1.06,x1,-.17,t+w,-.17);}else T(P3(f,t-w,-.17),P3(f,t+w,-.17),P3(g,t+w,-.17),P3(g,t-w,-.17),f.L/2.4,g.L/2.4);
       if(!o.deck)for(const e of [-1,1])S(f,g,t+e*w,-.17,t+e*(w+.75),-.62,M31C.bal,.9);if(o.slab){/* rust beside the rails, side of the slab, joints every 5 m */for(const e of [-1,1])for(const q of [-.2,.2]){const r=t+e*gz/2+q;S(f,g,r-.12,-.166,r+.12,-.166,0x6b5c4e,1);}for(const e of [-1,1])S(f,g,t+e*w,-.17,t+e*(w+.12),-.6,M31C.slb,.78);for(let z=Math.ceil(f.L/5)*5;z<g.L;z+=5){const c={x:f.x+f.fx*(z-f.L),y:f.y+(g.y-f.y)*(z-f.L)/(g.L-f.L||1),z:f.z+f.fz*(z-f.L),rx:f.rx,rz:f.rz,fx:f.fx,fz:f.fz};Q(P3(c,t-w,-.165,-.03),P3(c,t+w,-.165,-.03),P3(c,t+w,-.165,.03),P3(c,t-w,-.165,.03),M31C.dark,.8);}}
       for(const e of [-1,1]){const r=t+e*gz/2;S(f,g,r-.035,0,r+.035,0,M31C.rail,1.1);S(f,g,r-.05,-.15,r-.035,0,M31C.web,1);S(f,g,r+.05,-.15,r+.035,0,M31C.web,.9);}}};
   const wire=(F,t)=>{for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],m=L=>{const u=(L/50-Math.floor(L/50))*2-1;return 5.55+.75*u*u;};S(f,g,t-.02,5.05,t+.02,5.05,M31C.wire,1);S(f,g,t,5.03,t,5.07,M31C.wire,1);S(f,g,t-.018,m(f.L),t+.018,m(f.L)+.02,M31C.wire,1,t-.018,m(g.L),t+.018,m(g.L)+.02);}};
@@ -12119,7 +12119,7 @@ function m31Build(){const m=m31St(),O=m31At(0,0),G=m31Gnd(),R=new THREE.Group(),
   const via=(F,lo,hi0,o)=>{const hiF=typeof hi0==='function'?hi0:()=>hi0;let hi=0;const on=(q,d)=>typeof q==='function'?q(d):q,wh=o.wh||1.1;for(let i=0;i+1<F.length;i++){const f=F[i],g=F[i+1],d=f.d,h2=hiF(g.d);hi=hiF(d);S(f,g,lo,-.6,hi,-.6,M31C.cd,1,lo,-.6,h2,-.6);S(f,g,lo,-1.75,hi,-1.75,M31C.cd,.55,lo,-1.75,h2,-1.75);
       for(const [l,e,q] of [[lo,1,o.wl],[hi,-1,o.wr]]){const w=on(q,d);if(w){S(f,g,l+e*.18,-.6,l+e*.18,wh,M31C.wall,.95);S(f,g,l,wh,l+e*.18,wh,M31C.wall,1.05);}S(f,g,l,-1.75,l,w?wh:-.6,M31C.con,.85);}
       for(let z=Math.ceil(f.L/(o.sp||20))*(o.sp||20);z<g.L;z+=o.sp||20){const t=(z-f.L)/(g.L-f.L||1),c={x:f.x+(g.x-f.x)*t,y:f.y+(g.y-f.y)*t,z:f.z+(g.z-f.z)*t,rx:f.rx,rz:f.rz,fx:f.fx,fz:f.fz},dd=f.d+(g.d-f.d)*t,h=G(dd)-.6-c.y;if(h>-2.9||hi-lo<5)continue;box(c,(lo+hi)/2,0,hi-lo-.8,1.1,-2.6,-1.75,M31C.con,.9);for(const x of [lo+1.3,hi-1.3])box(c,x,0,.95,1.05,h-.8,-2.6,M31C.con,.95);}}};
-  const mast=(f,l,e,t,h0)=>{box(f,l,0,.24,.24,h0,7.1,M31C.pole);const y=(l0,h,l1,h1)=>{for(const z of [-.04,.04])Q(P3(f,l0,h-.04,z),P3(f,l1,h1-.04,z),P3(f,l1,h1+.04,z),P3(f,l0,h+.04,z),M31C.pole,.9);};y(l,6.6,t,6.35);y(l,5.7,t+e*.3,6.35);y(t+e*.3,6.35,t,5.08);};
+  const mast=(f,l0,e,t,h0)=>later(()=>{const l=fit(f,l0,l0<t?-1:1);if(l===null)return;box(f,l,0,.24,.24,h0,7.1,M31C.pole);const y=(l0,h,l1,h1)=>{for(const z of [-.04,.04])Q(P3(f,l0,h-.04,z),P3(f,l1,h1-.04,z),P3(f,l1,h1+.04,z),P3(f,l0,h+.04,z),M31C.pole,.9);};y(l,6.6,t,6.35);y(l,5.7,t+e*.3,6.35);y(t+e*.3,6.35,t,5.08);});
   /* ---- the yard ---- */
   const lat=new Map(),EL=[],zn=d=>d<-60?0:d<560?1:2;
   const ramp=d=>{const g=G(d);if(d<=480)return g;const t=clamp((d-480)/355,0,1);return g+(br(d)+.162-g)*(t*t*(3-2*t)*.5+t*.5);};
@@ -12137,7 +12137,7 @@ function m31Build(){const m=m31St(),O=m31At(0,0),G=m31Gnd(),R=new THREE.Group(),
   const cs=(d,y)=>{const p=m31At(d,0);return{x:p.x,y,z:p.z,rx:Math.cos(p.th),rz:Math.sin(p.th),fx:Math.sin(p.th),fz:-Math.cos(p.th),d};};
   for(let d=-690;d<=760;d+=50){const L=lats(d).filter(l=>l<-9);if(L.length<1)continue;zone=zn(d);const f=cs(d,G(d)),lo=L[0]-3,hi=Math.min(-7.2,L[L.length-1]+3),P=[lo];
     for(let i=1;i<L.length;i++)if(L[i]-L[i-1]>4.3&&L[i]-P[P.length-1]>12&&hi-(L[i]+L[i-1])/2>5)P.push((L[i]+L[i-1])/2);P.push(hi);
-    for(const l of P)box(f,l,0,.32,.32,-.6,7.7,M31C.pole);for(const [y,h] of [[7.55,.09],[6.75,.07]])box(f,(lo+hi)/2,0,hi-lo,.09,y-h,y+h,M31C.pole);
+    later(()=>{P.forEach((l,i)=>post(f,l,i===0?-1:1,-.6,7.7,.32));});for(const [y,h] of [[7.55,.09],[6.75,.07]])box(f,(lo+hi)/2,0,hi-lo,.09,y-h,y+h,M31C.pole);
     for(let l=lo;l<hi-.4;l+=1.6)for(const e of [0,1]){const l1=Math.min(hi,l+.8),a=e?6.75:7.55,b=e?7.55:6.75,x=l+e*.8;if(x+.8<=hi)Q(P3(f,x,a-.03),P3(f,x+.8,b-.03),P3(f,x+.8,b+.03),P3(f,x,a+.03),M31C.pole,.85);}
     for(const l of L)if(l<hi){box(f,l,0,.05,.05,5.5,6.75,M31C.pole);}}
   /* ---- platforms: between the two tracks beside them ---- */
@@ -12164,10 +12164,10 @@ function m31Build(){const m=m31St(),O=m31At(0,0),G=m31Gnd(),R=new THREE.Group(),
   if(!m31Br()||m31Sol()){const main=m31Sol(),F=LN(d=>main?m31Main(d,0):m31At(d,0),M31.J,main?2600:3480,10),tt=main?[0,4.2]:[0],lim=main&&UPD?11.4:7.5,gap=d=>m31Gap(d)<=lim,cut=F.filter(f=>f.d<=2030);
     const E0=LN(d=>m31At(d,0),m31End(),M31E+10,10)[0],nE=Math.floor((M31E-M31.J)/10),wB=d=>Math.min(3.4,Math.max(-1.2,m31Gap(d)-1.3));E0.L=M31E-M31.J;for(let i=0;i+1<F.length;i+=40){const z=F.slice(i,i+41);zone=3+i/40;for(const t of tt)if(main){track(z,t,1.435,{deck:1,slab:1,w:1.25,cl:1});wire(z,t);}if(!main&&i+41>=nE){const y=i<=nE?[E0].concat(z.filter(f=>f.d>M31E+.5)):z;track(y,0,1.435,{deck:1,slab:1,w:1.25});wire(y,0);}
       const v=z.filter(f=>main||f.d<=2030);if(v.length>1)via(v,main?-3.6:-3.4,main?7.8:d=>m31Gap(d)<4.7?wB(d):3.4,{wl:d=>!(main?gap(d):d>M31T[0]&&d<M31T[1]),wr:d=>!(!main&&gap(d)),wh:1.73,sp:10});
-      for(const f of z)if(Math.round(f.d/10)%5===0&&f.d>M31.J+10){if(main){for(const l of gap(f.d)?[7.2]:[-3,7.2])box(f,l,0,.26,.26,-.6,7.4,M31C.pole);for(const [y,h] of [[7.2,.1],[6.6,.07]])box(f,gap(f.d)?4:2.1,0,gap(f.d)?6.4:10.2,.1,y-h,y+h,M31C.pole);}
-          else if(gap(f.d)&&!main){/* one beam over both lines */const w=m31Gap(f.d);box(f,-3,0,.26,.26,-.6,7.4,M31C.pole);box(f,w+7.2,0,.26,.26,-.6,7.4,M31C.pole);for(const [y,h] of [[7.2,.1],[6.6,.07]])box(f,(w+4.2)/2,0,w+10.2,.1,y-h,y+h,M31C.pole);}
+      for(const f of z)if(Math.round(f.d/10)%5===0&&f.d>M31.J+10){if(main){for(const l of gap(f.d)?[7.2]:[-3,7.2])later(()=>post(f,l,l<0?-1:1,-.6,7.4,.26));for(const [y,h] of [[7.2,.1],[6.6,.07]])box(f,gap(f.d)?4:2.1,0,gap(f.d)?6.4:10.2,.1,y-h,y+h,M31C.pole);}
+          else if(gap(f.d)&&!main){/* one beam over both lines */const w=m31Gap(f.d);later(()=>{post(f,-3,-1,-.6,7.4,.26);post(f,w+7.2,1,-.6,7.4,.26);});for(const [y,h] of [[7.2,.1],[6.6,.07]])box(f,(w+4.2)/2,0,w+10.2,.1,y-h,y+h,M31C.pole);}
           else if(f.d<=M31T[0]||f.d>=M31T[1])mast(f,-3,1,0,-.6);}}}
-  /* meshes */
+  /* meshes */for(const g of PQ)g();
   for(const k in B){const q=B[k],g=new THREE.BufferGeometry(),n=q.p.length;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(q.p),3));if(q.c.length)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(q.c),3));if(q.u.length)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(q.u),2));g.computeVertexNormals();
     /* thin plates are seen from both sides: normals up or outwards, light from above */
     const e=new THREE.Mesh(g,k[0]==='t'?m31Mat('t'):m31Mat('v'));e.receiveShadow=true;R.add(e);}
@@ -13249,20 +13249,20 @@ function crwShown(i){const p=CRW.plan,c=crwCount(i);return p&&p.open&&!p.done?Ma
 function crwCarAt(sH,d){let best=0,b=1e9;const k=p30Kind(),solo=p30Solo(),see=(i,c)=>{if(Math.abs(c-d)<b){b=Math.abs(c-d);best=i;}};
   if(!solo)for(let i=0;i<ONC();i++)see(i,sH-OKB()-12.5-i*25);
   if(k!=='E2'){const L=p30Cars(),kk=solo?k:L.length?p30Mk():null;if(kk)for(const no of L)see(solo?p30Idx(no):10-no,p30S(kk,no,sH));}return best;}/* the stop: how many get off and on at every car, and where those who get on wait */
-function crwPlan(st,ud,want){const c=st.cfg,k=st.km*1000,OE=c.pedge;if(OE==null||!ud.fr)return null;const g=OE<c.ox?-1:1,sH=st.stopPos-FO220();
-  const D=wkDoors291(sH).filter(d=>Math.abs(d-k)<205);if(!D.length)return null;
+window.pfMax=(c,OE)=>{const p=(c.pl||[]).find(q=>Math.abs(q[0]-OE)<.2||Math.abs(q[1]-OE)<.2);return p?Math.max(.8,p[1]-p[0]-.6):3;};   /* furthest a figure may stand in from the edge OE */function crwPlan(st,ud,want){const c=st.cfg,k=st.km*1000,OE=c.pedge;if(OE==null||!ud.fr)return null;const g=OE<c.ox?-1:1,sH=(G.atStation===st?G.s:st.stopPos)-FO220(),mx=pfMax(c,OE);
+  const D=wkDoors291(sH).filter(d=>Math.abs(d-k)<205&&(!window.akOnPf||akOnPf(st,d,OE+g)));if(!D.length)return null;/* a door beyond a short platform stays unused */
   const stops=t=>t.stop&&!t.out&&SV.stops.some(z=>z.i===t.i),later=ST.some(t=>t.stopPos>st.stopPos+100&&stops(t)),first=!ST.some(t=>t.stopPos<st.stopPos-100&&stops(t));
   const size=crwBase(st.name),cars=new Map();for(const d of D){const i=crwCarAt(sH,d);if(!cars.has(i))cars.set(i,[]);cars.get(i).push(d);}
-  /* a coupled train's doors are only known once its outside model is in: plan again then */const mk=!p30Solo()&&p30Kind()!=='E2'&&p30Cars().length?p30Mk():null;const P={st,wait:mk&&!MINI.M[mk]?mk:null,hud:want||0,open:false,done:false,t:0,off:new Map(),on:new Map(),in:new Map(),out:new Map(),B:[],A:[],cars};
+  /* a coupled train's doors are only known once its outside model is in: plan again then */const mk=!p30Solo()&&p30Kind()!=='E2'&&p30Cars().length?p30Mk():null;const P={st,sH,wait:mk&&!MINI.M[mk]?mk:null,hud:want||0,open:false,done:false,t:0,off:new Map(),on:new Map(),in:new Map(),out:new Map(),B:[],A:[],cars};
   const total=want?want:later?Math.min(170,Math.round(size*crwTod())):0,offF=!later?1:first?0:Math.min(.45,.05+size/450);
   const keys=[...cars.keys()],free=new Map(),load=new Map(),cap=new Map();for(const i of keys){const have=crwCount(i),off=Math.min(have,Math.round(have*offF*(later?.85+.3*crwRnd(CRW.seed+st.i,i+80):1))),top=Math.min(Math.round(crwCapOf(i)*.92),CRW.MAXS);P.off.set(i,off);P.on.set(i,0);cap.set(i,crwCapOf(i));load.set(i,have-off);free.set(i,Math.max(0,top-have+off));}
   for(let n=0;n<total;n++){let best=null,r=9;for(const i of keys){if(P.on.get(i)>=free.get(i))continue;const q=(load.get(i)+P.on.get(i))/cap.get(i);if(q<r){r=q;best=i;}}if(best==null)break;P.on.set(best,P.on.get(best)+1);}
   let id=st.i*1000+500;const e=OE-g*.2;
   /* at every door the ones getting out go first, then the queue; the doors of a car share it equally */
-  for(const [i,ds] of cars){const n=P.on.get(i),first2=P.off.get(i)?1.1+Math.ceil(P.off.get(i)/ds.length)*.7:.4;for(let j=0;j<n;j++){const d=ds[j%ds.length],q=Math.floor(j/ds.length),s=d+(q%2?1:-1)*.3+((q>>3)%2?1:-1)*(q>>3)*.55+(crwRnd(id,3)-.5)*.2,l=OE+g*(1.15+((q%8)>>1)*.62+crwRnd(id,4)*.2);
+  for(const [i,ds] of cars){const n=P.on.get(i),first2=P.off.get(i)?1.1+Math.ceil(P.off.get(i)/ds.length)*.7:.4;for(let j=0;j<n;j++){const d=ds[j%ds.length],q=Math.floor(j/ds.length),s=d+(q%2?1:-1)*.3+((q>>3)%2?1:-1)*(q>>3)*.55+(crwRnd(id,3)-.5)*.2,l=OE+g*Math.min(mx,1.15+((q%8)>>1)*.62+crwRnd(id,4)*.2);
       P.B.push({car:i,d,s,l,id:id++,dl:first2+q*.55+crwRnd(id,5)*.5,len:Math.hypot(d-s,e-l)||1});}}
   const m=keys.reduce((a,i)=>a+P.off.get(i),0),every=Math.max(1,Math.ceil(m/90));let k2=0;
-  for(const [i,ds] of cars){const n=P.off.get(i);for(let j=0;j<n;j++,k2++){const d=ds[j%ds.length],s1=d+(crwRnd(id,6)-.5)*7,l1=OE+g*(2.6+crwRnd(id,7)*2.6);P.A.push({car:i,d,s1,l1,id:id++,dl:.3+Math.floor(j/ds.length)*.7+crwRnd(id,8)*.8,see:k2%every===0});}}
+  for(const [i,ds] of cars){const n=P.off.get(i);for(let j=0;j<n;j++,k2++){const d=ds[j%ds.length],s1=d+(crwRnd(id,6)-.5)*7,l1=OE+g*Math.min(mx-crwRnd(id,9)*.6,2.6+crwRnd(id,7)*2.6);P.A.push({car:i,d,s1,l1,id:id++,dl:.3+Math.floor(j/ds.length)*.7+crwRnd(id,8)*.8,see:k2%every===0});}}
   return P;}
 /* the stop ends: everyone of the plan is counted, walked in or not (the doors wait for them) */
 function crwClose(){const P=CRW.plan;if(!P||!P.open||P.done)return;P.done=true;for(const i of P.cars.keys())CRW.car.set(i,Math.max(0,crwCount(i)-(P.off.get(i)||0)+(P.on.get(i)||0)));CRW.done.add(P.st.i);CRW.sk='';}
@@ -13282,7 +13282,7 @@ function crwStation(dt){const ud=STK&&STK.userData,st=ud&&ud.st;if(!st||!STK.vis
   if(CRW.st!==st||CRW.ud!==ud.ppl){CRW.st=st;CRW.ud=ud.ppl;CRW.idle=crwIdle(st,ud);}
   if(CRW.plan&&CRW.plan.st!==st){crwClose();CRW.plan=null;}
   if(!CRW.plan&&stops&&!CRW.done.has(st.i)&&G.s<st.stopPos+60&&G.s>st.stopPos-2500)CRW.plan=crwPlan(st,ud);
-  let P=CRW.plan;const here=G.atStation===st,open=here&&OWND>.9;if(P&&!P.open&&(open&&G.boardN&&P.hud!==G.boardN||P.wait&&MINI.M[P.wait]))P=CRW.plan=crwPlan(st,ud,open&&G.boardN||P.hud||0)||P;
+  let P=CRW.plan;const here=G.atStation===st,open=here&&OWND>.9;if(P&&!P.open&&(open&&G.boardN&&P.hud!==G.boardN||P.wait&&MINI.M[P.wait]||here&&Math.abs(P.sH-(G.s-FO220()))>.15))P=CRW.plan=crwPlan(st,ud,open&&G.boardN||P.hud||0)||P;
   if(P&&open){P.open=true;/* everyone is in 2.5 s before the doors close: the whole stop runs faster when it is short */let k=1;if(!P.done&&G.doorCloseAt){let need=0;for(const b of P.B)if(!b.in)need=Math.max(need,b.dl+b.len/1.25);need-=P.t;if(need>0)k=Math.max(1,need/Math.max(.2,G.doorCloseAt-G.time-2.5));}P.t+=dt*k;}else if(P&&P.open&&!P.done&&(!here||OWND<.2))crwClose();
   camera.getWorldPosition(_cv);const cx=_cv.x-STK.position.x,cz=_cv.z-STK.position.z,c=st.cfg,OE=c.pedge,g=OE<c.ox?-1:1,M=CRW.G.userData.M,now=performance.now()/1000,L=[];
   const at=(s,l)=>{const f=ud.fr(s);return [f.x+f.nx*l,f.y+1.25,f.z+f.nz*l];};
@@ -14779,7 +14779,7 @@ function tg5Build(st,ud){ud.sup=[];const c=st.cfg,pos=[],uv=[],gp=[],gu=[],lp=[]
     const small=(x,y,i)=>{cs.push(y);dia(x,y,.13,i,-.012);dia(x,y,.13,25,.02);};
     /* 2026-12-24 (user: stop targets hang from above and touch nothing): the support goes by what is really drawn over / under that spot (supRay): a rod up to the roof where there is one, else a post from the floor. The plates do not move */
     const cs=[];let px=0;
-    const pole=(x,lo,hi)=>{const l=X(x),h=supRay(st,s,l,H+lo,1);let a,b;if(h!=null){a=H+lo;b=h+.02;}else{const g=supRay(st,s,l,H+hi,-1);a=g!=null?g-.02:1.23;b=H+hi;}(ud.sup||(ud.sup=[])).push({s,l,roof:h!=null,a,b,ty});
+    const pole=(x,lo,hi)=>{const l=X(x),h=supRay(st,s,l,H+lo,1);let a,b;if(h!=null){a=H+lo;b=h+.02;}else{const g=supRay(st,s,l,H+hi,-1);a=g!=null&&g>.5?g-.02:Math.max(-1.1,groundOff(s)-.1);b=H+hi;}(ud.sup||(ud.sup=[])).push({s,l,roof:h!=null,a,b,ty});
       const w=.025,z0=-.004,z1=.024,side=(x0,z2,x3,z3)=>put([Q(x0,a,z2),Q(x0,b,z2),Q(x3,b,z3),Q(x3,a,z3)],24,pos,uv);side(l-w,z0,l+w,z0);side(l+w,z1,l-w,z1);side(l-w,z1,l-w,z0);side(l+w,z0,l+w,z1);};
 
     if(ty==='S'){const x=E7L?0:stkAt===0?-.48:.2,ys=E7L?[0,-.36,-.72]:x===.2?[.4,.04,-.32]:[.16,-.2,-.56];px=x;['12','10','8'].forEach((k,n)=>{if(k===own.k)plate(x,ys[n],.15,k,1);});}
