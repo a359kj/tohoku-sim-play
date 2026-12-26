@@ -9568,10 +9568,10 @@ if(E5A){
   pick274=function(){const P=$('vpick');if(!P.hidden){P.hidden=true;return;}const CK=e34T(SV)?'E4':typeof e2Is=='function'&&e2Is(SV)?'E2':SV.e7?(SV.e6?'E6':'E7'):typeof MINI30!='undefined'&&MINI30&&(SV.type==='L'||SV.type==='F')?'L':'H';const cur=curView(),n=ONC(),si=SAVE.seats||{},me=carNo235(),C=cv29(),mk=C&&MK29(SV),B=(v,i,t,on)=>'<button type="button" data-v="'+v+'" data-i="'+i+'"'+(on?' class="on"':'')+'>'+t+'</button>';
     const row=v=>VN274[v].map((t,i)=>B(v,i,t,cur===v&&!G.mid29&&(si[v]|0)===i)).join('');
     let h='';for(let i=1;i<=(mk?17:n);i++){const m=i>10&&mk&&!p30Cars().includes(i),on=m?cur==='ext'&&(si.ext|0)===9&&SEATS.ext[9].n===i+'号車':cur==='pax'&&me===i,g=i>10&&mk?i===11:posCls(SV.type,i,SV.cars,SV.ser).startsWith('グ');h+='<button type="button" data-v="'+(m?'c'+i:'pax')+'" data-i="'+i+'" aria-label="'+i+'号車"'+(on?' class="on"':'')+'>'+(i>10&&mk?car274(i-10,7,mk.k):car274(i,n,CK))+'<b'+(g?' class="g"':'')+'>'+i+'</b></button>';}
-    P.innerHTML='<h3>運転台</h3><div class="vr">'+row('cab')+(cpd29()?B('mid10',0,'中間 10号車',G.mid29===10)+B('mid11',0,'中間 11号車',G.mid29===11):'')+'</div>'+(p30Solo()?p30Row(cur==='pax'):'<h3>客室</h3><div class="tr">'+h+'</div>')+'<h3>車外</h3><div class="vr">'+row('ext')+(C?B('ext',8,'連結部',cur==='ext'&&(si.ext|0)===8):'')+'</div>';
+    P.innerHTML='<h3>運転台</h3><div class="vr">'+row('cab')+(cpd29()?B('mid10',0,'中間 10号車',G.mid29===10)+B('mid11',0,'中間 11号車',G.mid29===11):e34Mid()?B('mid8',0,'中間 8号車',G.mid29===8)+B('mid9',0,'中間 9号車',G.mid29===9):'')+'</div>'+(p30Solo()?p30Row(cur==='pax'):'<h3>客室</h3><div class="tr">'+h+'</div>')+'<h3>車外</h3><div class="vr">'+row('ext')+(C?B('ext',8,'連結部',cur==='ext'&&(si.ext|0)===8):'')+'</div>';
     P.hidden=false;const tr=P.querySelector('.tr'),w=tr?tr.clientWidth:0,N=p30Solo()?p30Cars().length||n:mk?17:n;P.style.setProperty('--n',N>8&&w/N<43?(N>10?9:8):N);};
   /* back to the lone train: the views at the coupling are gone */
-  viewUpdate=(o=>function(...z){if(G.mid29&&!cpd29()){G.mid29=0;LOOK.vm='';}const q=SAVE.seats;if(q&&(q.ext|0)>=8&&!cv29()){q.ext=0;LOOK.vm='';}return o(...z);})(viewUpdate);
+  viewUpdate=(o=>function(...z){if(G.mid29&&!(G.mid29<10?e34Mid():cpd29())){G.mid29=0;LOOK.vm='';}const q=SAVE.seats;if(q&&(q.ext|0)>=8&&!cv29()){q.ext=0;LOOK.vm='';}return o(...z);})(viewUpdate);
   trafficTick=(o=>function(dt){o(dt);own2_29(dt);})(trafficTick);
 }
 /* ---------------- platform staff and sounds at the split / joint of the own train (2026-12-24). Where they stand, the flags and every sound are estimates (modest synthesis); the announcements wait for the user's recording. ---------------- */
@@ -9594,7 +9594,11 @@ function snd29(k){STF29.last=k;(STF29.log||(STF29.log=[])).push([k,Math.round(G.
   const osc=(f,d,a,at,f2)=>{const o=AC.createOscillator();o.frequency.setValueAtTime(f,t+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+at+d);o.connect(env(a,d,at));o.start(t+at);o.stop(t+at+d+.05);};
   const noise=(type,f,q,d,a,at)=>{if(!STF29.nz||STF29.nz.sampleRate!==AC.sampleRate){const b=STF29.nz=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;}const s=AC.createBufferSource(),fl=AC.createBiquadFilter();s.buffer=STF29.nz;fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);fl.connect(env(a,d,at));s.start(t+at);s.stop(t+at+d+.05);};
   if(k==='pip'||k==='long'){const d=k==='pip'?.22:.9;for(const f of[2350,2520])osc(f,d,.035,0);noise('bandpass',2400,8,d,.04,0);}
-  else if(k==='clunk'){osc(120,.35,.3,0,52);noise('lowpass',420,.7,.22,.55,0);noise('bandpass',1700,3,.09,.16,0);osc(90,.2,.12,.16,48);}
+  else if(k==='clunk'){/* 2026-12-26 user: a "gachan" at coupling. Synthesis: thud of the heads meeting ("ga"), then the locks dropping ("chan") with ringing steel (not a measured sound) */
+    const ring=(f,d,a,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(a,t+at+.002);g.gain.exponentialRampToValueAtTime(1e-4,t+at+d);o.connect(g);g.connect(out);o.start(t+at);o.stop(t+at+d+.05);};
+    const hit=(type,f,q,d,a,at)=>{noise(type,f,q,d,a,at);};
+    osc(115,.32,.32,0,46);hit('lowpass',520,.7,.14,.6,0);hit('highpass',2600,.7,.03,.22,0);ring(236,.35,.12,0);ring(587,.22,.06,0);
+    hit('bandpass',2100,1.5,.05,.5,.13);hit('highpass',3500,.7,.02,.25,.13);osc(95,.22,.18,.13,50);ring(412,.7,.11,.13);ring(1063,.55,.075,.13);ring(1719,.4,.05,.13);ring(2551,.28,.035,.13);hit('lowpass',300,.7,.2,.2,.24);}
   else noise('highpass',2600,.7,1.4,.07,0);}
 /* ---- coupling sounds, 2026-12-25 (user): 'open' = the coupling is recognised and the nose covers open (buzzer + air), 'done' = coupled, before leaving (low buzzer). E4 sets use the E4 buzzer, every other series the E3 sounds. Cab view only. The air sound is provisional. */
 const CPS={f:{air:'snd/cpl_air.wav',e3a:'snd/cpl_e3a.wav',e3b:'snd/cpl_e3b.wav',e4:'snd/cpl_e4.wav'},p:{},log:[]};
@@ -11089,8 +11093,11 @@ async function p30Read4(no){const n=(no-1)%8+1,key=p=>'car4/p31_0'+n+'_'+p+'.bin
     for(const x of tx2)K.row.push({x,dk,s:side.map((L,bi)=>{const out=[];for(const q of L.filter(q=>Math.abs(q.x-x)<.05)){const same=L.filter(o=>o.dd===q.dd),z0=Math.min(...same.map(o=>o.z0)),z1=Math.max(...same.map(o=>o.z1)),nf=q.dd?nd:na,w=(z1-z0)/nf;for(let i=0;i<nf;i++){const zc=bi?z1-(i+.5)*w:z0+(i+.5)*w;if(zc>q.z0&&zc<q.z1)out.push({i,l:(q.dd?LD2:LA)[i],zc,n:nf});}}return out.sort((u,v)=>u.i-v.i);})});});
   /* the stairwell: the file has no wall over the stair walls (the black outside showed). Plain grey boards just outside them and over the landing; added, nothing of the model is moved */
   {const P=[],I=[],q=(...v)=>{const o=P.length/3;for(const e of v)P.push(...e);I.push(o,o+1,o+2,o,o+2,o+3);};for(const s of[-1.668,1.668])q([5.38,1.0,s],[7.02,1.0,s],[7.02,4.3,s],[5.38,4.3,s]);q([5.38,4.3,-1.668],[7.02,4.3,-1.668],[7.02,4.3,1.668],[5.38,4.3,1.668]);/* and the end of the space over the deck ceiling (3.37) */q([5.38,3.37,-1.668],[5.38,4.3,-1.668],[5.38,4.3,1.668],[5.38,3.37,1.668]);
+    /* 2026-12-26 (user: seen through, beyond the doorway): no face stood under the top step of the stairs (from the lower floor one saw the track), nor behind the end wall of the flat room of cars 2 4 6 (p30Unback takes that sheet out). The first board is copied to the turned deck with the rest */
+    q([5.49,.2,-1.668],[5.49,1.215,-1.668],[5.49,1.215,1.668],[5.49,.2,1.668]);if(K.fa){const x=K.fa-.07;for(const [a,b,y] of[[-1.668,-.36,1],[.36,1.668,1],[-.36,.36,3.2]])q([x,y,a],[x,3.37,a],[x,3.37,b],[x,y,b]);}
     /* 2026-12-25: going down, one looked over the lower saloon's ceiling into the underside of the upper deck (black, seats from below): closed, all of it below the upper floor */if(R.length<=2){q([6.985,2.14,-1.668],[6.985,2.45,-1.668],[6.985,2.45,1.668],[6.985,2.14,1.668]);{const x=(n===1||n===8?20.95:24.92)-6.71;/* and the same at the turned deck */q([x,2.14,-1.668],[x,2.45,-1.668],[x,2.45,1.668],[x,2.14,1.668]);}}
-    const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(P.map(()=>0),3));e.setAttribute('color',new THREE.Float32BufferAttribute(P.map((v,i)=>.8),3));e.setIndex(I);const m=p30Mat({name:'e4fill',pbrMetallicRoughness:{baseColorFactor:[.5,.5,.51,1]}},null,null);m.side=THREE.DoubleSide;const f=add(e,m,G);p30Far4(K,G,S,f,n,R.length>2,mid,add,m);}
+    const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(P.map(()=>0),3));e.setAttribute('color',new THREE.Float32BufferAttribute(P.map((v,i)=>.8),3));e.setIndex(I);const m=p30Mat({name:'e4fill',pbrMetallicRoughness:{baseColorFactor:[.5,.5,.51,1]}},null,null);m.side=THREE.DoubleSide;const f=add(e,m,G);p30Far4(K,G,S,f,n,R.length>2,mid,add,m);
+    /* and behind the two leaves of that door, seen from the deck side: a plain face that slides with each */const d=K.fa&&Object.values(K.dr).find(d=>d.dk==='f'&&Math.abs(d.x-K.fa)<.2);if(d)for(const s of[-1,1]){const g=new THREE.BufferGeometry(),x=K.fa-.065,z=s*.362;g.setAttribute('position',new THREE.Float32BufferAttribute([x,1.22,0,x,1.22,z,x,3.2,z,x,3.2,0],3));g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(12).fill(0),3));g.setAttribute('color',new THREE.Float32BufferAttribute(new Array(12).fill(.8),3));g.setIndex([0,1,2,0,2,3]);const o=add(g,m,G);o.userData.sl=s*.3;d.o.push(o);}}
   const X=K.row.filter(r=>r.dk!=='f').map(r=>r.x);K.minx=Math.min(...X);K.maxx=Math.max(...X);K.am=K.am4.u;K.x0=C.side-2.4;K.x1=7.1-.0275-.0475;return K;}
 /* which floor one stands on: 'd' deck, 'u' upper, 'l' lower (chosen on the stairs: the -z side of the file goes up, the +z side down, as the model has them) */
 P30.dk='u';
@@ -13181,9 +13188,11 @@ go=(o=>function(){if(WL30.on)return;if(!E5A){o.apply(this,arguments);return;}con
 /* rmpre (2026-12-26, user: load the real map ahead, behind the game, for jumps): only BYTES are fetched into the browser cache (sw.js keeps GSI tiles for good); nothing is decoded or held in memory.
    2 at a time while driving, only when the live map is not busy; the next stations first; at most RPF.MAX a session. */
 const RPF={done:new Set(),busy:new Map(),places:new Set(),q:[],run:0,bytes:0,fail:0,MAX:150e6};
+/* 2026-12-26 user: the PC app (Electron) may load much more at the start */
+const WLPC=/Electron/.test(navigator.userAgent);
 function rpList(s,need){const A=[],seen=new Set(),add=u=>{if(!seen.has(u)){seen.add(u);A.push(u);}},G0='https://cyberjapandata.gsi.go.jp/xyz/';
-  for(const q of HD.sec||[])if(q.s1>s-600&&q.s0<s+3000){const b=q.b||'';add(b+'hd/'+q.f);if(q.f.slice(0,2)==='s/')add(b+'land173/b/'+q.f.slice(2));if(PL.f&&PL.f.has(b+q.f))add(b+'pl/'+q.f);}
-  const P=[0,300,700,1100].map(d=>geoLL(clamp(s+d,0,GEO[GEO.length-3]),{}));
+  for(const q of HD.sec||[])if(q.s1>s-600&&q.s0<s+(WLPC?20000:3000)){const b=q.b||'';add(b+'hd/'+q.f);if(q.f.slice(0,2)==='s/')add(b+'land173/b/'+q.f.slice(2));if(PL.f&&PL.f.has(b+q.f))add(b+'pl/'+q.f);}
+  const P=(WLPC?[0,300,700,1100,1800,2600,3500,4500,5600,6800,8000]:[0,300,700,1100]).map(d=>geoLL(clamp(s+d,0,GEO[GEO.length-3]),{}));
   /* tiles of zoom z: within R metres (or a square of n tiles each way), nearest first */
   const tiles=(z,R,n,f)=>{const M=new Map();for(const q of P){const mp=40075016.7*Math.cos(q.lat*RMD)/Math.pow(2,z),fx=rmX(q.lon,z),fy=rmYt(q.lat,z),r=n||Math.ceil(R/mp);
       for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=Math.floor(fx)+i,y=Math.floor(fy)+j,d=Math.hypot(x+.5-fx,y+.5-fy)*mp;if(!n&&d>R)continue;const k=x+'/'+y,o=M.get(k);if(!o||d<o[0])M.set(k,[d,x,y]);}}
@@ -13205,10 +13214,10 @@ function rpGet(u){if(RPF.done.has(u))return Promise.resolve();let p=RPF.busy.get
 function*rpWait(s){const t0=performance.now();plGet('-');
   while((rm5.wait||HD.st==='load'||PL.st==='load')&&performance.now()-t0<3000)yield 'frame';
   let a=[];try{a=rpList(s,true);}catch(e){console.warn('rmpre',e);}
-  let i=0,n=0,run=0;while(n<a.length&&performance.now()-t0<20000){while(run<6&&i<a.length){run++;rpGet(a[i++]).then(()=>{run--;n++;});}wlPct(5+20*n/a.length);yield 'frame';}}
+  let i=0,n=0,run=0;while(n<a.length&&performance.now()-t0<(WLPC?90000:20000)){while(run<(WLPC?12:6)&&i<a.length){run++;rpGet(a[i++]).then(()=>{run--;n++;});}wlPct(5+20*n/a.length);yield 'frame';}}
 /* the ground, photos and buildings round the start, made while the figure is shown (render() is held back then, so the map is driven from here). At most 30 s: a slow line never holds the game, the rest comes while driving */
 function*wlMap(){const t0=performance.now();let last=t0;
-  while(RM.on&&G.mode==='run'){const now=performance.now();if(now-t0>30000)break;
+  while(RM.on&&G.mode==='run'){const now=performance.now();if(now-t0>(WLPC?60000:30000))break;
     pathAt(G.s);cam.x=_p.x;cam.y=_p.y+2.95;cam.z=_p.z;RM.tick=0;rmUpdate(.05);
     if(CM.st==='load'||GL.st==='load'||rm5.wait||HD.st==='load'||!hdReady(RM.ms)||RM.loading>0||rm5.pending>0||rm5.queue.length||RMJ.q.size||RM.rbT||RM.busy&&now-t0<12000)last=now;
     else if(now-last>900)break;
@@ -18545,9 +18554,17 @@ if(E5A){
     miniHide(S,'E4');const P=[X.psd?X.po:0,X.psd||null],m1=X.dn?1:2,mz=X.dn?0:1;   /* mRear: 1 = the last car shows tail lamps */
     S.mRear=mz;miniPlace(S,A,s0-q*(W?W.da:0),f,q,m1,...(W&&W.da>1?[0,null]:P));if(W&&!W.a){for(const k of A.cars)k.gp.visible=false;}const z=A.cars[7];
     if(m16===16){if(!W||W.j){for(const m of z.lamp)m.material=A.M.MT.off;for(const m of z.tail)m.material=A.M.MT.off;for(const m of z.ref)m.onBeforeRender=()=>{const r=A.M.MT.ref;r.emissive.setRGB(0,0,0);r.uniformsNeedUpdate=true;};z.le=9;z.lel=0;A.sp[2].visible=A.sp[3].visible=false;}
-      let B=S.mini.E4b;if(!B){B=S.mini.E4b=kitSet(S,'E4');B.e34b=1;const M=B.M;B.M=Object.create(M,{mk:{get:()=>e34Mb(M)}});}S.cpv=UPD&&S===OWN&&W&&!W.j&&E34.sp&&E34.sp.tc!=null?clamp((wx29(y8x(S))-(E34.sp.tc-G.time))/6,0,1):!W||W.j||W.db<8&&W.a&&W.da<30?1:e34Op(S);miniPlace(S,B,s0+q*(E34L+E34G+(W?W.db:0)),f,q,W&&!W.j&&W.da>1?m1:0,...(W&&W.db>0?[0,null]:P));S.cpv=0;e34Cv(B.cars[7],0);if(W&&!W.b){for(const k of B.cars)k.gp.visible=false;}}
+      let B=S.mini.E4b;if(!B){B=S.mini.E4b=kitSet(S,'E4');B.e34b=1;const M=B.M;B.M=Object.create(M,{mk:{get:()=>e34Mb(M)}});}S.cpv=UPD&&S===OWN&&W&&!W.j&&E34.sp&&E34.sp.tc!=null?clamp((wx29(y8x(S))-(E34.sp.tc-G.time))/6,0,1):!W||W.j||W.db<8&&W.a&&W.da<30?1:e34Op(S);miniPlace(S,B,s0+q*(E34L+E34G+(W?W.db:0)),f,q,W&&!W.j&&W.da>1?m1:0,...(W&&W.db>0?[0,null]:UPD&&S===OWN&&E34.sp&&!E34.sp.st&&E34.sp.tc!=null?[P[0]*clamp((G.time-E34.sp.tc-2)/1.5,0,1),P[1]]:P));S.cpv=0;/* just coupled: the doors of the arriving set open after the other's, not in one jump */e34Cv(B.cars[7],0);if(W&&!W.b){for(const k of B.cars)k.gp.visible=false;}}
     e34Cv(z,W?(W.j||W.db<8&&W.da<30&&W.b?1:e34Op(S)):n===16?1:0);return true;})(e7Put);
 }
+/* ---- intermediate cabs of two coupled E4 sets (user 2026-12-26): car 8 and car 9 looking at each other, as mid10 / mid11 of trf29.js. E34EYE = the driver's eye behind the nose tip */
+const E34EYE=9.35;
+function e34Mid(){return E5A&&!!SV&&G.mode!=='title'&&e34T(SV)===16;}
+if(E5A){const is=()=>G.mid29===8||G.mid29===9;
+  rev29=(o=>function(){return is()?(G.mid29===8)===UPD:o();})(rev29);
+  mid29=(o=>function(){return is()?rev29()?-(E34L-2*E34EYE):-(E34L+E34G):o();})(mid29);
+  cab29=(o=>function(s){if(!is())return o(s);OWN.cars.visible=true;ownPlace(G.s-FO220());const n=G.mid29,A=OWN.mini&&OWN.mini[n===8?'E4':'E4b'];if(!A)return;A.cars[n===8?7:0].gp.visible=false;for(const i of n===8?[2,3]:[0,1])A.sp[i].visible=false;})(cab29);   /* the car one sits in is not drawn */
+  setView=(o=>function(v,seat){const r=/^mid([89])$/.exec(v);if(!r)return o(v,seat);if(!e34Mid())return;o('cab',0);G.mid29=+r[1];showToast('視点: 中間運転台 ／ '+r[1]+'号車');})(setView);}
 /* ---- the E3 in place of the E8 on the Yamagata page (msl_yam.js / ats30.js place the train; only the model of the number is another one) */
 const e34K=k=>E34.k&&k==='E8'?'E3':k;
 if(E5A&&(MNL||YJ)){miniLoad=(o=>k=>o(e34K(k)))(miniLoad);miniSet=(o=>(S,k)=>o(S,e34K(k)))(miniSet);miniHide=(o=>(S,k)=>o(S,e34K(k)))(miniHide);
