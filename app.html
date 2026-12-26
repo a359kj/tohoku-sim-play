@@ -20,7 +20,7 @@ window.SF29=(()=>{let q=location.search,w=window;try{while(w!==w.parent){w=w.par
   /* one decode at a time, with a turn of the event loop between (temporary memory of the one before can go). A decode that never answers does not hold the rest for more than 8 s */
   if(window.createImageBitmap){const c=window.createImageBitmap.bind(window);let chain=Promise.resolve();window.createImageBitmap=(...a)=>{const r=chain.then(()=>c(...a));count(r);chain=Promise.race([r.then(()=>nap(lv>2?30:0),()=>0),chain.then(()=>nap(8000))]);return r;};}
   const gap=[0,500,1500,3000,5000][lv];let i=0,calm=0,last=0,fr=-1;
-  const rel=k=>{free.add(k);log.push([k,Math.round(performance.now()-t0),busy]);for(const f of W[k]||[]){try{f();}catch(e){console.error(e);}}delete W[k];};
+  const rel=k=>{free.add(k);log.push([k,Math.round(performance.now()-t0),busy]);for(const f of W[k]||[]){try{f();}catch(e){console.error(e);}}delete W[k];};S.rel=k=>{if(!free.has(k))rel(k);};   /* wload.js lets the real map go under the loading cover */
   const iv=setInterval(()=>{let run=false,n=0;try{const z=S.st();run=z.run;n=z.frame;if(z.ext){for(const k of ['ext','trains'])if(!free.has(k))rel(k);}}catch(e){}
     if(!run||document.hidden||window.__gone1){calm=0;return;}
     if(fr<0){fr=n;return;}if(n<fr+5)return;   /* the run is on the screen */
@@ -595,7 +595,7 @@ html.thru #title{display:none!important}html.thru #thruOv{display:grid;opacity:1
     <nav id="t273n" aria-label="手順"><button type="button" data-n="1"><span></span></button><button type="button" data-n="2"><span></span></button><button type="button" data-n="3"><span></span></button></nav>
     <div id="t273r"><button type="button" id="t273hlp">操作</button><button type="button" id="t273set">設定</button></div></header>
   <section id="st1" aria-label="路線を選ぶ">
-    <div class="lc" data-l="tohoku" style="--c1:#007a4b"><b>東北新幹線</b><div class="db"><button type="button" data-d="d">下り<small>新青森・新函館北斗</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div><div class="lc" data-l="joetsu" style="--c1:#b03f68"><b>上越新幹線</b><div class="db"><button type="button" data-d="d">下り<small>高崎・新潟</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div><div class="lc" data-l="hokuriku" style="--c1:#1f5fae"><b>北陸新幹線</b><div class="db"><button type="button" data-d="d">下り<small>長野・金沢・敦賀</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div><div class="lc" data-l="akita" style="--c1:#b3222f"><b>秋田新幹線</b><div class="db"><button type="button" data-d="d">下り<small>秋田</small></button><button type="button" data-d="u">上り<small>盛岡・東京</small></button></div></div><div class="lc" data-l="yamagata" style="--c1:#b8600a"><b>山形新幹線</b><div class="db"><button type="button" data-d="d">下り<small>米沢・山形・新庄</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div>
+    <div class="lc" data-l="tohoku" style="--c1:#007a4b"><b>東北新幹線</b><div class="db"><button type="button" data-d="d">下り<small>新青森・新函館北斗</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div><div class="lc" data-l="joetsu" style="--c1:#b03f68"><b>上越新幹線</b><div class="db"><button type="button" data-d="d">下り<small>高崎・新潟</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div><div class="lc" data-l="hokuriku" style="--c1:#1f5fae"><b>北陸新幹線</b><div class="db"><button type="button" data-d="d">下り<small>長野・金沢・敦賀</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div><div class="lc" data-l="akita" style="--c1:#b3222f"><b>秋田新幹線<br><i style="display:inline-block;font-style:normal;font:600 10px/1.5 sans-serif;margin-top:2px;padding:0 6px;border:1px solid currentColor;border-radius:4px;opacity:.85">ベータ版</i></b><div class="db"><button type="button" data-d="d">下り<small>秋田</small></button><button type="button" data-d="u">上り<small>盛岡・東京</small></button></div></div><div class="lc" data-l="yamagata" style="--c1:#b8600a"><b>山形新幹線<br><i style="display:inline-block;font-style:normal;font:600 10px/1.5 sans-serif;margin-top:2px;padding:0 6px;border:1px solid currentColor;border-radius:4px;opacity:.85">ベータ版</i></b><div class="db"><button type="button" data-d="d">下り<small>米沢・山形・新庄</small></button><button type="button" data-d="u">上り<small>東京</small></button></div></div>
   </section>
   <button type="button" id="ct273">つづきから<span></span></button>
   <p id="cr273">国土地理院 標高タイルを加工　© OpenStreetMap contributors　国土交通省 Project PLATEAU を加工</p>
@@ -3656,7 +3656,7 @@ function cab4Use(){const k=cab4Kind();if(E5A)cab4Veil(k);if(TOHOKU||SAVE.cab4===
 function cab4Back(k0){const k=CAB4.k,q=CAB4K[k];if(!q)return;CAB4.d=q.d;CFM=q.CFM;stfCtx=q.sc;stfTex=q.st;STF204.k='';Object.assign(CAB4V,q.v);CAB4S.hit=q.h;WIP.pm=q.pm;SEATS.cab.forEach((s,i)=>Object.assign(s,q.seats[i],{p:q.seats[i].p.slice()}));for(const c of cabG.children)c.visible=c===q.d.root;CAB4.st='ok';LOOK.vm='';
   CAB4.nt=(CAB4.nt||0)+1;if(CAB4.nt<3)setTimeout(()=>{if(CAB4.want===k0)CAB4.want='';},4000);}
 /* v231: after the browser has lost the graphics card and got it back, pictures whose canvas was given back (cvFree) are built anew */
-function cvLost(){if(TOHOKU||!renderer)return;renderer.domElement.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{TX236.fb=null;cvRebuild();if(RM.on)for(const [k,m] of [...RM.near])rmDrop(RM.near,k,m);},200);});}
+function cvLost(){if(TOHOKU||!renderer)return;renderer.domElement.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{TX236.fb=null;cvRebuild();if(RM.on){for(const [k,m] of [...RM.near])rmDrop(RM.near,k,m);if(window.SF29&&SF29.on)for(const [k,c] of [...RM.cells])rmDropCell(k,c);/* rmLean: their copy is gone, so they are built again */}},200);});}
 function cab4Load(kd){if(!kd&&CAB4.st)return;const k0=kd||cab4Kind();if(!CAB4.k)CAB4.st='load';CAB4.want=k0;const no=e=>{if(e)CAB4.err=String(e&&e.message||e);if(CAB4.k){cab4Back(k0);return;}if(E5A&&SAVE.cab4!==false){console.warn('cab',k0,e);CAB4.nt=(CAB4.nt||0)+1;setTimeout(()=>{CAB4.want='';cab4Load(k0);},Math.min(30000,2000*CAB4.nt));return;}if(k0!=='S'&&SAVE.cab4!==false){console.warn('cab',k0,e);cab4Load('S');return;}CAB4.st='none';cabBlend();};
   if(SAVE.cab4===false){no();return;}
   fetch(CAB4F[k0]).then(r=>r.ok?/\.glb$/.test(CAB4F[k0])?r.arrayBuffer():r.json():null).then(j=>{const ab=j instanceof ArrayBuffer;if(!j||!ab&&!j.b64)throw 'no file';if(j.parts)return cabVLoad(j,k0);const s=ab?'':atob(j.b64),u=new Uint8Array(ab?j:s.length);if(!ab)for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
@@ -12255,16 +12255,16 @@ function cp31Draw(){const K=CP31,C=cp31Cf(),hide=()=>{if(K.S)K.S.cars.visible=fa
   const p=Math.max(C.Sc,K.st>=5?G.s:C.Sc),c=p+(K.tip===null?K.TIP:K.tip)-q*(112.5+miniZ10()+.25);e5oPut(S,c+q*E5SH,plat,!UPD);
   const X=S.n7;if(X&&X.k&&X.k[10]){const m0=X.k[10][0];if(X.cp&&X.cp.m[0].visible)m0.visible=true;S.cpv=1;S.cpT=G.time;S.cpOpen=true;X.mc=2;e5oCp(S);if(K.st>=5)X.sp[2].visible=X.sp[3].visible=false;}}
 /* ATS-P units between the rails and the low guide signal beside the track. Sc = where the couplers meet. Also on the page of the front train (Tohoku page up, Max at Echigo-Yuzawa), where the other set comes up behind it */
-function cp31Place(){const C=cp31Cf();if(C)return {Sc:C.Sc,st:C.st,on:CP31.st>=2&&CP31.st<5};if(!E5A||!UPD||!SV||G.mode==='title')return null;
+function cp31Place(){const C=cp31Cf();if(C)return {Sc:C.Sc,st:C.st,on:CP31.st>=2&&CP31.st<5,cp:1,red:CP31.st<2};if(!E5A||!UPD||!SV||G.mode==='title')return null;
   if(E7L){const y=typeof e34Y==='function'&&e34Y(SV);return y?{Sc:y.stopPos-201,st:y,on:!!(E34.sp&&E34.sp.tc!=null&&E34.sp.tc>G.time&&ap29(E34.sp.tc-G.time)[0]<29.9)}:null;}
   const c=cut29(SV);if(!c)return null;const I=up29();return {Sc:c.stopPos-253,st:c,on:!!I&&I.st==='s'&&I.tc>G.time&&ap29(I.tc-G.time)[0]<29.9};}
 function cp31Gnd(cx,cy,cz){const K=CP31,P=cp31Place();if(!P||Math.abs(G.s-P.Sc)>1600){if(K.g)K.g.visible=false;return;}
   if(!K.g){const g=K.g=new THREE.Group(),B=(x,y,z,c,basic)=>new THREE.Mesh(new THREE.BoxGeometry(x,y,z),basic?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}));K.u=[];
     for(let i=0;i<K.BC.length+4;i++){const o=B(.42,.07,.62,0xd9d6c4);o.name='atsp unit';g.add(o);K.u.push(o);}
-    const h=K.sig=new THREE.Group(),b=B(.32,.62,.2,0x17191b),f=B(.1,1.9,.1,0x8a8f92);f.position.y=.7;b.position.y=1.95;h.add(f,b);K.lp=[-1,1].map(e=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.07,16),new THREE.MeshBasicMaterial({color:0x33383a}));m.position.set(e*.07,1.95+e*.15,.105);h.add(m);return m;});g.add(h);scene.add(g);}
+    const h=K.sig=new THREE.Group(),b=B(.32,.9,.2,0x17191b),f=B(.1,1.9,.1,0x8a8f92);f.position.y=.7;b.position.y=2.09;h.add(f,b);K.lr=new THREE.Mesh(new THREE.CircleGeometry(.11,20),new THREE.MeshBasicMaterial({color:0x33383a}));K.lr.position.set(0,2.38,.105);h.add(K.lr);K.lp=[-1,1].map(e=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.07,16),new THREE.MeshBasicMaterial({color:0x33383a}));m.position.set(e*.07,1.95+e*.15,.105);h.add(m);return m;});g.add(h);scene.add(g);}
   K.g.visible=true;const at=(o,x,l,y)=>{pathAt(x);const c=Math.cos(_p.th),z=Math.sin(_p.th),L=plat(x)+l;o.position.set(_p.x+c*L-cx,_p.y+y-cy,_p.z+z*L-cz);o.rotation.y=-_p.th;};
   [...K.BC.map(d=>P.Sc-15-d),P.Sc-26,P.Sc-12,P.Sc-5,P.Sc-1.4].forEach((x,i)=>at(K.u[i],x,0,.05));
-  const sd=(P.st.cfg.pedge||0)<(P.st.cfg.ox||0)?1:-1;at(K.sig,P.Sc-8,sd*1.93,-.1);for(const m of K.lp)m.material.color.setHex(P.on?0xfff6dc:0x33383a);}
+  const sd=(P.st.cfg.pedge||0)<(P.st.cfg.ox||0)?1:-1;at(K.sig,P.cp?P.Sc-K.G1+2:P.Sc-8,sd*1.93,-.1);K.lr.material.color.setHex(P.red?0xff2a1e:0x33383a);for(const m of K.lp)m.material.color.setHex(P.on?0xfff6dc:0x33383a);}
 if(E5A&&UPD!==undefined){
   arrive=(o=>function(st,err){const C=CP31.on&&cp31Cf();if(C&&C.st===st&&CP31.st<6){const K=CP31;G.needBack=false;if((K.st===0||K.st===2)&&K.tl!==G.s){K.tl=G.s;const x=st.stopPos-G.s;if(x>(K.st===2?1.6:12))showToast("あと "+x.toFixed(1)+" m 前へ");}return;}return o(st,err);})(arrive);
   setPower=(o=>function(n){const K=CP31;if(n>0&&K.on&&G.mode==='run'&&(K.st===1||K.st===3||K.st===5))return;return o(n);})(setPower);
@@ -12518,7 +12518,7 @@ function sgmTick(cx,cy,cz){const C=sgmList();
   if(!C||C.key!==SGM.key){for(const o of SGM.it)scene.remove(o.g);SGM.it=[];SGM.key='';if(!C)return;SGM.it=sgmMake(C);for(const o of SGM.it)scene.add(o.g);SGM.key=C.key;}
   const CP=typeof CP31!=='undefined'&&CP31.on&&CP31.st<5?CP31.st:null,at=G.atStation===C.st||Math.abs(G.s-C.st.stopPos)<3,run=G.mode==='run';
   for(const o of SGM.it){const l=o.abs?o.l:plat(o.x)+o.l;pathAt(o.x);const k=Math.cos(_p.th),n=Math.sin(_p.th);o.g.position.set(_p.x+k*l-cx,_p.y-cy,_p.z+n*l-cz);o.g.rotation.y=-_p.th+(o.face?Math.PI:0);o.g.visible=true;
-    if(o.L){let a=2;if(C.kind!=='f'){if(run&&G.s-10>o.x)a=0;else if(CP!=null)a=o.t==='h3'?(CP<2?0:1):1;}
+    if(o.L){let a=2;if(C.kind!=='f'){if(run&&G.s-10>o.x)a=0;else if(CP!=null)a=1;}
       o.L.forEach((m,i)=>m.color.setHex(i===a?[0xff2a18,0xffb21e,0x2bffb0][i]:[0x2a0d0b,0x2c220c,0x0b2a22][i]));}
     if(o.t==='arr'){const B=TRF.block,open=run&&CP==null&&at&&G.depTime-G.time<60&&!(B&&!B.sg&&B.d<150);o.m.material=open?o.on:o.off;o.lit=open;}}}
 if(E5A&&!E7L)s22Update=(o=>function(s,cx,cy,cz,dt){o(s,cx,cy,cz,dt);try{sgmTick(cx,cy,cz);}catch(e){if(!SGM.er){SGM.er=1;console.error(e);}}})(s22Update);
@@ -13125,7 +13125,9 @@ function*wlJob(act,target){
   if(target!=null)wlFree(target);wlPct(2);yield 'frame';
   at('move');if(act){WL30.noCh=1;try{act();}finally{WL30.noCh=0;}}
   if(G.mode!=='run')return;G.paused=true;wlPct(5);yield 'frame';
-  if(RM.on&&navigator.onLine!==false){at('map');yield* rpWait(G.s);}
+  /* 2026-12-26 (user: on the phone the real map was only read after the run had begun, and the page died): it is started and BUILT here, under the cover; SF29 no longer keeps it for last */
+  if(window.SF29&&SF29.rel&&SAVE.realmap){at('map');SF29.rel('map');yield 'frame';}
+  if(RM.on){at('map');if(navigator.onLine!==false)yield* rpWait(G.s);yield* wlMap();}
   at('chunks');for(let i=0;i<NCH;i++){ensureChunks((G.s)-FO220()+FO6V(),false);wlPct(5+17*(i+1)/NCH);yield;}
   /* station */
   at('station');
@@ -13203,8 +13205,15 @@ function rpGet(u){if(RPF.done.has(u))return Promise.resolve();let p=RPF.busy.get
 function*rpWait(s){const t0=performance.now();plGet('-');
   while((rm5.wait||HD.st==='load'||PL.st==='load')&&performance.now()-t0<3000)yield 'frame';
   let a=[];try{a=rpList(s,true);}catch(e){console.warn('rmpre',e);}
-  let i=0,n=0,run=0;while(n<a.length&&performance.now()-t0<20000){while(run<6&&i<a.length){run++;rpGet(a[i++]).then(()=>{run--;n++;});}wlPct(5+35*n/a.length);yield 'frame';}
-  WL30.base=40;}
+  let i=0,n=0,run=0;while(n<a.length&&performance.now()-t0<20000){while(run<6&&i<a.length){run++;rpGet(a[i++]).then(()=>{run--;n++;});}wlPct(5+20*n/a.length);yield 'frame';}}
+/* the ground, photos and buildings round the start, made while the figure is shown (render() is held back then, so the map is driven from here). At most 30 s: a slow line never holds the game, the rest comes while driving */
+function*wlMap(){const t0=performance.now();let last=t0;
+  while(RM.on&&G.mode==='run'){const now=performance.now();if(now-t0>30000)break;
+    pathAt(G.s);cam.x=_p.x;cam.y=_p.y+2.95;cam.z=_p.z;RM.tick=0;rmUpdate(.05);
+    if(CM.st==='load'||GL.st==='load'||rm5.wait||HD.st==='load'||!hdReady(RM.ms)||RM.loading>0||rm5.pending>0||rm5.queue.length||RMJ.q.size||RM.rbT||RM.busy&&now-t0<12000)last=now;
+    else if(now-last>900)break;
+    wlPct(25+30*(1-Math.exp((t0-now)/8000)));yield 'frame';}
+  WL30.mapMs=Math.round(performance.now()-t0);WL30.base=55;}
 /* the places of the station list still to be fetched: 3 stations ahead, 1 behind, the other stations, then the sights */
 function rpPlace(){const at=w=>clamp(w[1],UPD?Math.max(1400,FST213().stopPos+600):400,ST[SV.last].stopPos-1500),isSt=w=>ST.some(q=>q.name===w[0]),S=WARP.filter(isSt),
     ah=S.filter(w=>at(w)>G.s-500).sort((a,b)=>at(a)-at(b)),bk=S.filter(w=>at(w)<=G.s-500).sort((a,b)=>at(b)-at(a)),si=WARP.filter(w=>!isSt(w)).sort((a,b)=>Math.abs(at(a)-G.s)-Math.abs(at(b)-G.s));
@@ -15536,6 +15545,9 @@ function rmHi(m){if(m.hi||m.cm||m.far||m.z!==17||m.dead)return;m.hi=1;RM.hiN=(RM
     im.onerror=()=>{if(bad)return;bad=true;RM.hiN--;RM.hiNg=(RM.hiNg||0)+1;};
     im.src='https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/'+(m.x*2+i)+'/'+(m.y*2+j)+'.jpg';}}
 function rmDrop(map,k,m){m.dead=true;m.img=null;if(m.mesh){RM.grp.remove(m.mesh);m.mesh.geometry.dispose();if(m.mesh.material.map)m.mesh.material.map.dispose();m.mesh.material.dispose();m.mesh=null;}map.delete(k);}
+/* 2026-12-26 (user: the phone page dies): once a building block is on the GPU its copy in the page memory is not read again (about 100 MB at the start); the bounds are worked out first. iPhone / iPad only. After a lost 3D context the blocks are built again (cab198.js) */
+function rmLean(g){if(!(window.SF29&&SF29.on))return;const drop=function(){this.array=new this.array.constructor(0);};
+  g.attributes.position.onUpload(function(){if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();drop.call(this);});for(const k in g.attributes)if(k!=='position')g.attributes[k].onUpload(drop);if(g.index)g.index.onUpload(drop);}
 function rmDropCell(k,c){if(c.meshes)RM.roofID++;if(c.meshes)for(const me of c.meshes){RM.grp.remove(me);me.geometry.dispose();}c.meshes=null;c.ways=null;RM.cells.delete(k);}
 /* one Overpass request for all missing blocks ahead; asked at most once per km of travel (or after 20 s while standing) */
 async function rmFetch(list){if(OFF192.on)return rmFetchGsi(list);RM.busy=true;RM.lastReqS=RM.ms;RM.lastReqT=performance.now();const sReq=RM.ms;
@@ -16164,7 +16176,7 @@ col=mix(col,base*mix(.74,1.12,step(.5,h2)),rail);
       sh.uniforms.rmSkT=skyU.top;sh.uniforms.rmSkH=skyU.hor;sh.uniforms.rmSkD=skyU.sunDir;sh.uniforms.rmSkC=skyU.sunCol;Object.assign(sh.uniforms,rmReflU,window.LOOK183?LOOK183.U:{});sh.fragmentShader=(window.LOOK183?LOOK183.glsl:'vec3 lkSky(vec3 e,vec3 r){return e;}\n')+rmCityShader+'varying float vFH;uniform vec3 rmSkT,rmSkH,rmSkD,rmSkC;uniform float rmNt,rmFacOn,rmPx;uniform mediump sampler2DArray rmFac;varying vec2 vRu;varying vec4 vRb;vec3 rmEm;\nfloat rmH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat rmK(vec2 h,float n){return rmH(vec2(h.x*91.7+n,h.y*37.3+n*1.71));}\nfloat rmB(vec2 f,float a,float b,float c,float d){return step(a,f.x)*step(f.x,b)*step(c,f.y)*step(f.y,d);}\nfloat rmN2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rmH(i),rmH(i+vec2(1.,0.)),f.x),mix(rmH(i+vec2(0.,1.)),rmH(i+vec2(1.,1.)),f.x),f.y);}\n'
         +sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+FAC).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rmEm;');};
     RM.mWall.customProgramCacheKey=()=>'rmWall220';}
-  c.meshes=[new THREE.Mesh(gw,RM.mWall),new THREE.Mesh(gr,RM.mRoof)];for(const me of c.meshes){me.castShadow=me.receiveShadow=true;RM.grp.add(me);}   /* v172: building shadows */RM.roofID++;c.nb=B.length;c.ways=null;c.st='ok';return true;}
+  rmLean(gw);rmLean(gr);c.meshes=[new THREE.Mesh(gw,RM.mWall),new THREE.Mesh(gr,RM.mRoof)];for(const me of c.meshes){me.castShadow=me.receiveShadow=true;RM.grp.add(me);}   /* v172: building shadows */RM.roofID++;c.nb=B.length;c.ways=null;c.st='ok';return true;}
 /* v86 (user: 'make the rivers properly too'): water surfaces for the real map. The shapes of rivers, ponds, lakes and the sea come from the GSI vector tiles (experimental_bvmap, zoom 14, layer 'waterarea'), all of Japan, read while running.
    One flat surface per water shape at its own level (the low end of the ground heights over the shape), put beside the simulator's track with rmWarp like everything else; ripples, the sky mirrored at flat angles, sun glitter.
    Left out within 13 m of the track where the simulator has no bridge (its own ground lies there) */
